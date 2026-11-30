@@ -722,6 +722,48 @@ button{cursor:pointer}
   .opt-cloud{min-height:96px}
   #cloudGridScreen,#quizScreen{padding:12px 12px 64px}
 }
+/* V2 Cloud Box Interactive: Chrome 75 fallbacks */
+html,body{background:linear-gradient(180deg,#326798,#4082be 12%,#4082be 86%,#2c608e)}
+.sky-stage{min-height:100vh}
+#quizScreen{padding:10px 2vw 66px;min-height:100vh}
+.quiz-hud{grid-template-columns:10% 1fr 10%;gap:2vw;margin-bottom:0}
+.quiz-progress-track{max-width:none;height:3.6vh;min-height:12px;border-radius:0;box-shadow:none}
+.quiz-progress-fill{background:#e0eaf4}
+.quiz-clock,.quiz-score-right{font-size:32px;font-size:3.1vw}
+.quiz-arena{max-width:none;width:94%;grid-template-columns:45fr 55fr;gap:5vw;align-items:center;margin:auto}
+.big-question-cloud{height:64vh;min-height:260px;padding:9% 10%}
+.big-question-body{width:100%;max-height:100%;overflow:auto}
+.q-meta-tag{display:none}
+.big-question-body h2{font-size:32px;font-weight:600;line-height:1.28;overflow-wrap:break-word}
+.options-cloud-grid{gap:2.5vh 1.5vw;grid-template-columns:repeat(2,minmax(0,1fr))}
+.opt-cloud{height:31vh;min-height:120px;padding:12% 10%}
+.opt-cloud-inner{max-height:100%;overflow:auto}
+.opt-letter{font-size:30px;color:#789bb4;font-weight:700}
+.opt-text{font-size:26px;font-weight:600;line-height:1.25;overflow-wrap:break-word}
+.cloud-shape{filter:drop-shadow(0 3px 3px rgba(24,67,106,.12))!important}
+.cloud-grid,.cloud-grid.count-10{max-width:none;width:94%;gap:1.4vh 1.5vw}
+.cloud-tile{height:17vh;min-height:70px;max-width:none;aspect-ratio:auto}
+.cloud-grid.count-10 .cloud-tile{height:27vh}
+.cloud-num{font-size:36px}
+.cloud-tile.correct .cloud-num{color:#15803d}
+.cloud-tile.wrong .cloud-num{color:#b91c1c}
+.quiz-feedback-bar{position:fixed;z-index:29;bottom:62px;left:5%;width:90%;max-width:none;margin:0;padding:10px 14px}
+.quiz-feedback-bar .fb-copy{max-height:20vh;overflow:auto}
+button:focus-visible,button:focus{outline:3px solid #fde047;outline-offset:3px}
+button:disabled{outline:none}
+.go-menu-btn{font-size:17px;padding:8px}
+.go-menu{margin-top:8px}
+.go-save-pill{margin-top:8px}
+#adaptiveHint{display:none}
+@media(max-width:700px) and (orientation:portrait){
+#quizScreen{padding:10px 10px 64px}.quiz-arena{grid-template-columns:1fr;gap:10px;width:100%}
+.big-question-cloud{height:27vh;min-height:140px;padding:25px 30px}
+.opt-cloud{height:22vh;min-height:95px;padding:18px}
+.quiz-clock,.quiz-score-right{font-size:22px}
+.cloud-grid,.cloud-grid.count-10{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.cloud-tile,.cloud-grid.count-10 .cloud-tile{height:12vh;min-height:58px}
+.cloud-num{font-size:26px}
+}
 </style>
 </head>
 <body>
@@ -744,24 +786,17 @@ button{cursor:pointer}
     </linearGradient>
   </defs>
   <symbol id="cloud-svg" viewBox="0 0 260 180">
-    <path d="M62 152
-             C32 152, 14 134, 18 110
-             C6 94, 12 68, 34 60
-             C32 34, 56 16, 84 24
-             C100 8, 134 8, 150 24
-             C176 14, 206 28, 210 54
-             C236 58, 250 82, 240 106
-             C248 130, 230 152, 200 152
-             C184 166, 154 166, 136 155
-             C116 166, 84 166, 62 152 Z"/>
+    <path d="M12 38 Q0 16 29 12 Q42 0 67 10 Q90 -2 114 9 Q137 -2 160 10 Q184 0 205 12 Q243 4 249 34 Q264 52 250 72 Q263 91 249 110 Q264 141 243 156 Q229 179 201 168 Q177 183 154 169 Q130 181 107 169 Q80 181 60 169 Q24 182 12 155 Q-2 140 10 119 Q-2 100 10 80 Q-3 61 12 38Z"/>
+    <path fill="#bfe4f4" opacity=".35" d="M12 119 Q23 148 52 144 Q78 161 104 148 Q133 164 156 148 Q185 164 208 146 Q239 149 249 119 Q264 141 243 156 Q229 179 201 168 Q177 183 154 169 Q130 181 107 169 Q80 181 60 169 Q24 182 12 155Z"/>
+    <g fill="#fff" opacity=".55"><ellipse cx="35" cy="32" rx="27" ry="20"/><ellipse cx="78" cy="23" rx="29" ry="16"/><ellipse cx="126" cy="21" rx="30" ry="15"/><ellipse cx="178" cy="24" rx="31" ry="17"/><ellipse cx="224" cy="34" rx="25" ry="21"/><ellipse cx="24" cy="78" rx="15" ry="27"/><ellipse cx="236" cy="80" rx="15" ry="27"/></g>
   </symbol>
 </svg>
 
 <div class="sky-stage">
   <!-- Mây nền trang trí -->
-  <svg class="bg-cloud c1" viewBox="0 0 260 180"><use href="#cloud-svg"/></svg>
-  <svg class="bg-cloud c2" viewBox="0 0 260 180"><use href="#cloud-svg"/></svg>
-  <svg class="bg-cloud c3" viewBox="0 0 260 180"><use href="#cloud-svg"/></svg>
+  <svg class="bg-cloud c1" viewBox="0 0 260 180"><use href="#cloud-svg" xlink:href="#cloud-svg"/></svg>
+  <svg class="bg-cloud c2" viewBox="0 0 260 180"><use href="#cloud-svg" xlink:href="#cloud-svg"/></svg>
+  <svg class="bg-cloud c3" viewBox="0 0 260 180"><use href="#cloud-svg" xlink:href="#cloud-svg"/></svg>
 
   <div id="pendingBanner" class="hidden" role="status">
     <span>Có kết quả chưa xác nhận lưu.</span>
@@ -801,11 +836,11 @@ button{cursor:pointer}
             <option value="20" selected>20 đám mây (20 câu)</option>
           </select>
         </div>
-        <button class="btn-start" type="submit">BẮT ĐẦU MỞ MÂY ☁️</button>
+        <button class="btn-start" type="submit">BẮT ĐẦU</button>
       </form>
       <div class="login-extra">
         <span id="adaptiveHint">Hệ thống tự động ưu tiên ôn lại câu từng sai.</span>
-        <button id="openLeaderboardLogin" class="btn-mini" type="button">🏆 Bảng xếp hạng</button>
+        <button id="openLeaderboardLogin" class="btn-mini" type="button">🏆 Xếp hạng trên máy</button>
       </div>
     </div>
   </section>
@@ -836,10 +871,10 @@ button{cursor:pointer}
     <div class="quiz-arena">
       <div class="big-question-cloud">
         <svg class="cloud-shape" viewBox="0 0 260 180" preserveAspectRatio="none" fill="url(#cloudGrad)">
-          <use href="#cloud-svg"/>
+          <use href="#cloud-svg" xlink:href="#cloud-svg"/>
         </svg>
         <div class="big-question-body">
-          <span id="qMetaTag" class="q-meta-tag">Đám mây #1 · NB</span>
+          <span id="qMetaTag" class="q-meta-tag"></span>
           <h2 id="questionText">Đang tải câu hỏi...</h2>
         </div>
       </div>
@@ -852,7 +887,7 @@ button{cursor:pointer}
         <strong id="fbHead">Chính xác!</strong>
         <small id="fbReason"></small>
       </div>
-      <button id="btnBackToClouds" class="btn-back-grid" type="button">Về bầu trời →</button>
+      <button id="btnBackToClouds" class="btn-back-grid" type="button">Tiếp tục</button>
     </div>
   </section>
 
@@ -885,7 +920,7 @@ button{cursor:pointer}
 
       <div class="go-menu">
         <button id="btnLeaderboard" class="go-menu-btn" type="button">Bảng xếp hạng</button>
-        <button id="btnShowAnswers" class="go-menu-btn" type="button">Hiện câu trả lời</button>
+        <button id="btnShowAnswers" class="go-menu-btn" type="button">Xem bài làm</button>
         <button id="btnWrongOnly" class="go-menu-btn accent hidden" type="button">Ôn riêng câu sai</button>
         <button id="btnRestart" class="go-menu-btn" type="button">Bắt đầu lại</button>
         <button id="btnChangeStudent" class="go-menu-btn" type="button" style="font-size:15px;opacity:.8">Đổi học sinh</button>
@@ -1171,14 +1206,14 @@ function renderQuestionTimer(){
   const clock = $("quizClock"), fill = $("quizProgressFill");
   clock.textContent = "0:" + (sec < 10 ? "0" + sec : sec);
   fill.style.width = Math.max(0, Math.min(100, (qRemainingMs / (QUESTION_TIME * 1000)) * 100)) + "%";
-  clock.classList.toggle("warn", sec <= 7 && sec > 3);
-  clock.classList.toggle("danger", sec <= 3);
-  fill.classList.toggle("warn", sec <= 7 && sec > 3);
-  fill.classList.toggle("danger", sec <= 3);
+  clock.classList.toggle("warn", sec <= 10 && sec > 5);
+  clock.classList.toggle("danger", sec <= 5);
+  fill.classList.toggle("warn", sec <= 10 && sec > 5);
+  fill.classList.toggle("danger", sec <= 5);
 }
-function startQuestionTimer(){
+function startQuestionTimer(remaining){
   stopQuestionTimer();
-  qRemainingMs = QUESTION_TIME * 1000;
+  qRemainingMs = typeof remaining === "number" ? remaining : QUESTION_TIME * 1000;
   qLastTick = Date.now();
   renderQuestionTimer();
   qTimerId = setInterval(() => {
@@ -1221,6 +1256,7 @@ function beginCloudGame(questions){
   renderCloudGrid();
   showScreen("cloudGridScreen");
   startSessionClock();
+  saveSessionV2();
 }
 
 function currentCorrectCount(){
@@ -1248,15 +1284,14 @@ function renderCloudGrid(){
     if (slot.status === "unopened") {
       innerHtml = `<span class="cloud-num">${slot.index + 1}</span>`;
     } else if (slot.status === "correct") {
-      innerHtml = `<div class="cloud-mini-q">${escapeHtml(slot.question.question)}</div><div class="cloud-status-icon">✓</div>`;
+      innerHtml = `<span class="cloud-num">${slot.index + 1} ✓</span>`;
     } else {
-      innerHtml = `<div class="cloud-mini-q">${escapeHtml(slot.question.question)}</div>
-                   <div class="cloud-wrong-overlay"><div class="cloud-wrong-badge"></div></div>`;
+      innerHtml = `<span class="cloud-num">${slot.index + 1} ✕</span>`;
     }
 
     btn.innerHTML = `
       <svg class="cloud-shape" viewBox="0 0 260 180" preserveAspectRatio="none" fill="${fillUrl}">
-        <use href="#cloud-svg"/>
+        <use href="#cloud-svg" xlink:href="#cloud-svg"/>
       </svg>
       <div class="cloud-tile-inner">${innerHtml}</div>
     `;
@@ -1293,7 +1328,7 @@ function openCloudSlot(idx){
     b.className = "opt-cloud";
     b.innerHTML = `
       <svg class="cloud-shape" viewBox="0 0 260 180" preserveAspectRatio="none" fill="url(#cloudGrad)">
-        <use href="#cloud-svg"/>
+        <use href="#cloud-svg" xlink:href="#cloud-svg"/>
       </svg>
       <div class="opt-cloud-inner">
         <span class="opt-letter">${letters[i]}</span>
@@ -1306,10 +1341,13 @@ function openCloudSlot(idx){
 
   showScreen("quizScreen");
   startQuestionTimer();
+  fitQuizV2();
+  saveSessionV2();
 }
 
 function handleQuestionAnswer(chosenOriginalIndex, clickedBtn){
-  if (questionAnswered || activeSlotIndex < 0) return;
+  if (isPaused || isFinished || questionAnswered || activeSlotIndex < 0) return;
+  if (chosenOriginalIndex >= 0 && qRemainingMs - (Date.now() - qLastTick) <= 0) { chosenOriginalIndex = -1; clickedBtn = null; qRemainingMs = 0; renderQuestionTimer(); }
   questionAnswered = true;
   stopQuestionTimer();
 
@@ -1347,16 +1385,19 @@ function handleQuestionAnswer(chosenOriginalIndex, clickedBtn){
   const fb = $("quizFeedbackBar");
   fb.className = "quiz-feedback-bar " + (ok ? "good" : "bad");
   $("fbHead").textContent = chosenOriginalIndex < 0 ? "⏰ Hết thời gian 30 giây!" : (ok ? "✓ Chính xác!" : "✕ Chưa chính xác");
-  $("fbReason").textContent = ok ? "Tuyệt vời! Đang quay lại bầu trời..." : (q.explanation || "");
+  $("fbReason").textContent = ok ? "" : (q.explanation || "");
 
   clearTimeout(autoReturnTimeout);
-  autoReturnTimeout = setTimeout(returnToCloudGrid, ok ? 1100 : 2500);
+  saveSessionV2();
+  if (ok) autoReturnTimeout = setTimeout(function(){ if (!isPaused) returnToCloudGrid(); }, 1100);
 }
 
 function returnToCloudGrid(){
+  if (isPaused || isFinished) return;
   clearTimeout(autoReturnTimeout);
   stopQuestionTimer();
   activeSlotIndex = -1;
+  saveSessionV2();
   renderCloudGrid();
   showScreen("cloudGridScreen");
 
@@ -1386,6 +1427,7 @@ function buildCompactV3(){
 async function finishCloudGame(){
   if (isFinished) return;
   isFinished = true;
+  clearSessionV2();
   stopSessionClock();
   stopQuestionTimer();
 
@@ -1438,22 +1480,25 @@ async function finishCloudGame(){
   } catch (err) {
     console.error(err);
     stEl.className = "go-save-pill err";
-    stEl.textContent = "⚠️ Chưa gửi được lên Sheet (đã lưu tạm trên máy).";
+    stEl.textContent = pendingMemoryV2 ? "Chưa lưu được. Giữ trang mở và gửi lại." : "Chưa gửi được. Đã lưu tạm trên máy.";
     $("btnRetrySave").classList.remove("hidden");
   }
 }
 
 /* Gửi dữ liệu Google Sheets & Hàng đợi chống mất điểm */
+let pendingMemoryV2 = null;
 function readPending(){
+  if (pendingMemoryV2) return pendingMemoryV2.slice();
   try { const v = JSON.parse(localStorage.getItem(PENDING_KEY) || "[]"); return Array.isArray(v) ? v : []; }
   catch (e) { return []; }
 }
 function writePending(items){
   try {
     localStorage.setItem(PENDING_KEY, JSON.stringify(items));
+    pendingMemoryV2 = null;
     updatePendingBanner();
     return true;
-  } catch (e) { return false; }
+  } catch (e) { pendingMemoryV2 = items.slice(); return false; }
 }
 function updatePendingBanner(){
   const n = readPending().length;
@@ -1465,7 +1510,7 @@ function savePendingRecord(payload){
   const queue = readPending();
   if (!payload.requestId) payload.requestId = "K9B7_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
   if (!queue.some(x => x.requestId === payload.requestId)) queue.push(payload);
-  writePending(queue);
+  if (!writePending(queue)) pendingMemoryV2 = queue.slice();
   return payload;
 }
 function markSaved(requestId){
@@ -1492,21 +1537,28 @@ async function sendResultToGoogleSheet({ cls, stt, name, score, totalQuestions, 
   formData.append("mode", modeName || "Luyện tập");
   formData.append("lesson", CONFIG.lesson);
 
-  const response = await fetch(CONFIG.googleSheetURL, {
+  const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+  let timeout;
+  try {
+  const response = await Promise.race([fetch(CONFIG.googleSheetURL, {
     method:"POST",
     headers:{ "Content-Type":"application/x-www-form-urlencoded" },
-    body:formData.toString()
-  });
+    body:formData.toString(),
+    signal:controller ? controller.signal : undefined
+  }),new Promise(function(_,reject){timeout=setTimeout(function(){if(controller) controller.abort();reject(new Error("Timeout"));},15000);})]);
   const raw = await response.text();
   if (!response.ok) throw new Error("HTTP " + response.status);
   const parsed = parseSaveResponse(raw);
   if (parsed.ok !== true) throw new Error(parsed.message || parsed.error || "Chưa nhận được xác nhận lưu");
   return parsed;
+  } finally { clearTimeout(timeout); }
 }
+const sendingV2 = {};
 async function submitStored(payload){
-  const saved = await sendResultToGoogleSheet(payload);
-  if (saved && saved.ok === true) markSaved(payload.requestId);
-  return saved;
+  const id = payload.requestId;
+  if (sendingV2[id]) return sendingV2[id];
+  sendingV2[id] = (async function(){ const saved = await sendResultToGoogleSheet(payload); if(saved && saved.ok === true) markSaved(id); return saved; })();
+  try { return await sendingV2[id]; } finally { delete sendingV2[id]; }
 }
 
 $("retryPending").onclick = async function(){
@@ -1602,6 +1654,7 @@ $("practiceForm").addEventListener("submit", e => {
   if (!isAllowedClass(cls) || !stt) return;
 
   student = { cls, stt, name: check.name, count };
+  try { localStorage.setItem("K9_BAI7_IDENTITY_V2",JSON.stringify(student)); } catch(e) {}
   beginCloudGame(adaptivePracticePick(count));
 });
 
@@ -1610,6 +1663,8 @@ $("practiceName").addEventListener("input", () => setNameFieldError($("practiceN
 $("btnPause").onclick = () => {
   if (isFinished) return;
   isPaused = true;
+  clearTimeout(autoReturnTimeout);
+  saveSessionV2();
   $("pauseModal").classList.remove("hidden");
 };
 $("btnResume").onclick = () => {
@@ -1617,6 +1672,8 @@ $("btnResume").onclick = () => {
   sessionLastTick = Date.now();
   qLastTick = Date.now();
   $("pauseModal").classList.add("hidden");
+  if(activeSlotIndex >= 0 && questionAnswered && cloudSlots[activeSlotIndex].status === "correct") autoReturnTimeout=setTimeout(returnToCloudGrid, 500);
+  saveSessionV2();
 };
 $("btnPauseRestart").onclick = () => beginCloudGame(adaptivePracticePick(student.count));
 $("btnPauseExit").onclick = () => {
@@ -1625,6 +1682,7 @@ $("btnPauseExit").onclick = () => {
   stopQuestionTimer();
   clearTimeout(autoReturnTimeout);
   $("pauseModal").classList.add("hidden");
+  clearSessionV2();
   updateAdaptiveHint();
   showScreen("loginScreen");
 };
@@ -1670,8 +1728,83 @@ function updateAdaptiveHint(){
     : "Hệ thống tự động ưu tiên ôn lại câu từng sai.";
 }
 
+/* V2: adaptive text, keyboard/remote, local session recovery */
+const SESSION_V2="K9_BAI7_SESSION_V2";
+function fitQuizV2(){
+  const arena=document.querySelector(".quiz-arena");
+  if(!arena || $("quizScreen").classList.contains("hidden")) return;
+  const fit=function(node,box,max,min){
+    if(!node||!box)return;
+    let size=max; node.style.fontSize=size+"px";
+    while(size>min && (box.scrollHeight>box.clientHeight+2 || box.scrollWidth>box.clientWidth+2)){size--;node.style.fontSize=size+"px";}
+  };
+  const q=$("questionText"), qbox=q.parentNode, outer=qbox.parentNode;
+  qbox.style.maxHeight=Math.max(80,outer.clientHeight*.72)+"px";
+  fit(q,qbox,Math.max(22,Math.min(54,Math.round(innerWidth*.033))),15);
+  document.querySelectorAll(".opt-cloud").forEach(function(b){
+    const box=b.querySelector(".opt-cloud-inner"), t=b.querySelector(".opt-text");
+    box.style.maxHeight=Math.max(52,b.clientHeight*.72)+"px";
+    fit(t,box,Math.max(17,Math.min(44,Math.round(innerWidth*.026))),13);
+  });
+}
+function saveSessionV2(){
+  if(!student || isFinished || !cloudSlots.length || !$("loginScreen").classList.contains("hidden")) return;
+  try { localStorage.setItem(SESSION_V2,JSON.stringify({bank:CONFIG.bankVersion,student:student,slots:cloudSlots.map(function(x){return {id:String(x.question.id),status:x.status,chosenIndex:x.chosenIndex};}),active:activeSlotIndex,order:optionOrder.map(function(x){return x.originalIndex;}),remaining:Math.max(0,qRemainingMs),elapsed:totalElapsedMs})); } catch(e){}
+}
+function clearSessionV2(){try{localStorage.removeItem(SESSION_V2);}catch(e){}}
+function restoreSessionV2(){
+  try {
+    const identity=JSON.parse(localStorage.getItem("K9_BAI7_IDENTITY_V2")||"null");
+    if(identity){$("practiceClass").value=String(identity.cls).toLowerCase();$("practiceStt").value=identity.stt;$("practiceName").value=identity.name;$("practiceCount").value=identity.count;}
+    const p=JSON.parse(localStorage.getItem(SESSION_V2)||"null");
+    if(!p||p.bank!==CONFIG.bankVersion||!p.student||!Array.isArray(p.slots)||!p.slots.length||!isAllowedClass(p.student.cls))return;
+    const restored=p.slots.map(function(x,i){const q=QUESTION_BANK.find(function(y){return String(y.id)===x.id;});if(!q||["unopened","correct","wrong"].indexOf(x.status)<0)throw Error("Invalid session");return {index:i,question:q,status:x.status,chosenIndex:x.chosenIndex};});
+    student=p.student;cloudSlots=restored;totalElapsedMs=Math.max(0,Number(p.elapsed)||0);isFinished=false;isPaused=false;
+    $("studentChip").textContent="Lớp "+student.cls+" · STT "+student.stt+" · "+student.name;
+    renderCloudGrid();showScreen("cloudGridScreen");startSessionClock();
+    if(restored.every(function(x){return x.status!=="unopened";})){finishCloudGame();return;}
+    if(Number.isInteger(p.active)&&restored[p.active]&&restored[p.active].status==="unopened"){
+      openCloudSlot(p.active);
+      if(Array.isArray(p.order)&&p.order.length===4&&new Set(p.order).size===4&&p.order.every(function(x){return Number.isInteger(x)&&x>=0&&x<4;})){
+        const q=restored[p.active].question;
+        optionOrder=p.order.map(function(i){return {text:q.options[i],originalIndex:i};});
+        document.querySelectorAll("#optionsGrid .opt-cloud").forEach(function(b,i){b.querySelector(".opt-text").textContent=optionOrder[i].text;b.onclick=function(){handleQuestionAnswer(optionOrder[i].originalIndex,b);};});
+      }
+      startQuestionTimer(Math.max(0,Math.min(30000,Number(p.remaining)||0)));fitQuizV2();
+    }
+    saveSessionV2();
+  }catch(e){console.warn("Session recovery failed",e);}
+}
+window.addEventListener("resize",fitQuizV2);
+window.addEventListener("pagehide",saveSessionV2);
+document.addEventListener("visibilitychange",function(){if(document.hidden)saveSessionV2();});
+setInterval(saveSessionV2,500);
+document.addEventListener("keydown",function(e){
+  if(/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)||e.repeat)return;
+  const modal=Array.prototype.slice.call(document.querySelectorAll(".modal-backdrop:not(.hidden)")).pop();
+  if(!modal&&!isPaused&&!isFinished&&!$("quizScreen").classList.contains("hidden")&&!questionAnswered){
+    const k=String(e.key||"").toUpperCase(),i="ABCD".indexOf(k);
+    const idx=k.length===1&&i>=0?i: /^[1-4]$/.test(k)?Number(k)-1:-1;
+    if(idx>=0){const b=$("optionsGrid").querySelectorAll("button")[idx];if(b&&!b.disabled)b.click();e.preventDefault();return;}
+  }
+  if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].indexOf(e.key)<0)return;
+  const scope=modal||document.querySelector(".screen:not(.hidden)");
+  if(!scope)return;
+  const bs=Array.prototype.slice.call(scope.querySelectorAll("button:not(:disabled)")).filter(function(b){return b.offsetWidth&&b.offsetHeight;});
+  if(!bs.length)return;
+  const cur=document.activeElement;
+  if(bs.indexOf(cur)<0){bs[0].focus();e.preventDefault();return;}
+  const a=cur.getBoundingClientRect(),ax=a.left+a.width/2,ay=a.top+a.height/2;
+  let best=null,score=Infinity;
+  bs.forEach(function(b){if(b===cur)return;const r=b.getBoundingClientRect(),dx=r.left+r.width/2-ax,dy=r.top+r.height/2-ay;
+    const horizontal=e.key==="ArrowLeft"||e.key==="ArrowRight",primary=horizontal?dx:dy,secondary=horizontal?dy:dx;
+    if((e.key==="ArrowLeft"||e.key==="ArrowUp")?primary>=-1:primary<=1)return;
+    const cost=Math.abs(primary)+Math.abs(secondary)*3;if(cost<score){score=cost;best=b;}
+  });if(best)best.focus();e.preventDefault();
+});
 updatePendingBanner();
 updateAdaptiveHint();
+restoreSessionV2();
 </script>
 </body>
 </html>
