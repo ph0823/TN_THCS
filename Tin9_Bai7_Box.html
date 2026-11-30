@@ -731,12 +731,12 @@ html,body{background:linear-gradient(180deg,#326798,#4082be 12%,#4082be 86%,#2c6
 .quiz-progress-fill{background:#e0eaf4}
 .quiz-clock,.quiz-score-right{font-size:32px;font-size:3.1vw}
 .quiz-arena{max-width:none;width:94%;grid-template-columns:45fr 55fr;gap:5vw;align-items:center;margin:auto}
-.big-question-cloud{height:64vh;min-height:260px;padding:9% 10%}
+.big-question-cloud{height:64vh;min-height:260px;padding:5vh 3vw}
 .big-question-body{width:100%;max-height:100%;overflow:auto}
 .q-meta-tag{display:none}
 .big-question-body h2{font-size:32px;font-weight:600;line-height:1.28;overflow-wrap:break-word}
 .options-cloud-grid{gap:2.5vh 1.5vw;grid-template-columns:repeat(2,minmax(0,1fr))}
-.opt-cloud{height:31vh;min-height:120px;padding:12% 10%}
+.opt-cloud{height:31vh;min-height:120px;padding:3vh 1.6vw}
 .opt-cloud-inner{max-height:100%;overflow:auto}
 .opt-letter{font-size:30px;color:#789bb4;font-weight:700}
 .opt-text{font-size:26px;font-weight:600;line-height:1.25;overflow-wrap:break-word}
@@ -749,7 +749,8 @@ html,body{background:linear-gradient(180deg,#326798,#4082be 12%,#4082be 86%,#2c6
 .cloud-tile.wrong .cloud-num{color:#b91c1c}
 .quiz-feedback-bar{position:fixed;z-index:29;bottom:62px;left:5%;width:90%;max-width:none;margin:0;padding:10px 14px}
 .quiz-feedback-bar .fb-copy{max-height:20vh;overflow:auto}
-button:focus-visible,button:focus{outline:3px solid #fde047;outline-offset:3px}
+button:focus{outline:3px solid #fde047;outline-offset:3px}
+button:focus-visible{outline:3px solid #fde047;outline-offset:3px}
 button:disabled{outline:none}
 .go-menu-btn{font-size:17px;padding:8px}
 .go-menu{margin-top:8px}
@@ -1234,6 +1235,8 @@ function startQuestionTimer(remaining){
 
 /* Khởi tạo phiên chơi mới */
 function beginCloudGame(questions){
+  currentSaveId = "";
+  sessionRequestV2 = "K9B7_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2,10);
   clearTimeout(autoReturnTimeout);
   stopQuestionTimer();
   isPaused = false;
@@ -1426,8 +1429,8 @@ function buildCompactV3(){
 
 async function finishCloudGame(){
   if (isFinished) return;
+  saveSessionV2();
   isFinished = true;
-  clearSessionV2();
   stopSessionClock();
   stopQuestionTimer();
 
@@ -1468,10 +1471,14 @@ async function finishCloudGame(){
       score: sc10,
       totalQuestions: total,
       details: buildCompactV3(),
-      modeName: "Luyện tập"
+      modeName: "Luyện tập",
+      requestId: sessionRequestV2
     });
     currentSaveId = payload.requestId;
+    if (!pendingMemoryV2) clearSessionV2();
     const saved = await submitStored(payload);
+    if(currentSaveId !== payload.requestId) return;
+    clearSessionV2();
     const best = saved && saved.bestScore !== undefined ? Number(saved.bestScore).toFixed(1) : sc10.toFixed(1);
     stEl.className = "go-save-pill ok";
     stEl.textContent = saved && saved.result === "KEPT_BEST"
@@ -1730,6 +1737,7 @@ function updateAdaptiveHint(){
 
 /* V2: adaptive text, keyboard/remote, local session recovery */
 const SESSION_V2="K9_BAI7_SESSION_V2";
+let sessionRequestV2="";
 function fitQuizV2(){
   const arena=document.querySelector(".quiz-arena");
   if(!arena || $("quizScreen").classList.contains("hidden")) return;
@@ -1749,7 +1757,7 @@ function fitQuizV2(){
 }
 function saveSessionV2(){
   if(!student || isFinished || !cloudSlots.length || !$("loginScreen").classList.contains("hidden")) return;
-  try { localStorage.setItem(SESSION_V2,JSON.stringify({bank:CONFIG.bankVersion,student:student,slots:cloudSlots.map(function(x){return {id:String(x.question.id),status:x.status,chosenIndex:x.chosenIndex};}),active:activeSlotIndex,order:optionOrder.map(function(x){return x.originalIndex;}),remaining:Math.max(0,qRemainingMs),elapsed:totalElapsedMs})); } catch(e){}
+  try { localStorage.setItem(SESSION_V2,JSON.stringify({bank:CONFIG.bankVersion,requestId:sessionRequestV2,student:student,slots:cloudSlots.map(function(x){return {id:String(x.question.id),status:x.status,chosenIndex:x.chosenIndex};}),active:activeSlotIndex,order:optionOrder.map(function(x){return x.originalIndex;}),remaining:Math.max(0,qRemainingMs),elapsed:totalElapsedMs})); } catch(e){}
 }
 function clearSessionV2(){try{localStorage.removeItem(SESSION_V2);}catch(e){}}
 function restoreSessionV2(){
@@ -1759,6 +1767,7 @@ function restoreSessionV2(){
     const p=JSON.parse(localStorage.getItem(SESSION_V2)||"null");
     if(!p||p.bank!==CONFIG.bankVersion||!p.student||!Array.isArray(p.slots)||!p.slots.length||!isAllowedClass(p.student.cls))return;
     const restored=p.slots.map(function(x,i){const q=QUESTION_BANK.find(function(y){return String(y.id)===x.id;});if(!q||["unopened","correct","wrong"].indexOf(x.status)<0)throw Error("Invalid session");return {index:i,question:q,status:x.status,chosenIndex:x.chosenIndex};});
+    sessionRequestV2=p.requestId||("K9B7_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,10));
     student=p.student;cloudSlots=restored;totalElapsedMs=Math.max(0,Number(p.elapsed)||0);isFinished=false;isPaused=false;
     $("studentChip").textContent="Lớp "+student.cls+" · STT "+student.stt+" · "+student.name;
     renderCloudGrid();showScreen("cloudGridScreen");startSessionClock();
@@ -1790,7 +1799,8 @@ document.addEventListener("keydown",function(e){
   if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].indexOf(e.key)<0)return;
   const scope=modal||document.querySelector(".screen:not(.hidden)");
   if(!scope)return;
-  const bs=Array.prototype.slice.call(scope.querySelectorAll("button:not(:disabled)")).filter(function(b){return b.offsetWidth&&b.offsetHeight;});
+  const controls=modal?[]:Array.prototype.slice.call($("bottomControls").querySelectorAll("button:not(:disabled)"));
+  const bs=Array.prototype.slice.call(scope.querySelectorAll("button:not(:disabled)")).concat(controls).filter(function(b){return b.offsetWidth&&b.offsetHeight;});
   if(!bs.length)return;
   const cur=document.activeElement;
   if(bs.indexOf(cur)<0){bs[0].focus();e.preventDefault();return;}
