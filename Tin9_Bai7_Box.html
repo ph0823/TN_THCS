@@ -1,0 +1,1677 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài 7 – Trình bày thông tin trong trao đổi và hợp tác | Tin học 9</title>
+<style>
+:root{
+  --sky1:#3572b0;
+  --sky2:#4a89dc;
+  --sky3:#5b9be8;
+  --ink:#1e293b;
+  --muted:#475569;
+  --green:#16a34a;
+  --green-bg:#dcfce7;
+  --red:#dc2626;
+  --red-bg:#fee2e2;
+  --amber:#f59e0b;
+}
+*{box-sizing:border-box}
+html,body{
+  margin:0;
+  min-height:100%;
+  font-family:"Segoe UI Rounded","Nunito","Quicksand",Segoe UI,Arial,sans-serif;
+  color:var(--ink);
+  background:radial-gradient(circle at 20% 15%, #5b9be8 0%, #3d7bc2 55%, #2c62a3 100%);
+  user-select:none;
+}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+
+/* Bầu trời & hiệu ứng mây nền trôi nhẹ */
+.sky-stage{
+  position:relative;
+  min-height:100vh;
+  width:100%;
+  overflow-x:hidden;
+  display:flex;
+  flex-direction:column;
+}
+.bg-cloud{
+  position:fixed;
+  pointer-events:none;
+  opacity:.12;
+  fill:#ffffff;
+  z-index:0;
+}
+.bg-cloud.c1{width:380px;top:8%;left:-60px}
+.bg-cloud.c2{width:460px;bottom:10%;right:-80px}
+.bg-cloud.c3{width:260px;top:46%;left:42%;opacity:.07}
+
+/* Thanh thông báo kết quả chưa gửi */
+#pendingBanner{
+  position:relative;
+  z-index:20;
+  background:#fffbeb;
+  color:#92400e;
+  border-bottom:1px solid #fcd34d;
+  padding:8px 16px;
+  text-align:center;
+  font-size:14px;
+  font-weight:700;
+}
+#pendingBanner button{
+  margin-left:10px;
+  padding:4px 12px;
+  border-radius:8px;
+  border:1px solid #d97706;
+  background:#fff;
+  color:#92400e;
+  font-weight:800;
+}
+
+/* MÀN HÌNH 1: ĐĂNG NHẬP */
+.screen{
+  position:relative;
+  z-index:2;
+  flex:1;
+  display:flex;
+  flex-direction:column;
+}
+#loginScreen{
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+}
+.login-card{
+  width:100%;
+  max-width:520px;
+  background:rgba(255,255,255,.97);
+  border-radius:26px;
+  padding:28px 30px;
+  box-shadow:0 22px 50px rgba(15,35,70,.28);
+  border:2px solid rgba(255,255,255,.8);
+}
+.lesson-pill{
+  display:inline-block;
+  padding:6px 12px;
+  border-radius:999px;
+  background:#e0f2fe;
+  color:#0369a1;
+  font-size:12px;
+  font-weight:900;
+  letter-spacing:.05em;
+  text-transform:uppercase;
+}
+.login-card h1{
+  margin:10px 0 6px;
+  font-size:24px;
+  line-height:1.35;
+  color:#0f172a;
+}
+.login-sub{
+  margin:0 0 18px;
+  color:var(--muted);
+  font-size:14px;
+  line-height:1.45;
+}
+.field{margin-bottom:14px}
+.field label{
+  display:block;
+  font-weight:800;
+  font-size:14px;
+  margin-bottom:6px;
+  color:#1e293b;
+}
+.row-2{
+  display:grid;
+  grid-template-columns:110px 1fr;
+  gap:12px;
+}
+.ctrl{
+  width:100%;
+  height:46px;
+  border:1.5px solid #cbd5e1;
+  border-radius:12px;
+  padding:0 13px;
+  background:#fff;
+  font-size:15px;
+  outline:none;
+}
+.ctrl:focus{
+  border-color:#2563eb;
+  box-shadow:0 0 0 3px rgba(37,99,235,.15);
+}
+.ctrl.name-invalid{
+  border-color:#dc2626;
+  background:#fff5f5;
+}
+.name-error{
+  font-size:12px;
+  color:#dc2626;
+  font-weight:700;
+  margin-top:4px;
+}
+.btn-start{
+  width:100%;
+  height:50px;
+  margin-top:6px;
+  border:0;
+  border-radius:14px;
+  background:linear-gradient(180deg,#2563eb,#1d4ed8);
+  color:#fff;
+  font-size:17px;
+  font-weight:900;
+  letter-spacing:.02em;
+  box-shadow:0 8px 20px rgba(29,78,216,.32);
+  transition:transform .12s,filter .15s;
+}
+.btn-start:hover{filter:brightness(1.05);transform:translateY(-1px)}
+.btn-start:active{transform:translateY(1px)}
+.login-extra{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  margin-top:14px;
+  padding-top:12px;
+  border-top:1px dashed #cbd5e1;
+  font-size:13px;
+  color:var(--muted);
+}
+.btn-mini{
+  border:1px solid #cbd5e1;
+  background:#f8fafc;
+  color:#334155;
+  border-radius:10px;
+  padding:6px 11px;
+  font-size:13px;
+  font-weight:700;
+}
+.btn-mini:hover{background:#e2e8f0}
+
+/* MÀN HÌNH 2: LƯỚI ĐÁM MÂY CHỌN CÂU (GIỐNG ẢNH 1) */
+#cloudGridScreen{
+  padding:16px 24px 68px;
+  justify-content:space-between;
+}
+.hud-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin-bottom:10px;
+}
+.student-chip{
+  background:rgba(15,23,42,.26);
+  color:#fff;
+  padding:7px 14px;
+  border-radius:999px;
+  font-size:14px;
+  font-weight:700;
+  border:1px solid rgba(255,255,255,.22);
+}
+.hud-score{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  color:#fff;
+  font-size:30px;
+  font-weight:900;
+  text-shadow:0 2px 8px rgba(0,0,0,.22);
+}
+.hud-score .tick{
+  color:#ffffff;
+  font-size:28px;
+}
+.cloud-grid{
+  width:100%;
+  max-width:1240px;
+  margin:auto;
+  display:grid;
+  grid-template-columns:repeat(5, minmax(0, 1fr));
+  gap:18px 20px;
+  align-items:center;
+  justify-items:center;
+}
+.cloud-grid.count-10{
+  max-width:1120px;
+  gap:28px 24px;
+}
+.cloud-tile{
+  position:relative;
+  width:100%;
+  max-width:215px;
+  aspect-ratio:1.38 / 1;
+  min-height:132px;
+  border:0;
+  background:transparent;
+  padding:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  transition:transform .18s ease, filter .18s ease;
+}
+.cloud-tile:hover:not(:disabled){
+  transform:translateY(-4px) scale(1.04);
+  filter:drop-shadow(0 12px 18px rgba(10,30,65,.28));
+}
+.cloud-tile:disabled{cursor:default}
+.cloud-tile .cloud-shape{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  filter:drop-shadow(0 8px 14px rgba(15,38,76,.22));
+}
+.cloud-tile.opened .cloud-shape{
+  opacity:.93;
+}
+.cloud-tile-inner{
+  position:relative;
+  z-index:2;
+  width:78%;
+  height:76%;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:4px;
+}
+.cloud-num{
+  font-size:44px;
+  font-weight:900;
+  color:#262b33;
+  line-height:1;
+}
+.cloud-mini-q{
+  font-size:11.5px;
+  line-height:1.25;
+  font-weight:800;
+  color:#1e293b;
+  display:-webkit-box;
+  -webkit-line-clamp:4;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.cloud-status-icon{
+  margin-top:3px;
+  font-size:17px;
+  font-weight:900;
+  line-height:1;
+}
+.cloud-tile.correct .cloud-status-icon{color:#16a34a}
+.cloud-tile.wrong .cloud-mini-q{opacity:.72}
+.cloud-wrong-overlay{
+  position:absolute;
+  inset:0;
+  z-index:3;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  pointer-events:none;
+}
+.cloud-wrong-badge{
+  width:52px;
+  height:52px;
+  border-radius:50%;
+  border:4px solid rgba(71,85,105,.58);
+  position:relative;
+  background:rgba(255,255,255,.25);
+}
+.cloud-wrong-badge::after{
+  content:"";
+  position:absolute;
+  top:50%;
+  left:-4px;
+  right:-4px;
+  height:4px;
+  background:rgba(71,85,105,.65);
+  transform:rotate(-45deg);
+}
+
+/* MÀN HÌNH 3: TRẢ LỜI CÂU HỎI 2 CỘT ĐÁM MÂY (GIỐNG ẢNH 3) */
+#quizScreen{
+  padding:14px 24px 68px;
+}
+.quiz-hud{
+  display:grid;
+  grid-template-columns:86px 1fr 86px;
+  align-items:center;
+  gap:16px;
+  margin-bottom:14px;
+}
+.quiz-clock{
+  color:#fff;
+  font-size:28px;
+  font-weight:900;
+  font-variant-numeric:tabular-nums;
+  text-shadow:0 2px 6px rgba(0,0,0,.2);
+}
+.quiz-clock.warn{color:#fde047}
+.quiz-clock.danger{color:#fca5a5}
+.quiz-progress-track{
+  width:100%;
+  max-width:760px;
+  justify-self:center;
+  height:20px;
+  background:rgba(255,255,255,.28);
+  border-radius:4px;
+  overflow:hidden;
+  box-shadow:inset 0 1px 3px rgba(0,0,0,.15);
+}
+.quiz-progress-fill{
+  height:100%;
+  width:100%;
+  background:#ffffff;
+  transition:width .2s linear, background-color .2s;
+}
+.quiz-progress-fill.warn{background:#fde047}
+.quiz-progress-fill.danger{background:#f87171}
+.quiz-score-right{
+  justify-self:end;
+  color:#fff;
+  font-size:28px;
+  font-weight:900;
+  text-shadow:0 2px 6px rgba(0,0,0,.2);
+}
+
+.quiz-arena{
+  width:100%;
+  max-width:1240px;
+  margin:auto;
+  display:grid;
+  grid-template-columns:1fr 1.25fr;
+  gap:24px;
+  align-items:center;
+}
+.big-question-cloud{
+  position:relative;
+  width:100%;
+  min-height:390px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:46px 52px;
+}
+.big-question-cloud .cloud-shape{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  filter:drop-shadow(0 14px 24px rgba(12,34,70,.24));
+}
+.big-question-body{
+  position:relative;
+  z-index:2;
+  text-align:center;
+}
+.q-meta-tag{
+  display:inline-block;
+  margin-bottom:10px;
+  padding:4px 11px;
+  border-radius:999px;
+  background:#e0f2fe;
+  color:#0369a1;
+  font-size:12px;
+  font-weight:900;
+}
+.big-question-body h2{
+  margin:0;
+  font-size:clamp(21px, 2.15vw, 31px);
+  line-height:1.38;
+  font-weight:800;
+  color:#1e293b;
+}
+
+.options-cloud-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:16px;
+}
+.opt-cloud{
+  position:relative;
+  min-height:192px;
+  border:0;
+  background:transparent;
+  padding:24px 28px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  transition:transform .16s ease, filter .16s ease;
+}
+.opt-cloud:hover:not(:disabled){
+  transform:translateY(-3px) scale(1.025);
+  filter:drop-shadow(0 12px 18px rgba(12,34,70,.26));
+}
+.opt-cloud:disabled{cursor:default}
+.opt-cloud .cloud-shape{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  filter:drop-shadow(0 9px 15px rgba(12,34,70,.2));
+  transition:filter .2s;
+}
+.opt-cloud-inner{
+  position:relative;
+  z-index:2;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  width:100%;
+}
+.opt-letter{
+  font-size:21px;
+  font-weight:900;
+  color:#64748b;
+  margin-bottom:6px;
+}
+.opt-text{
+  font-size:clamp(16px, 1.45vw, 21px);
+  line-height:1.34;
+  font-weight:800;
+  color:#1e293b;
+}
+
+/* Trạng thái đúng/sai của đám mây đáp án */
+.opt-cloud.correct .cloud-shape{
+  filter:drop-shadow(0 0 0 #16a34a) drop-shadow(0 10px 20px rgba(22,163,74,.45));
+}
+.opt-cloud.correct .opt-letter{color:#15803d}
+.opt-cloud.correct .opt-text{color:#14532d}
+.opt-cloud.wrong .cloud-shape{
+  filter:drop-shadow(0 10px 20px rgba(220,38,38,.45));
+}
+.opt-cloud.wrong .opt-letter{color:#dc2626}
+.opt-cloud.wrong .opt-text{color:#7f1d1d}
+
+/* Thanh phản hồi nhanh dưới màn hình câu hỏi */
+.quiz-feedback-bar{
+  width:100%;
+  max-width:1100px;
+  margin:14px auto 0;
+  padding:12px 18px;
+  border-radius:16px;
+  background:rgba(255,255,255,.96);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  box-shadow:0 10px 25px rgba(0,0,0,.22);
+}
+.quiz-feedback-bar.good{border-left:6px solid #16a34a}
+.quiz-feedback-bar.bad{border-left:6px solid #dc2626}
+.fb-copy strong{display:block;font-size:16px}
+.fb-copy small{display:block;color:#475569;font-size:13.5px;margin-top:2px;line-height:1.4}
+.btn-back-grid{
+  flex:0 0 auto;
+  border:0;
+  border-radius:11px;
+  padding:10px 16px;
+  background:#1e293b;
+  color:#fff;
+  font-weight:800;
+  font-size:14px;
+}
+
+/* THANH ĐIỀU KHIỂN GÓC DƯỚI (GIỐNG ẢNH 1, 2, 3) */
+.bottom-controls{
+  position:fixed;
+  left:18px;
+  right:18px;
+  bottom:14px;
+  z-index:30;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  pointer-events:none;
+}
+.ctrl-group{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  pointer-events:auto;
+}
+.circle-hud-btn{
+  width:42px;
+  height:42px;
+  border-radius:50%;
+  border:0;
+  background:#ffffff;
+  color:#2b5d99;
+  font-weight:900;
+  font-size:16px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow:0 4px 12px rgba(0,0,0,.22);
+}
+.icon-hud-btn{
+  border:0;
+  background:transparent;
+  color:#ffffff;
+  font-size:22px;
+  padding:6px 8px;
+  border-radius:10px;
+  text-shadow:0 2px 6px rgba(0,0,0,.25);
+}
+.icon-hud-btn:hover{background:rgba(255,255,255,.15)}
+
+/* HỘP THOẠI TỔNG KẾT CUỐI TRẬN (GIỐNG ẢNH 2) */
+.modal-backdrop{
+  position:fixed;
+  inset:0;
+  z-index:50;
+  background:rgba(10, 20, 38, 0.62);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:16px;
+}
+.game-over-box{
+  width:100%;
+  max-width:410px;
+  background:rgba(24, 28, 36, 0.95);
+  color:#ffffff;
+  border:2px solid rgba(255,255,255,.42);
+  border-radius:8px;
+  padding:22px 24px 20px;
+  text-align:center;
+  box-shadow:0 24px 60px rgba(0,0,0,.55);
+}
+.go-title{
+  font-size:18px;
+  font-weight:800;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:#e2e8f0;
+  margin:0 0 14px;
+}
+.go-metrics{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+  padding-bottom:16px;
+  border-bottom:1px solid rgba(255,255,255,.22);
+}
+.go-metric label{
+  display:block;
+  font-size:15px;
+  font-weight:700;
+  color:#38bdf8;
+  margin-bottom:4px;
+}
+.go-metric .val{
+  font-size:36px;
+  font-weight:900;
+  line-height:1.1;
+  font-variant-numeric:tabular-nums;
+}
+.go-metric .val small{
+  font-size:18px;
+  font-weight:700;
+  opacity:.88;
+}
+.go-subscore{
+  margin-top:10px;
+  font-size:13px;
+  color:#cbd5e1;
+}
+.go-menu{
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  margin-top:12px;
+}
+.go-menu-btn{
+  border:0;
+  background:transparent;
+  color:#ffffff;
+  font-size:21px;
+  font-weight:700;
+  padding:10px 12px;
+  border-radius:8px;
+  transition:background .15s, color .15s;
+}
+.go-menu-btn:hover{
+  background:rgba(255,255,255,.12);
+  color:#7dd3fc;
+}
+.go-menu-btn.accent{color:#fde047}
+.go-save-pill{
+  margin-top:12px;
+  padding:8px 10px;
+  border-radius:8px;
+  font-size:12.5px;
+  font-weight:700;
+  background:rgba(255,255,255,.08);
+  color:#cbd5e1;
+}
+.go-save-pill.ok{background:rgba(22,163,74,.25);color:#86efac}
+.go-save-pill.err{background:rgba(220,38,38,.28);color:#fca5a5}
+.go-retry-btn{
+  margin-top:8px;
+  border:1px solid #fca5a5;
+  background:transparent;
+  color:#fecaca;
+  border-radius:8px;
+  padding:6px 12px;
+  font-size:13px;
+  font-weight:700;
+}
+
+/* MODAL PHỤ: HIỆN CÂU TRẢ LỜI / BẢNG XẾP HẠNG / TẠM DỪNG */
+.sub-modal-card{
+  width:100%;
+  max-width:740px;
+  max-height:86vh;
+  background:#ffffff;
+  color:#0f172a;
+  border-radius:20px;
+  padding:22px 24px;
+  display:flex;
+  flex-direction:column;
+  box-shadow:0 24px 60px rgba(0,0,0,.45);
+}
+.sub-modal-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding-bottom:12px;
+  border-bottom:1px solid #e2e8f0;
+}
+.sub-modal-head h3{margin:0;font-size:20px}
+.sub-modal-body{
+  overflow-y:auto;
+  padding:14px 2px;
+  display:grid;
+  gap:10px;
+}
+.review-row{
+  padding:12px 14px;
+  border-radius:12px;
+  border:1px solid #e2e8f0;
+  background:#f8fafc;
+  font-size:14px;
+  line-height:1.45;
+}
+.review-row.ok{border-left:5px solid #16a34a;background:#f0fdf4}
+.review-row.bad{border-left:5px solid #dc2626;background:#fff1f2}
+.review-row b{display:block;margin-bottom:4px;color:#0f172a}
+.review-row small{display:block;color:#475569;margin-top:4px}
+
+@media(max-width:960px){
+  .cloud-grid{grid-template-columns:repeat(4, minmax(0, 1fr));gap:14px}
+  .quiz-arena{grid-template-columns:1fr;gap:14px}
+  .big-question-cloud{min-height:230px;padding:30px 34px}
+  .opt-cloud{min-height:132px;padding:16px 20px}
+}
+@media(max-width:600px){
+  .cloud-grid{grid-template-columns:repeat(2, minmax(0, 1fr));gap:12px}
+  .cloud-tile{min-height:112px}
+  .cloud-num{font-size:34px}
+  .options-cloud-grid{grid-template-columns:1fr;gap:10px}
+  .opt-cloud{min-height:96px}
+  #cloudGridScreen,#quizScreen{padding:12px 12px 64px}
+}
+</style>
+</head>
+<body>
+
+<!-- Định nghĩa đồ họa đám mây dùng chung (Vector sắc nét, không phụ thuộc ảnh ngoài) -->
+<svg style="display:none" aria-hidden="true">
+  <defs>
+    <linearGradient id="cloudGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="72%" stop-color="#f4f8fc"/>
+      <stop offset="100%" stop-color="#dce7f5"/>
+    </linearGradient>
+    <linearGradient id="cloudGradCorrect" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ecfdf5"/>
+      <stop offset="100%" stop-color="#bbf7d0"/>
+    </linearGradient>
+    <linearGradient id="cloudGradWrong" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fff1f2"/>
+      <stop offset="100%" stop-color="#fecdd3"/>
+    </linearGradient>
+  </defs>
+  <symbol id="cloud-svg" viewBox="0 0 260 180">
+    <path d="M62 152
+             C32 152, 14 134, 18 110
+             C6 94, 12 68, 34 60
+             C32 34, 56 16, 84 24
+             C100 8, 134 8, 150 24
+             C176 14, 206 28, 210 54
+             C236 58, 250 82, 240 106
+             C248 130, 230 152, 200 152
+             C184 166, 154 166, 136 155
+             C116 166, 84 166, 62 152 Z"/>
+  </symbol>
+</svg>
+
+<div class="sky-stage">
+  <!-- Mây nền trang trí -->
+  <svg class="bg-cloud c1" viewBox="0 0 260 180"><use href="#cloud-svg"/></svg>
+  <svg class="bg-cloud c2" viewBox="0 0 260 180"><use href="#cloud-svg"/></svg>
+  <svg class="bg-cloud c3" viewBox="0 0 260 180"><use href="#cloud-svg"/></svg>
+
+  <div id="pendingBanner" class="hidden" role="status">
+    <span>Có kết quả chưa xác nhận lưu.</span>
+    <button id="retryPending" type="button">Gửi lại</button>
+  </div>
+
+  <!-- MÀN HÌNH 1: NHẬP THÔNG TIN HỌC SINH -->
+  <section id="loginScreen" class="screen">
+    <div class="login-card">
+      <span class="lesson-pill">Tin học 9 · Chủ đề 4 · Bài 7</span>
+      <h1>Trình bày thông tin trong trao đổi và hợp tác</h1>
+      <p class="login-sub">Chọn mở từng đám mây trên bầu trời để chinh phục câu hỏi trắc nghiệm (30 giây/câu).</p>
+      <form id="practiceForm">
+        <div class="field">
+          <label for="practiceClass">Lớp</label>
+          <select id="practiceClass" class="ctrl" required>
+            <option value="">-- Chọn lớp --</option>
+            <option value="9a1">9a1</option><option value="9a2">9a2</option><option value="9a3">9a3</option>
+            <option value="9a4">9a4</option><option value="9a5">9a5</option><option value="9a6">9a6</option>
+            <option value="9a7">9a7</option><option value="9a8">9a8</option><option value="9a9">9a9</option>
+          </select>
+        </div>
+        <div class="row-2">
+          <div class="field">
+            <label for="practiceStt">STT</label>
+            <input id="practiceStt" class="ctrl" type="number" min="1" max="60" placeholder="1..60" required>
+          </div>
+          <div class="field">
+            <label for="practiceName">Họ và tên</label>
+            <input id="practiceName" class="ctrl" maxlength="70" autocomplete="name" placeholder="Nhập họ và tên thật" required>
+          </div>
+        </div>
+        <div class="field">
+          <label for="practiceCount">Số lượng đám mây</label>
+          <select id="practiceCount" class="ctrl">
+            <option value="10">10 đám mây (10 câu)</option>
+            <option value="20" selected>20 đám mây (20 câu)</option>
+          </select>
+        </div>
+        <button class="btn-start" type="submit">BẮT ĐẦU MỞ MÂY ☁️</button>
+      </form>
+      <div class="login-extra">
+        <span id="adaptiveHint">Hệ thống tự động ưu tiên ôn lại câu từng sai.</span>
+        <button id="openLeaderboardLogin" class="btn-mini" type="button">🏆 Bảng xếp hạng</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MÀN HÌNH 2: LƯỚI ĐÁM MÂY CHỌN CÂU -->
+  <section id="cloudGridScreen" class="screen hidden">
+    <div class="hud-top">
+      <div id="studentChip" class="student-chip">Lớp 9a1 · STT 1 · Học sinh</div>
+      <div class="hud-score" aria-label="Số câu đúng">
+        <span class="tick">✓</span>
+        <span id="gridScoreVal">0</span>
+      </div>
+    </div>
+
+    <div id="cloudGrid" class="cloud-grid" role="list" aria-label="Danh sách đám mây câu hỏi"></div>
+  </section>
+
+  <!-- MÀN HÌNH 3: CÂU HỎI & 4 ĐÁM MÂY ĐÁP ÁN -->
+  <section id="quizScreen" class="screen hidden">
+    <div class="quiz-hud">
+      <div id="quizClock" class="quiz-clock">0:30</div>
+      <div class="quiz-progress-track">
+        <div id="quizProgressFill" class="quiz-progress-fill"></div>
+      </div>
+      <div class="quiz-score-right">✓ <span id="quizScoreVal">0</span></div>
+    </div>
+
+    <div class="quiz-arena">
+      <div class="big-question-cloud">
+        <svg class="cloud-shape" viewBox="0 0 260 180" preserveAspectRatio="none" fill="url(#cloudGrad)">
+          <use href="#cloud-svg"/>
+        </svg>
+        <div class="big-question-body">
+          <span id="qMetaTag" class="q-meta-tag">Đám mây #1 · NB</span>
+          <h2 id="questionText">Đang tải câu hỏi...</h2>
+        </div>
+      </div>
+
+      <div id="optionsGrid" class="options-cloud-grid"></div>
+    </div>
+
+    <div id="quizFeedbackBar" class="quiz-feedback-bar hidden" aria-live="polite">
+      <div class="fb-copy">
+        <strong id="fbHead">Chính xác!</strong>
+        <small id="fbReason"></small>
+      </div>
+      <button id="btnBackToClouds" class="btn-back-grid" type="button">Về bầu trời →</button>
+    </div>
+  </section>
+
+  <!-- THANH ĐIỀU KHIỂN GÓC DƯỚI -->
+  <div id="bottomControls" class="bottom-controls hidden">
+    <div class="ctrl-group">
+      <button id="btnPause" class="circle-hud-btn" type="button" title="Tạm dừng" aria-label="Tạm dừng">||</button>
+    </div>
+    <div class="ctrl-group">
+      <button id="btnSound" class="icon-hud-btn" type="button" title="Bật/Tắt âm thanh" aria-label="Âm thanh">🔇</button>
+      <button id="btnFullscreen" class="icon-hud-btn" type="button" title="Toàn màn hình" aria-label="Toàn màn hình">⛶</button>
+    </div>
+  </div>
+
+  <!-- HỘP THOẠI TỔNG KẾT CUỐI TRẬN (ĐÈ LÊN LƯỚI ĐÁM MÂY) -->
+  <div id="resultModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="game-over-box">
+      <div id="goTitle" class="go-title">HOÀN THÀNH</div>
+      <div class="go-metrics">
+        <div class="go-metric">
+          <label>Điểm số</label>
+          <div class="val"><span id="goScoreNum">0</span><small id="goScoreTotal">/20</small></div>
+        </div>
+        <div class="go-metric">
+          <label>Thời gian</label>
+          <div class="val"><span id="goTimeNum">0.0</span><small>s</small></div>
+        </div>
+      </div>
+      <div id="goSubScore" class="go-subscore">Quy đổi thang 10: 0.0 điểm</div>
+
+      <div class="go-menu">
+        <button id="btnLeaderboard" class="go-menu-btn" type="button">Bảng xếp hạng</button>
+        <button id="btnShowAnswers" class="go-menu-btn" type="button">Hiện câu trả lời</button>
+        <button id="btnWrongOnly" class="go-menu-btn accent hidden" type="button">Ôn riêng câu sai</button>
+        <button id="btnRestart" class="go-menu-btn" type="button">Bắt đầu lại</button>
+        <button id="btnChangeStudent" class="go-menu-btn" type="button" style="font-size:15px;opacity:.8">Đổi học sinh</button>
+      </div>
+
+      <div id="goSaveStatus" class="go-save-pill">Đang lưu kết quả lên Google Sheet...</div>
+      <button id="btnRetrySave" class="go-retry-btn hidden" type="button">Gửi lại kết quả</button>
+    </div>
+  </div>
+
+  <!-- HỘP THOẠI TẠM DỪNG -->
+  <div id="pauseModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="game-over-box">
+      <div class="go-title">ĐANG TẠM DỪNG</div>
+      <p style="color:#cbd5e1;font-size:14px;margin:0 0 16px">Đồng hồ đã tạm dừng. Em đã sẵn sàng mở tiếp các đám mây chưa?</p>
+      <div class="go-menu">
+        <button id="btnResume" class="go-menu-btn accent" type="button">▶ Tiếp tục làm bài</button>
+        <button id="btnPauseRestart" class="go-menu-btn" type="button">Bắt đầu lại từ đầu</button>
+        <button id="btnPauseExit" class="go-menu-btn" type="button" style="font-size:16px;opacity:.85">Về màn hình nhập tên</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HỘP THOẠI PHỤ: XEM ĐÁP ÁN CHI TIẾT / BẢNG XẾP HẠNG -->
+  <div id="subModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="sub-modal-card">
+      <div class="sub-modal-head">
+        <h3 id="subModalTitle">Chi tiết bài làm</h3>
+        <button id="btnCloseSubModal" class="btn-mini" type="button">✕ Đóng</button>
+      </div>
+      <div id="subModalBody" class="sub-modal-body"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const CONFIG = {
+  googleSheetURL:"https://script.google.com/macros/s/AKfycbyN-3m_Z_-3Z6yaj_FO1NhGAlICmheLfCG-_LfPWgKOLYHixbvvJzlH2KN9vy97Z7oc/exec",
+  sheetName:"K9_BAI7",
+  bankVersion:"K9_BAI7_2026_01",
+  topic:"K9_BAI7",
+  lesson:"Tin học 9 - Bài 7: Trình bày thông tin trong trao đổi và hợp tác",
+  practiceReviewKey:"tin9Bai7_practice_review_v1"
+};
+const QUESTION_TIME = 30;
+const LEADERBOARD_KEY = "tin9Bai7_cloud_leaderboard_v1";
+const PENDING_KEY = "K9_BAI7_PENDING_V1";
+
+const QUESTION_BANK = [
+  {"id":"B7_C01","topic":"ChuDe4","lesson":"Bai7","difficulty":"NB","question":"Mục đích chính của dự án 'Triển lãm tin học' trong chương trình môn Tin học 9 là gì?","options":["Kiểm tra kĩ năng lập trình nâng cao của học sinh cuối cấp THCS.","Tổng kết lại chặng đường học tập môn Tin học trong các năm qua.","Giới thiệu các thiết bị phần cứng máy tính mới nhất hiện nay.","Thi đua thành tích học tập giữa các trường học trên toàn tỉnh."],"correctIndex":1,"explanation":"Dự án Triển lãm tin học là cơ hội để học sinh tổng kết lại chặng đường học tập môn Tin học từ lớp 6 đến nay.","lessonNumber":7},
+  {"id":"B7_C02","topic":"ChuDe4","lesson":"Bai7","difficulty":"NB","question":"Hai công cụ trực quan chủ đạo được hướng dẫn sử dụng trong Bài 7 để trao đổi và hợp tác là gì?","options":["Phần mềm soạn thảo văn bản và phần mềm bảng tính.","Phần mềm xử lí hình ảnh và phần mềm dựng video.","Bài trình chiếu điện tử và sơ đồ tư duy trực quan.","Phần mềm mô phỏng thí nghiệm và ngôn ngữ lập trình."],"correctIndex":2,"explanation":"Sơ đồ tư duy và bài trình chiếu là những công cụ trực quan hiệu quả để trình bày thông tin trong trao đổi và hợp tác.","lessonNumber":7},
+  {"id":"B7_C03","topic":"ChuDe4","lesson":"Bai7","difficulty":"NB","question":"Khi sử dụng bài trình chiếu hoặc sơ đồ tư duy, hình thức chia sẻ nào diễn ra thuận lợi nhất?","options":["Gửi tệp đính kèm qua hòm thư điện tử cá nhân của từng người.","In toàn bộ nội dung ra giấy rồi phát cho các thành viên đọc.","Trình bày trực tiếp trước tập thể để diễn giải toàn bộ nội dung.","Lưu sản phẩm vào thẻ nhớ USB rồi chuyền tay nhau sao chép."],"correctIndex":2,"explanation":"Sử dụng sơ đồ tư duy hoặc bài trình chiếu để trình bày trực tiếp là cách dễ dàng nhất để cộng tác.","lessonNumber":7},
+  {"id":"B7_C04","topic":"ChuDe4","lesson":"Bai7","difficulty":"NB","question":"Khi các thành viên không có điều kiện gặp mặt trực tiếp, giải pháp chia sẻ phù hợp là gì?","options":["Tạm dừng toàn bộ dự án để chờ đến khi có điều kiện gặp nhau.","Chia sẻ tệp sản phẩm để các thành viên khác chủ động xem.","In sản phẩm thành nhiều bản phát tay rồi gửi qua đường bưu điện.","Nhờ giáo viên bộ môn thuyết trình thay cho toàn bộ nhóm."],"correctIndex":1,"explanation":"Khi không có điều kiện trình bày trực tiếp, em có thể chia sẻ sơ đồ tư duy hoặc bài trình chiếu để các thành viên khác xem.","lessonNumber":7},
+  {"id":"B7_C05","topic":"ChuDe4","lesson":"Bai7","difficulty":"NB","question":"Hình thức chia sẻ để các thành viên chủ động cập nhật sản phẩm có đặc điểm gì?","options":["Mọi người bắt buộc phải chỉnh sửa cùng một thời điểm trong ngày.","Mỗi thành viên có thể chủ động chỉnh sửa vào thời gian phù hợp.","Chỉ duy nhất một người có quyền sửa chữa nội dung trên sản phẩm.","Toàn bộ quá trình làm việc phải diễn ra tại phòng máy vi tính."],"correctIndex":1,"explanation":"Chia sẻ để các thành viên chủ động cập nhật giúp mỗi người có thể chủ động chỉnh sửa theo thời gian phù hợp với mình.","lessonNumber":7},
+  {"id":"B7_C06","topic":"ChuDe4","lesson":"Bai7","difficulty":"NB","question":"Hình thức chia sẻ để cộng tác theo thời gian thực có nghĩa là gì?","options":["Mỗi người làm một phần riêng biệt rồi ghép lại vào cuối kì.","Tất cả thành viên cùng làm việc trực tuyến và sửa sản phẩm.","Người trưởng nhóm tự làm toàn bộ và gửi sản phẩm hoàn thiện.","Các thành viên chỉ xem nội dung mà không được phép can thiệp."],"correctIndex":1,"explanation":"Cộng tác theo thời gian thực là khi tất cả các thành viên cùng làm việc trực tuyến chỉnh sửa sản phẩm đồng thời.","lessonNumber":7},
+  {"id":"B7_C07","topic":"ChuDe4","lesson":"Bai7","difficulty":"NB","question":"Khi cùng cộng tác trực tuyến theo thời gian thực, nhóm rất cần mở thêm công cụ nào?","options":["Một phần mềm sao lưu ngoại tuyến để nén dữ liệu tự động.","Một kênh hội thoại để các thành viên trao đổi trực tiếp.","Một trang mạng xã hội công khai để thu hút lượt bình luận.","Một tệp văn bản riêng để ghi chép lịch sử đăng nhập của nhóm."],"correctIndex":1,"explanation":"Việc mở một kênh hội thoại để các thành viên trao đổi trong quá trình hoàn thiện sản phẩm là rất cần thiết.","lessonNumber":7},
+  {"id":"B7_C08","topic":"ChuDe4","lesson":"Bai7","difficulty":"NB","question":"Khi trình bày tiến trình lịch sử hay sự kiện theo năm tháng, công cụ trực quan nào hiệu quả nhất?","options":["Biểu đồ hình tròn thể hiện cơ cấu các giai đoạn phát triển.","Sơ đồ dòng thời gian giúp mạch sự kiện rõ ràng, liên tục.","Bảng số liệu thống kê chi tiết các thành tựu công nghệ số.","Đoạn văn bản mô tả dài ghi lại đầy đủ mốc thời gian diễn ra."],"correctIndex":1,"explanation":"Nếu trình bày tiến trình lịch sử thì sơ đồ dòng thời gian (timeline) sẽ phát huy hiệu quả tốt nhất.","lessonNumber":7},
+  {"id":"B7_C09","topic":"ChuDe4","lesson":"Bai7","difficulty":"NB","question":"Nguyên tắc 'sử dụng đúng công cụ trực quan' yêu cầu người thiết kế điều gì?","options":["Chèn càng nhiều hình ảnh và biểu đồ màu sắc càng tốt.","Dùng công cụ đơn giản, rõ ràng, truyền tải tốt thông điệp.","Luôn sử dụng video thay thế cho mọi sơ đồ và bảng biểu.","Thiết kế các trang trình chiếu thật cầu kì và phức tạp."],"correctIndex":1,"explanation":"Sử dụng đúng công cụ trực quan theo nguyên tắc đơn giản và rõ ràng, chọn loại công cụ minh họa tốt nhất để truyền tải thông điệp.","lessonNumber":7},
+  {"id":"B7_C10","topic":"ChuDe4","lesson":"Bai7","difficulty":"NB","question":"Yêu cầu về 'đảm bảo chất lượng dữ liệu' đối với hình ảnh minh họa là gì?","options":["Hình ảnh phải có kích thước nhỏ nhất để tiết kiệm dung lượng.","Hình ảnh phải luôn chuyển động liên tục để gây ấn tượng mạnh.","Hình ảnh phải sắc nét, bố cục hợp lí và nhìn rõ từ xa.","Hình ảnh phải lấy từ các nguồn nước ngoài chưa qua dịch thuật."],"correctIndex":2,"explanation":"Cần đảm bảo công cụ trực quan xem được từ khoảng cách xa; hình ảnh phải sắc nét và có bố cục hợp lí.","lessonNumber":7},
+  {"id":"B7_C11","topic":"ChuDe4","lesson":"Bai7","difficulty":"NB","question":"Trong phần mềm tạo sơ đồ tư duy, người dùng có thể đính kèm những loại tệp nào?","options":["Chỉ đính kèm được các tệp văn bản và tệp hình ảnh tĩnh.","Chỉ đính kèm được bảng tính Excel và đường link website.","Tệp văn bản, tệp hình ảnh, tệp video và tệp bảng tính.","Chỉ đính kèm được các tệp âm thanh ghi âm lời nói trực tiếp."],"correctIndex":2,"explanation":"Khi tạo sơ đồ tư duy bằng phần mềm, em có thể đính kèm tệp văn bản, hình ảnh, video và trang tính vào sơ đồ.","lessonNumber":7},
+  {"id":"B7_C12","topic":"ChuDe4","lesson":"Bai7","difficulty":"NB","question":"Để minh họa trực quan hình dáng cỗ máy cho nhánh 'Máy tính cơ học Pascaline' trên sơ đồ tư duy, loại tệp đính kèm nào phù hợp nhất?","options":["Tệp bảng tính điện tử thống kê chi phí sản xuất thiết bị.","Tệp hình ảnh chụp chiếc máy tính cơ học Pascaline.","Tệp văn bản liệt kê danh sách các nhà toán học cùng thời.","Tệp âm thanh ghi lại lời nhận xét của các thành viên nhóm."],"correctIndex":1,"explanation":"Để minh họa hình dáng cỗ máy một cách trực quan, đính kèm tệp hình ảnh chiếc máy tính cơ học Pascaline là phù hợp nhất.","lessonNumber":7},
+  {"id":"B7_C13","topic":"ChuDe4","lesson":"Bai7","difficulty":"NB","question":"Khi muốn cung cấp đầy đủ thông tin tiểu sử và đoạn phim giới thiệu cho nhánh 'Charles Babbage' trên sơ đồ tư duy, em nên đính kèm dữ liệu nào?","options":["Tệp hình ảnh chân dung và tệp bảng tính dự toán kinh phí.","Tệp văn bản tiểu sử và đường liên kết đến video giới thiệu.","Tệp âm thanh nhạc nền và danh sách câu hỏi trắc nghiệm.","Tệp bảng tính lịch họp nhóm và sơ đồ phân công nhiệm vụ."],"correctIndex":1,"explanation":"Đính kèm tệp văn bản chứa tiểu sử chi tiết kết hợp đường liên kết đến video giới thiệu giúp nhánh sơ đồ vừa gọn gàng vừa giàu tư liệu.","lessonNumber":7},
+  {"id":"B7_C14","topic":"ChuDe4","lesson":"Bai7","difficulty":"NB","question":"Trong sơ đồ tư duy lập kế hoạch dự án, nhánh 'Dự kiến thu chi' nên được đính kèm loại tệp nào để thuận tiện tính toán và cập nhật số liệu?","options":["Tệp văn bản chứa bản thỏa thuận phân công công việc.","Tệp bảng tính điện tử dùng để tính toán các chi phí.","Tệp hình ảnh chụp lại hóa đơn mua sắm của các thành viên.","Đường liên kết dẫn tới trang web tin tức công nghệ."],"correctIndex":1,"explanation":"Đính kèm tệp bảng tính điện tử giúp dễ dàng lập công thức tính toán tự động và cập nhật các khoản thu chi của dự án.","lessonNumber":7},
+  {"id":"B7_C15","topic":"ChuDe4","lesson":"Bai7","difficulty":"NB","question":"Lợi ích chính của việc đính kèm tệp dữ liệu vào sơ đồ tư duy là gì?","options":["Giúp sơ đồ tự động lưu trữ mà không cần người dùng thao tác.","Giúp trình bày thông tin chi tiết nhưng vẫn giữ tính cô đọng.","Giúp sơ đồ tư duy tự động dịch nội dung sang nhiều ngôn ngữ.","Giúp nén và giảm dung lượng toàn bộ tệp tin trên máy tính."],"correctIndex":1,"explanation":"Sơ đồ tư duy có thể trình bày chi tiết hơn thông qua tệp đính kèm nhưng vẫn đảm bảo tính tổng thể và cô đọng.","lessonNumber":7},
+  {"id":"B7_C16","topic":"ChuDe4","lesson":"Bai7","difficulty":"NB","question":"Khi thiết kế công cụ trực quan, việc sử dụng màu sắc hợp lí có tác dụng gì?","options":["Giúp thay thế hoàn toàn chữ viết trên các trang trình chiếu.","Tăng sự chú ý của người xem và cải thiện khả năng hiển thị.","Giúp đồng bộ hóa dữ liệu nhanh hơn khi chia sẻ qua mạng.","Giúp tự động căn chỉnh bố cục và phông chữ cho trang chiếu."],"correctIndex":1,"explanation":"Có thể sử dụng màu sắc để tăng sự chú ý của người xem và cải thiện khả năng hiển thị thông tin.","lessonNumber":7},
+  {"id":"B7_C17","topic":"ChuDe4","lesson":"Bai7","difficulty":"TH","question":"Vì sao trình bày trực tiếp bằng công cụ trực quan là cách cộng tác thuận lợi nhất?","options":["Vì người nói có thể trực tiếp giải thích rõ ràng và giải đáp thắc mắc.","Vì cách làm này không yêu cầu người thuyết trình phải chuẩn bị trước.","Vì người tham dự không cần phải ghi chép hay trao đổi lại ý kiến.","Vì phương pháp này không đòi hỏi sử dụng máy tính hay thiết bị chiếu."],"correctIndex":0,"explanation":"Trình bày trực tiếp giúp người nói diễn giải bức tranh toàn cảnh, làm rõ nội dung chi tiết và trực tiếp trả lời câu hỏi của người nghe.","lessonNumber":7},
+  {"id":"B7_C18","topic":"ChuDe4","lesson":"Bai7","difficulty":"TH","question":"So với bài trình chiếu, sơ đồ tư duy có ưu thế vượt trội nào khi làm việc nhóm?","options":["Cho phép trình chiếu các hiệu ứng hoạt hình ba chiều phức tạp hơn.","Giúp nhìn bao quát toàn bộ cấu trúc ý tưởng và kích thích tư duy.","Đảm bảo người ngồi ở khoảng cách rất xa vẫn đọc được mọi chi tiết.","Có thể tự động tạo ra lời thuyết minh bằng giọng nói nhân tạo."],"correctIndex":1,"explanation":"Sơ đồ tư duy cho cái nhìn tổng quan, phân nhánh cấu trúc thông tin từ khái quát đến chi tiết, kích thích tư duy đa chiều và hỗ trợ thảo luận nhóm hiệu quả.","lessonNumber":7},
+  {"id":"B7_C19","topic":"ChuDe4","lesson":"Bai7","difficulty":"TH","question":"Ưu thế lớn nhất của bài trình chiếu khi báo cáo trước đông đảo khán giả là gì?","options":["Trình bày nội dung theo trình tự tuần tự và dễ quan sát từ xa.","Lưu trữ được mọi tài liệu của nhóm vào trong một tệp duy nhất.","Kích thích các nhánh ý tưởng phát triển tự do theo nhiều hướng.","Không cần phải sử dụng thêm bất kì hình ảnh hay biểu đồ minh họa."],"correctIndex":0,"explanation":"Bài trình chiếu rất phù hợp khi thuyết trình tuần tự trước khán giả, có cấu trúc trang chiếu rõ ràng và dễ quan sát từ xa.","lessonNumber":7},
+  {"id":"B7_C20","topic":"ChuDe4","lesson":"Bai7","difficulty":"TH","question":"Tại sao không nên chép toàn bộ văn bản dài vào các nhánh của sơ đồ tư duy?","options":["Vì phần mềm không hỗ trợ gõ tiếng Việt có dấu trên các nhánh phụ.","Vì làm sơ đồ bị quá tải chữ, gây rối mắt và mất tính trực quan.","Vì người dùng sẽ không thể xuất sơ đồ tư duy sang tệp hình ảnh.","Vì sơ đồ sẽ tự động chuyển đổi thành tệp văn bản thông thường."],"correctIndex":1,"explanation":"Chép đoạn văn bản dài lên nhánh làm mất tính cô đọng, tổng thể của sơ đồ tư duy; thay vào đó nên dùng tính năng đính kèm tệp văn bản.","lessonNumber":7},
+  {"id":"B7_C21","topic":"ChuDe4","lesson":"Bai7","difficulty":"TH","question":"Khi các thành viên cùng chỉnh sửa sản phẩm trực tuyến, việc mở kênh trao đổi có lợi ích gì?","options":["Giúp các thành viên thảo luận, thống nhất ý kiến kịp thời khi sửa đổi.","Giúp phần mềm tự động lưu trữ nhiều phiên bản dự phòng khác nhau.","Giúp ngăn chặn người ngoài nhìn thấy nội dung bài trình chiếu nhóm.","Giúp tự động phân chia đều số lượng trang chiếu cho từng thành viên."],"correctIndex":0,"explanation":"Mở kênh hội thoại giúp các thành viên kịp thời trao đổi, giải thích và thống nhất các chỉnh sửa trong quá trình hoàn thiện sản phẩm.","lessonNumber":7},
+  {"id":"B7_C22","topic":"ChuDe4","lesson":"Bai7","difficulty":"TH","question":"Nhận định nào sau đây là ĐÚNG về khả năng đính kèm video vào sơ đồ tư duy?","options":["Chỉ có thể chèn được những video có thời lượng ngắn dưới mười giây.","Có thể đính kèm thông qua đường liên kết dẫn tới video trên mạng.","Bắt buộc phải chuyển đổi video thành dạng hình ảnh động mới chèn được.","Phần mềm tạo sơ đồ tư duy không hỗ trợ bất kì hình thức xem video nào."],"correctIndex":1,"explanation":"Phần mềm tạo sơ đồ tư duy cho phép đính kèm video qua đường liên kết (link) đến video trên Internet.","lessonNumber":7},
+  {"id":"B7_C23","topic":"ChuDe4","lesson":"Bai7","difficulty":"TH","question":"Vì sao việc chèn quá nhiều hình ảnh và hiệu ứng động vào bài thuyết trình lại không tốt?","options":["Vì chỉ làm tăng dung lượng tệp nhưng không ảnh hưởng đến người nghe.","Vì gây phân tán sự chú ý và làm mờ nhạt nội dung cốt lõi cần nói.","Vì các trang chiếu sẽ tự động bị khóa không cho chỉnh sửa thêm nữa.","Vì người nghe sẽ không thể ghi chép được bất kì thông tin nào vào vở."],"correctIndex":1,"explanation":"Chèn quá nhiều hình ảnh, hiệu ứng không cần thiết sẽ làm người nghe bị phân tán chú ý, không tập trung vào nội dung chính.","lessonNumber":7},
+  {"id":"B7_C24","topic":"ChuDe4","lesson":"Bai7","difficulty":"TH","question":"Để đảm bảo người ngồi ở khoảng cách xa vẫn theo dõi tốt bài chiếu, người làm cần chú ý điều gì?","options":["Chọn phông chữ có nhiều nét uốn lượn nghệ thuật để tạo sự sinh động.","Chọn cỡ chữ đủ lớn, hình ảnh sắc nét và màu sắc có độ tương phản tốt.","Chèn thật nhiều văn bản chi tiết vào mỗi trang để người xem tự đọc.","Đặt tất cả các nội dung quan trọng vào góc dưới cùng của màn hình."],"correctIndex":1,"explanation":"Cần đảm bảo công cụ trực quan xem được từ khoảng cách xa: hình ảnh sắc nét, cỡ chữ rõ ràng và bố cục hợp lí.","lessonNumber":7},
+  {"id":"B7_C25","topic":"ChuDe4","lesson":"Bai7","difficulty":"TH","question":"Sơ đồ dòng thời gian (timeline) giúp người nghe dễ dàng nắm bắt điều gì nhất?","options":["Tỉ lệ phần trăm đóng góp của các cá nhân trong dự án nhóm.","Trình tự phát triển và mối liên hệ giữa các sự kiện theo năm tháng.","Tổng chi phí tài chính cần chi tiêu cho từng hoạt động cụ thể.","Danh sách các thành viên tham gia chuẩn bị cho buổi triển lãm."],"correctIndex":1,"explanation":"Sơ đồ dòng thời gian giúp làm nổi bật trình tự các sự kiện, mốc lịch sử theo trục thời gian logic.","lessonNumber":7},
+  {"id":"B7_C26","topic":"ChuDe4","lesson":"Bai7","difficulty":"TH","question":"Mục đích của việc đính kèm tệp bảng tính vào sơ đồ tư duy trong dự án là gì?","options":["Giúp người xem kiểm tra chi tiết các khoản thu chi mà sơ đồ vẫn gọn gàng.","Giúp sơ đồ tư duy tự động thực hiện các phép tính số học phức tạp.","Giúp thay thế hoàn toàn văn bản mô tả kế hoạch triển lãm của nhóm.","Giúp bảo vệ dữ liệu tài chính không bị người khác sao chép trái phép."],"correctIndex":0,"explanation":"Đính kèm bảng tính giúp cung cấp dữ liệu tài chính chi tiết khi cần mà không phá vỡ cấu trúc gọn gàng của sơ đồ.","lessonNumber":7},
+  {"id":"B7_C27","topic":"ChuDe4","lesson":"Bai7","difficulty":"TH","question":"Điều kiện cần thiết để các thành viên có thể chủ động cập nhật độc lập một sơ đồ tư duy là gì?","options":["Mọi người phải cùng ngồi chung trên một máy tính ở phòng thực hành.","Tệp sơ đồ phải được chia sẻ trên phần mềm trực tuyến có quyền chỉnh sửa.","Nhóm phải in sơ đồ ra giấy lớn để từng bạn lần lượt ghi ý kiến vào.","Mỗi thành viên phải viết bài thu hoạch riêng rồi gửi cho giáo viên chấm."],"correctIndex":1,"explanation":"Muốn cập nhật độc lập qua mạng, tệp sơ đồ cần được tạo và chia sẻ trên phần mềm trực tuyến có cấp quyền chỉnh sửa cho các thành viên.","lessonNumber":7},
+  {"id":"B7_C28","topic":"ChuDe4","lesson":"Bai7","difficulty":"TH","question":"Trong các hình thức làm việc nhóm, hình thức nào giúp hoàn thiện sản phẩm nhanh nhất khi ở xa?","options":["Chờ đến buổi học tiếp theo trên lớp mới cùng nhau thảo luận trực tiếp.","Cộng tác chỉnh sửa trực tuyến thời gian thực kết hợp kênh hội thoại.","Gửi thư điện tử lần lượt qua từng bạn để chờ phản hồi ý kiến đóng góp.","Một bạn tự làm toàn bộ từ đầu đến cuối mà không cần hỏi ý kiến nhóm."],"correctIndex":1,"explanation":"Làm việc trực tuyến thời gian thực kết hợp kênh hội thoại giúp trao đổi và sửa chữa ngay lập tức, tiết kiệm tối đa thời gian.","lessonNumber":7},
+  {"id":"B7_C29","topic":"ChuDe4","lesson":"Bai7","difficulty":"TH","question":"Vì sao sơ đồ tư duy thường được khuyến nghị trình bày gọn trong một trang duy nhất?","options":["Để tiết kiệm mực in khi cần in tài liệu ra khổ giấy thông thường.","Để người xem dễ dàng quan sát được bức tranh toàn cảnh của chủ đề.","Vì phần mềm tạo sơ đồ tư duy không cho phép tạo ra trang thứ hai.","Để ngăn cản các thành viên khác trong nhóm tự ý bổ sung thêm nhánh."],"correctIndex":1,"explanation":"Sơ đồ tư duy nên được trình bày trong một trang để thuận lợi cho người xem nắm bắt bức tranh toàn cảnh.","lessonNumber":7},
+  {"id":"B7_C30","topic":"ChuDe4","lesson":"Bai7","difficulty":"TH","question":"Sự phối hợp giữa bài trình chiếu và sơ đồ tư duy trong dự án mang lại lợi ích gì?","options":["Làm tăng gấp đôi thời gian thuyết trình của nhóm trước toàn trường.","Sơ đồ tư duy định hình ý tưởng tổng thể, bài trình chiếu diễn giải chi tiết.","Giúp nhóm không cần phân công nhiệm vụ cụ thể cho từng thành viên.","Giúp nhóm không cần chuẩn bị thêm tư liệu ảnh hay video minh họa nào."],"correctIndex":1,"explanation":"Sơ đồ tư duy hỗ trợ nhìn nhận cấu trúc tổng thể và phân công việc, còn bài trình chiếu giúp thuyết minh chi tiết theo tiến trình trước khán giả.","lessonNumber":7},
+  {"id":"B7_C31","topic":"ChuDe4","lesson":"Bai7","difficulty":"VD","question":"Nhóm của An cần chuẩn bị bài thuyết trình về 'Lịch sử phát triển các thế hệ máy tính'. Nhóm nên chọn giải pháp nào?","options":["Viết một bài văn bản dài 10 trang để đọc từ đầu đến cuối trước lớp.","Thiết kế bài trình chiếu có sử dụng sơ đồ dòng thời gian trực quan.","Vẽ một biểu đồ hình tròn thể hiện tỉ lệ phần trăm các dòng máy tính.","Chỉ dùng lời nói miệng để kể lại các mốc lịch sử mà không cần hình ảnh."],"correctIndex":1,"explanation":"Với nội dung tiến trình lịch sử, bài trình chiếu kết hợp sơ đồ dòng thời gian (timeline) là giải pháp tối ưu nhất.","lessonNumber":7},
+  {"id":"B7_C32","topic":"ChuDe4","lesson":"Bai7","difficulty":"VD","question":"Trong buổi họp đầu tiên để lên ý tưởng cho gian hàng Triển lãm tin học, nhóm em nên dùng công cụ nào?","options":["Soạn thảo một tệp văn bản liệt kê lần lượt các câu hỏi cần giải quyết.","Vẽ sơ đồ tư duy để các thành viên tự do phát triển các nhánh ý tưởng.","Tạo một bảng tính Excel chi tiết để ghi lại thời gian họp của từng bạn.","Thiết kế ngay các hiệu ứng chuyển động phức tạp trên trang trình chiếu."],"correctIndex":1,"explanation":"Khi phát triển ý tưởng ban đầu, sơ đồ tư duy là công cụ hiệu quả nhất để ghi nhận và liên kết các ý kiến sáng tạo đa chiều.","lessonNumber":7},
+  {"id":"B7_C33","topic":"ChuDe4","lesson":"Bai7","difficulty":"VD","question":"Khi được phân công chuẩn bị nhánh 'Máy tính cơ học Pascaline', bạn Minh nên làm gì để sơ đồ nhóm vừa gọn vừa rõ?","options":["Viết toàn bộ bài viết dài về cấu tạo máy tính vào trong nhánh sơ đồ.","Ghi tên nhánh ngắn gọn kèm năm ra đời và đính kèm tệp hình ảnh sắc nét.","Tách nhánh Pascaline ra khỏi sơ đồ và trình bày thành một tệp Word riêng.","Chèn trực tiếp 5 tấm ảnh kích thước lớn xếp chồng lên nhau ngay tại nhánh."],"correctIndex":1,"explanation":"Cách làm chuẩn mực là ghi từ khóa ngắn gọn trên nhánh và đính kèm tệp ảnh Pascaline để minh họa chi tiết.","lessonNumber":7},
+  {"id":"B7_C34","topic":"ChuDe4","lesson":"Bai7","difficulty":"VD","question":"Bạn Khoa có tệp tài liệu văn bản dài 3 trang về tiểu sử Charles Babbage. Khoa nên đưa dữ liệu vào sơ đồ nhóm thế nào?","options":["Sao chép toàn bộ 3 trang văn bản dán thẳng vào ô nhánh của sơ đồ.","Sử dụng tính năng đính kèm tệp văn bản vào nhánh tương ứng trên sơ đồ.","Cắt bỏ 3 trang văn bản và chỉ ghi duy nhất tên nhà khoa học lên sơ đồ.","Tạo một sơ đồ tư duy hoàn toàn mới chỉ để chứa 3 trang văn bản đó."],"correctIndex":1,"explanation":"Sử dụng tính năng đính kèm tệp văn bản (.docx) giúp lưu trữ đầy đủ tài liệu mà không làm vỡ cấu trúc sơ đồ.","lessonNumber":7},
+  {"id":"B7_C35","topic":"ChuDe4","lesson":"Bai7","difficulty":"VD","question":"Khi làm việc nhóm tại nhà vào buổi tối để hoàn thiện bài trình chiếu chung, giải pháp nào là tối ưu nhất?","options":["Một bạn làm hết tất cả các slide rồi sáng hôm sau mang đến lớp đưa bạn xem.","Dùng phần mềm trình chiếu trực tuyến để cùng sửa và mở cuộc gọi nhóm trao đổi.","Mỗi bạn tự làm riêng một tệp trình chiếu độc lập rồi ghép lại vào sáng hôm sau.","Gửi tệp qua thư điện tử để từng bạn tải về sửa lần lượt rồi gửi cho bạn kế tiếp."],"correctIndex":1,"explanation":"Cộng tác trực tuyến thời gian thực kết hợp kênh hội thoại là phương thức làm việc nhóm từ xa hiệu quả và nhanh chóng nhất.","lessonNumber":7},
+  {"id":"B7_C36","topic":"ChuDe4","lesson":"Bai7","difficulty":"VD","question":"Khi thuyết trình thử, các bạn nhận xét chữ trên slide của Lan quá nhỏ và khó đọc. Lan nên xử lý thế nào?","options":["Tăng kích thước phông chữ, tóm tắt ý cô đọng và chọn màu chữ tương phản.","Giữ nguyên cỡ chữ cũ nhưng đổi màu chữ sang màu vàng nhạt trên nền trắng.","Chèn thêm nhiều hình ảnh động lấp lánh xung quanh đoạn chữ để thu hút.","Giữ nguyên nội dung slide và đọc thật to đoạn chữ đó để khán giả tự ghi."],"correctIndex":0,"explanation":"Đảm bảo chất lượng dữ liệu: chữ phải đủ lớn, dễ nhìn từ xa, màu sắc tương phản rõ ràng và cô đọng ý chính.","lessonNumber":7},
+  {"id":"B7_C37","topic":"ChuDe4","lesson":"Bai7","difficulty":"VD","question":"Nhóm cần lập dự trù kinh phí làm mô hình máy tính cho triển lãm. Nhóm nên tích hợp công cụ nào vào sơ đồ tư duy?","options":["Gõ chi tiết từng khoản chi và tự cộng nhẩm trực tiếp trên các nhánh sơ đồ.","Lập bảng tính Excel có công thức tính tiền rồi đính kèm vào nhánh dự chi.","Nhập tổng số tiền ước lượng trực tiếp vào tiêu đề chính của sơ đồ tư duy.","Chụp ảnh tờ giấy viết tay danh sách chi tiêu rồi chèn làm hình nền sơ đồ."],"correctIndex":1,"explanation":"Dùng bảng tính điện tử (.xlsx) để tính toán tự động và đính kèm vào nhánh dự kiến thu chi.","lessonNumber":7},
+  {"id":"B7_C38","topic":"ChuDe4","lesson":"Bai7","difficulty":"VD","question":"Để phát cho khách tham quan nắm nhanh các nội dung chính của gian hàng, nhóm nên chuẩn bị học liệu gì?","options":["In toàn bộ các tệp văn bản chi tiết và bảng tính dự trù kinh phí của nhóm.","In bản phát tay (handouts) tóm tắt sơ đồ dòng thời gian hoặc sơ đồ một trang.","Yêu cầu mỗi vị khách mang theo máy tính cá nhân để tự chép bài trình chiếu.","Chiếu liên tục đoạn văn bản dài giới thiệu dự án trên một màn hình cỡ nhỏ."],"correctIndex":1,"explanation":"Sử dụng bản phát tay (handouts) tóm tắt sơ đồ thời gian hoặc sơ đồ tư duy một trang giúp người dự dễ theo dõi.","lessonNumber":7},
+  {"id":"B7_C39","topic":"ChuDe4","lesson":"Bai7","difficulty":"VD","question":"Một bạn trong nhóm chèn 10 hình ảnh động vui nhộn không liên quan vào slide lịch sử máy tính. Em nên góp ý gì?","options":["Khen bạn làm bài chiếu rất sinh động và giữ nguyên để tạo không khí vui vẻ.","Khuyên bạn lược bỏ các hình không liên quan để người nghe tập trung vào bài.","Chuyển toàn bộ 10 hình ảnh động đó sang một trang chiếu riêng ở cuối bài.","Thu nhỏ cả 10 hình ảnh động đó lại và xếp dọc theo lề dưới của trang chiếu."],"correctIndex":1,"explanation":"Tuân thủ nguyên tắc sử dụng đa phương tiện hợp lí: chỉ dùng hình ảnh phục vụ làm rõ nội dung, tránh làm phân tán sự chú ý.","lessonNumber":7},
+  {"id":"B7_C40","topic":"ChuDe4","lesson":"Bai7","difficulty":"VD","question":"Nhóm phân công 4 bạn tự chuẩn bị 4 mảng nội dung khác nhau của sơ đồ tư duy theo thời gian rảnh. Nhóm nên làm gì?","options":["Bắt buộc cả 4 bạn phải trực tuyến cùng một khung giờ cố định mới được sửa bài.","Chia sẻ tệp sơ đồ trực tuyến để mỗi bạn chủ động cập nhật phần việc của mình.","Để người nhóm trưởng tự làm toàn bộ rồi gửi tệp hoàn thiện cho 3 bạn còn lại xem.","Mỗi bạn tự tạo một tệp sơ đồ riêng trên máy cá nhân rồi gửi ảnh chụp cho nhóm trưởng."],"correctIndex":1,"explanation":"Chia sẻ sơ đồ trực tuyến để các thành viên chủ động cập nhật độc lập theo thời gian phù hợp là phương thức hợp tác hiệu quả.","lessonNumber":7}
+];
+
+const $ = id => document.getElementById(id);
+const shuffle = arr => {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};
+const escapeHtml = s => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+const ALLOWED_CLASSES = ["9a1","9a2","9a3","9a4","9a5","9a6","9a7","9a8","9a9"];
+const formatClassName = v => String(v || "").trim().toLowerCase();
+const isAllowedClass = v => ALLOWED_CLASSES.includes(formatClassName(v));
+
+/* Kiểm tra tên học sinh hợp lệ */
+function normalizeStudentName(value){
+  return String(value || "").normalize("NFC").replace(/\s+/g, " ").trim();
+}
+function nameFold(value){
+  return normalizeStudentName(value).toLowerCase().replace(/đ/g, "d").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+function nameSafetyCheck(raw){
+  const name = normalizeStudentName(raw);
+  if (!name) return { ok:false, message:"Vui lòng nhập họ và tên thật." };
+  if (name.length < 4 || name.length > 70) return { ok:false, message:"Họ tên cần từ 4 đến 70 kí tự." };
+  if (!/^[A-Za-zÀ-ỹĐđ\s]+$/.test(name)) return { ok:false, message:"Họ tên chỉ gồm chữ cái và dấu cách." };
+  const words = name.split(" "), folded = nameFold(name), plainWords = folded.split(" ");
+  if (words.length < 2 || words.length > 7) return { ok:false, message:"Vui lòng nhập đầy đủ họ và tên (ít nhất 2 từ)." };
+  if (words.some(w => w.length > 18)) return { ok:false, message:"Tên có từ quá dài. Vui lòng kiểm tra lại." };
+  if (/(.)\1{3,}/.test(folded.replace(/ /g, ""))) return { ok:false, message:"Tên có kí tự lặp bất thường." };
+  if (new Set(plainWords).size === 1) return { ok:false, message:"Vui lòng nhập họ và tên thật, không lặp một từ." };
+  const rejectedWords = ["dit","du","deo","lon","cac","buoi","fuck","fuk","shit","bitch","duma","dume","dm","cl","vcl","vl","cc","lol","admin","administrator","qwerty","asdf","asdfgh","abc","abcd","xyz","test","testing","demo","fake","bot"];
+  const rejectedPhrases = ["oc cho","con cho","do ngu","ngu si","mat day","mat dit","con di","do khon","me may","cha may","dit me","du ma","du me","may la","ngu nhu","hoc sinh","khong ten","no name","ten ao","ten gia"];
+  const obfuscated = folded.replace(/[^a-z ]/g, "").replace(/\s+/g, " ").trim();
+  if (plainWords.some(w => rejectedWords.indexOf(w) !== -1) || rejectedPhrases.some(p => (" " + obfuscated + " ").indexOf(" " + p + " ") !== -1)) {
+    return { ok:false, message:"Tên không phù hợp. Vui lòng sử dụng họ và tên thật, lịch sự." };
+  }
+  if (plainWords.some(w => /^(?:abc|xyz|qwerty|asdf|hjkl|zxcv|aaaa|bbbb)/.test(w)) ||
+      plainWords.every(w => !/[aeiouy]/.test(w)) ||
+      plainWords.some(w => /[^aeiouy]{7,}/.test(w))) {
+    return { ok:false, message:"Tên có dấu hiệu không hợp lệ. Vui lòng kiểm tra họ và tên." };
+  }
+  return { ok:true, name };
+}
+function setNameFieldError(input, message){
+  let hint = $("practiceNameError");
+  if (!hint) {
+    hint = document.createElement("div");
+    hint.id = "practiceNameError";
+    hint.className = "name-error";
+    input.insertAdjacentElement("afterend", hint);
+  }
+  hint.textContent = message || "";
+  input.classList.toggle("name-invalid", !!message);
+}
+
+/* Bộ nhớ ôn tập thích nghi */
+function readPracticeReview(){
+  try { const d = JSON.parse(localStorage.getItem(CONFIG.practiceReviewKey) || "{}"); return d && typeof d === "object" ? d : {}; }
+  catch (e) { return {}; }
+}
+function savePracticeReview(data){
+  try { localStorage.setItem(CONFIG.practiceReviewKey, JSON.stringify(data || {})); } catch (e) {}
+}
+function rememberPracticeWrong(id){
+  const data = readPracticeReview(), key = String(id);
+  const e = data[key] && typeof data[key] === "object" ? data[key] : { wrongCount:0, mastery:0, lastWrongAt:0, lastCorrectAt:0 };
+  e.wrongCount = Math.min(99, (Number(e.wrongCount) || 0) + 1);
+  e.mastery = 0;
+  e.lastWrongAt = Date.now();
+  data[key] = e;
+  savePracticeReview(data);
+}
+function rememberPracticeCorrect(id){
+  const data = readPracticeReview(), key = String(id);
+  if (!data[key]) return;
+  const e = data[key];
+  e.mastery = Math.min(3, (Number(e.mastery) || 0) + 1);
+  e.lastCorrectAt = Date.now();
+  if (e.mastery >= 2) e.wrongCount = Math.max(0, (Number(e.wrongCount) || 0) - 1);
+  if (e.wrongCount <= 0 && e.mastery >= 2) delete data[key];
+  else data[key] = e;
+  savePracticeReview(data);
+}
+function practiceReviewCount(){
+  const data = readPracticeReview();
+  return Object.keys(data).reduce((n, id) => n + (Number(data[id] && data[id].wrongCount) > 0 ? 1 : 0), 0);
+}
+function pickWrongOnly(){
+  const memory = readPracticeReview();
+  return QUESTION_BANK.filter(q => memory[q.id] && Number(memory[q.id].wrongCount) > 0)
+    .sort((a, b) => Number(memory[b.id].wrongCount) - Number(memory[a.id].wrongCount))
+    .slice(0, 20);
+}
+function adaptivePracticePick(count){
+  const need = count === 10 ? { NB:5, TH:3, VD:2 } : { NB:10, TH:6, VD:4 };
+  const memory = readPracticeReview();
+  const picked = [];
+  ["NB", "TH", "VD"].forEach(level => {
+    const pool = QUESTION_BANK.filter(q => q.difficulty === level);
+    const weak = [], fresh = [];
+    pool.forEach(q => {
+      const e = memory[String(q.id)];
+      if (e && Number(e.wrongCount) > 0) {
+        const ageDays = e.lastWrongAt ? Math.max(0, (Date.now() - Number(e.lastWrongAt)) / 86400000) : 999;
+        weak.push({ question:q, priority:(Number(e.wrongCount) || 0) * 20 - (Number(e.mastery) || 0) * 7 + Math.max(0, 30 - ageDays) + Math.random() * 8 });
+      } else {
+        fresh.push(q);
+      }
+    });
+    weak.sort((a, b) => b.priority - a.priority);
+    const quota = need[level] || 0;
+    let reviewTarget = Math.min(weak.length, Math.floor(quota * 0.65));
+    if (weak.length && quota > 0 && reviewTarget === 0) reviewTarget = 1;
+    const chosen = [], used = new Set();
+    weak.slice(0, reviewTarget).forEach(x => { chosen.push(x.question); used.add(String(x.question.id)); });
+    shuffle(fresh).forEach(q => { if (chosen.length < quota && !used.has(String(q.id))) { chosen.push(q); used.add(String(q.id)); } });
+    weak.slice(reviewTarget).forEach(x => { if (chosen.length < quota && !used.has(String(x.question.id))) { chosen.push(x.question); used.add(String(x.question.id)); } });
+    picked.push(...chosen.slice(0, quota));
+  });
+  return shuffle(picked);
+}
+
+/* Trạng thái trò chơi Mở hộp đám mây */
+let student = null;
+let cloudSlots = []; // [{ index, question, status: 'unopened'|'correct'|'wrong', chosenIndex }]
+let activeSlotIndex = -1;
+let optionOrder = [];
+let questionAnswered = false;
+let isPaused = false;
+let isFinished = false;
+
+let qTimerId = null;
+let qRemainingMs = QUESTION_TIME * 1000;
+let qLastTick = 0;
+
+let totalElapsedMs = 0;
+let sessionLastTick = 0;
+let sessionTimerId = null;
+let autoReturnTimeout = null;
+let currentSaveId = "";
+
+/* Âm thanh nhẹ */
+let audioEnabled = false, audioCtx = null;
+function playTone(ok){
+  if (!audioEnabled) return;
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    audioCtx = audioCtx || new Ctx();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const osc = audioCtx.createOscillator(), gain = audioCtx.createGain(), t = audioCtx.currentTime;
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(ok ? 587.33 : 311.13, t);
+    if (ok) osc.frequency.setValueAtTime(880, t + 0.08);
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(0.08, t + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(t); osc.stop(t + 0.24);
+  } catch (e) {}
+}
+
+function showScreen(id){
+  ["loginScreen", "cloudGridScreen", "quizScreen"].forEach(s => $(s).classList.add("hidden"));
+  $(id).classList.remove("hidden");
+  $("bottomControls").classList.toggle("hidden", id === "loginScreen");
+}
+
+function startSessionClock(){
+  stopSessionClock();
+  sessionLastTick = Date.now();
+  sessionTimerId = setInterval(() => {
+    if (!isPaused && !isFinished) {
+      const now = Date.now();
+      totalElapsedMs += (now - sessionLastTick);
+      sessionLastTick = now;
+    }
+  }, 100);
+}
+function stopSessionClock(){
+  if (sessionTimerId) clearInterval(sessionTimerId);
+  sessionTimerId = null;
+}
+
+function stopQuestionTimer(){
+  if (qTimerId) clearInterval(qTimerId);
+  qTimerId = null;
+}
+function renderQuestionTimer(){
+  const sec = Math.max(0, Math.ceil(qRemainingMs / 1000));
+  const clock = $("quizClock"), fill = $("quizProgressFill");
+  clock.textContent = "0:" + (sec < 10 ? "0" + sec : sec);
+  fill.style.width = Math.max(0, Math.min(100, (qRemainingMs / (QUESTION_TIME * 1000)) * 100)) + "%";
+  clock.classList.toggle("warn", sec <= 7 && sec > 3);
+  clock.classList.toggle("danger", sec <= 3);
+  fill.classList.toggle("warn", sec <= 7 && sec > 3);
+  fill.classList.toggle("danger", sec <= 3);
+}
+function startQuestionTimer(){
+  stopQuestionTimer();
+  qRemainingMs = QUESTION_TIME * 1000;
+  qLastTick = Date.now();
+  renderQuestionTimer();
+  qTimerId = setInterval(() => {
+    if (isPaused || questionAnswered) {
+      qLastTick = Date.now();
+      return;
+    }
+    const now = Date.now();
+    qRemainingMs -= (now - qLastTick);
+    qLastTick = now;
+    renderQuestionTimer();
+    if (qRemainingMs <= 0) {
+      stopQuestionTimer();
+      handleQuestionAnswer(-1, null);
+    }
+  }, 100);
+}
+
+/* Khởi tạo phiên chơi mới */
+function beginCloudGame(questions){
+  clearTimeout(autoReturnTimeout);
+  stopQuestionTimer();
+  isPaused = false;
+  isFinished = false;
+  activeSlotIndex = -1;
+  totalElapsedMs = 0;
+
+  cloudSlots = questions.map((q, idx) => ({
+    index: idx,
+    question: q,
+    status: "unopened",
+    chosenIndex: -1
+  }));
+
+  $("studentChip").textContent = `Lớp ${student.cls} · STT ${student.stt} · ${student.name}`;
+  $("resultModal").classList.add("hidden");
+  $("pauseModal").classList.add("hidden");
+  $("subModal").classList.add("hidden");
+
+  renderCloudGrid();
+  showScreen("cloudGridScreen");
+  startSessionClock();
+}
+
+function currentCorrectCount(){
+  return cloudSlots.filter(s => s.status === "correct").length;
+}
+
+function renderCloudGrid(){
+  const score = currentCorrectCount();
+  $("gridScoreVal").textContent = score;
+  $("quizScoreVal").textContent = score;
+
+  const grid = $("cloudGrid");
+  grid.className = "cloud-grid" + (cloudSlots.length <= 10 ? " count-10" : "");
+  grid.innerHTML = "";
+
+  cloudSlots.forEach(slot => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "cloud-tile " + slot.status + (slot.status !== "unopened" ? " opened" : "");
+    btn.disabled = slot.status !== "unopened";
+    btn.setAttribute("aria-label", slot.status === "unopened" ? `Đám mây số ${slot.index + 1}` : `Đám mây số ${slot.index + 1} đã mở`);
+
+    const fillUrl = slot.status === "correct" ? "url(#cloudGradCorrect)" : slot.status === "wrong" ? "url(#cloudGradWrong)" : "url(#cloudGrad)";
+    let innerHtml = "";
+    if (slot.status === "unopened") {
+      innerHtml = `<span class="cloud-num">${slot.index + 1}</span>`;
+    } else if (slot.status === "correct") {
+      innerHtml = `<div class="cloud-mini-q">${escapeHtml(slot.question.question)}</div><div class="cloud-status-icon">✓</div>`;
+    } else {
+      innerHtml = `<div class="cloud-mini-q">${escapeHtml(slot.question.question)}</div>
+                   <div class="cloud-wrong-overlay"><div class="cloud-wrong-badge"></div></div>`;
+    }
+
+    btn.innerHTML = `
+      <svg class="cloud-shape" viewBox="0 0 260 180" preserveAspectRatio="none" fill="${fillUrl}">
+        <use href="#cloud-svg"/>
+      </svg>
+      <div class="cloud-tile-inner">${innerHtml}</div>
+    `;
+
+    if (slot.status === "unopened") {
+      btn.onclick = () => openCloudSlot(slot.index);
+    }
+    grid.appendChild(btn);
+  });
+}
+
+/* Mở 1 đám mây để trả lời */
+function openCloudSlot(idx){
+  const slot = cloudSlots[idx];
+  if (!slot || slot.status !== "unopened" || isPaused || isFinished) return;
+
+  activeSlotIndex = idx;
+  questionAnswered = false;
+  const q = slot.question;
+  optionOrder = shuffle(q.options.map((text, originalIndex) => ({ text, originalIndex })));
+
+  $("qMetaTag").textContent = `Đám mây #${idx + 1} · Mức độ ${q.difficulty}`;
+  $("questionText").textContent = q.question;
+  $("quizScoreVal").textContent = currentCorrectCount();
+  $("quizFeedbackBar").classList.add("hidden");
+
+  const optGrid = $("optionsGrid");
+  optGrid.innerHTML = "";
+  const letters = ["A", "B", "C", "D"];
+
+  optionOrder.forEach((opt, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "opt-cloud";
+    b.innerHTML = `
+      <svg class="cloud-shape" viewBox="0 0 260 180" preserveAspectRatio="none" fill="url(#cloudGrad)">
+        <use href="#cloud-svg"/>
+      </svg>
+      <div class="opt-cloud-inner">
+        <span class="opt-letter">${letters[i]}</span>
+        <span class="opt-text">${escapeHtml(opt.text)}</span>
+      </div>
+    `;
+    b.onclick = () => handleQuestionAnswer(opt.originalIndex, b);
+    optGrid.appendChild(b);
+  });
+
+  showScreen("quizScreen");
+  startQuestionTimer();
+}
+
+function handleQuestionAnswer(chosenOriginalIndex, clickedBtn){
+  if (questionAnswered || activeSlotIndex < 0) return;
+  questionAnswered = true;
+  stopQuestionTimer();
+
+  const slot = cloudSlots[activeSlotIndex];
+  const q = slot.question;
+  const ok = chosenOriginalIndex === q.correctIndex;
+
+  slot.chosenIndex = chosenOriginalIndex;
+  slot.status = ok ? "correct" : "wrong";
+
+  if (ok) rememberPracticeCorrect(q.id);
+  else rememberPracticeWrong(q.id);
+
+  playTone(ok);
+
+  // Tô màu đám mây đáp án
+  const buttons = document.querySelectorAll("#optionsGrid .opt-cloud");
+  buttons.forEach(b => b.disabled = true);
+
+  if (clickedBtn) {
+    clickedBtn.classList.add(ok ? "correct" : "wrong");
+    const useEl = clickedBtn.querySelector("svg");
+    if (useEl) useEl.setAttribute("fill", ok ? "url(#cloudGradCorrect)" : "url(#cloudGradWrong)");
+  }
+  const correctPos = optionOrder.findIndex(x => x.originalIndex === q.correctIndex);
+  if (correctPos >= 0 && buttons[correctPos]) {
+    buttons[correctPos].classList.add("correct");
+    const cSvg = buttons[correctPos].querySelector("svg");
+    if (cSvg) cSvg.setAttribute("fill", "url(#cloudGradCorrect)");
+  }
+
+  $("quizScoreVal").textContent = currentCorrectCount();
+
+  // Hiện thanh phản hồi ngắn
+  const fb = $("quizFeedbackBar");
+  fb.className = "quiz-feedback-bar " + (ok ? "good" : "bad");
+  $("fbHead").textContent = chosenOriginalIndex < 0 ? "⏰ Hết thời gian 30 giây!" : (ok ? "✓ Chính xác!" : "✕ Chưa chính xác");
+  $("fbReason").textContent = ok ? "Tuyệt vời! Đang quay lại bầu trời..." : (q.explanation || "");
+
+  clearTimeout(autoReturnTimeout);
+  autoReturnTimeout = setTimeout(returnToCloudGrid, ok ? 1100 : 2500);
+}
+
+function returnToCloudGrid(){
+  clearTimeout(autoReturnTimeout);
+  stopQuestionTimer();
+  activeSlotIndex = -1;
+  renderCloudGrid();
+  showScreen("cloudGridScreen");
+
+  // Kiểm tra đã mở hết toàn bộ đám mây chưa
+  if (cloudSlots.every(s => s.status !== "unopened")) {
+    finishCloudGame();
+  }
+}
+
+$("btnBackToClouds").onclick = returnToCloudGrid;
+
+/* Kết thúc trò chơi & Lưu điểm Compact V3 */
+function score10(correct, total){
+  return Number((correct / total * 10).toFixed(1));
+}
+function buildCompactV3(){
+  const ids = cloudSlots.map(s => String(s.question.id));
+  const wrong = [];
+  cloudSlots.forEach(s => {
+    if (s.status === "wrong") {
+      wrong.push([String(s.question.id), Number.isInteger(s.chosenIndex) ? s.chosenIndex : -1, Number(s.question.correctIndex)]);
+    }
+  });
+  return JSON.stringify({ v:3, b:CONFIG.bankVersion, q:ids, w:wrong, h:0 });
+}
+
+async function finishCloudGame(){
+  if (isFinished) return;
+  isFinished = true;
+  stopSessionClock();
+  stopQuestionTimer();
+
+  const total = cloudSlots.length;
+  const correct = currentCorrectCount();
+  const sc10 = score10(correct, total);
+  const seconds = (totalElapsedMs / 1000).toFixed(1);
+
+  $("goTitle").textContent = sc10 >= 8 ? "XUẤT SẮC!" : sc10 >= 5 ? "HOÀN THÀNH" : "CẦN CỐ GẮNG";
+  $("goScoreNum").textContent = correct;
+  $("goScoreTotal").textContent = "/" + total;
+  $("goTimeNum").textContent = seconds;
+  $("goSubScore").textContent = `Điểm hệ 10: ${sc10.toFixed(1)}/10 · Lớp ${student.cls} · STT ${student.stt}`;
+  $("btnWrongOnly").classList.toggle("hidden", pickWrongOnly().length === 0);
+  $("resultModal").classList.remove("hidden");
+
+  saveLocalLeaderboard({
+    cls: student.cls,
+    stt: student.stt,
+    name: student.name,
+    correct,
+    total,
+    score10: sc10,
+    seconds: Number(seconds),
+    time: new Date().toLocaleString("vi-VN")
+  });
+
+  const stEl = $("goSaveStatus");
+  stEl.className = "go-save-pill";
+  stEl.textContent = "⏳ Đang lưu kết quả lên Google Sheet...";
+  $("btnRetrySave").classList.add("hidden");
+
+  try {
+    const payload = savePendingRecord({
+      cls: student.cls,
+      stt: student.stt,
+      name: student.name,
+      score: sc10,
+      totalQuestions: total,
+      details: buildCompactV3(),
+      modeName: "Luyện tập"
+    });
+    currentSaveId = payload.requestId;
+    const saved = await submitStored(payload);
+    const best = saved && saved.bestScore !== undefined ? Number(saved.bestScore).toFixed(1) : sc10.toFixed(1);
+    stEl.className = "go-save-pill ok";
+    stEl.textContent = saved && saved.result === "KEPT_BEST"
+      ? `✅ Đã ghi nhận lượt làm. Giữ điểm cao nhất ${best}/10.`
+      : `✅ Đã lưu điểm thành công (${best}/10).`;
+  } catch (err) {
+    console.error(err);
+    stEl.className = "go-save-pill err";
+    stEl.textContent = "⚠️ Chưa gửi được lên Sheet (đã lưu tạm trên máy).";
+    $("btnRetrySave").classList.remove("hidden");
+  }
+}
+
+/* Gửi dữ liệu Google Sheets & Hàng đợi chống mất điểm */
+function readPending(){
+  try { const v = JSON.parse(localStorage.getItem(PENDING_KEY) || "[]"); return Array.isArray(v) ? v : []; }
+  catch (e) { return []; }
+}
+function writePending(items){
+  try {
+    localStorage.setItem(PENDING_KEY, JSON.stringify(items));
+    updatePendingBanner();
+    return true;
+  } catch (e) { return false; }
+}
+function updatePendingBanner(){
+  const n = readPending().length;
+  const box = $("pendingBanner");
+  box.classList.toggle("hidden", !n);
+  if (n) box.querySelector("span").textContent = `Có ${n} kết quả chưa được xác nhận lưu lên Sheet.`;
+}
+function savePendingRecord(payload){
+  const queue = readPending();
+  if (!payload.requestId) payload.requestId = "K9B7_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
+  if (!queue.some(x => x.requestId === payload.requestId)) queue.push(payload);
+  writePending(queue);
+  return payload;
+}
+function markSaved(requestId){
+  writePending(readPending().filter(x => x.requestId !== requestId));
+}
+function parseSaveResponse(raw){
+  const t = String(raw || "").trim();
+  if (!t) return { ok:false, message:"Máy chủ không phản hồi" };
+  try { const obj = JSON.parse(t); if (obj && typeof obj === "object") return obj; } catch (e) {}
+  return { ok:/^(OK|SUCCESS)(?:$|[\s:;,{])/i.test(t), result:t };
+}
+async function sendResultToGoogleSheet({ cls, stt, name, score, totalQuestions, details, modeName, requestId }){
+  const formData = new URLSearchParams();
+  formData.append("sheetName", CONFIG.sheetName);
+  if (requestId) formData.append("requestId", requestId);
+  formData.append("topic", CONFIG.topic);
+  formData.append("userClass", formatClassName(cls));
+  formData.append("stt", stt);
+  formData.append("name", name);
+  formData.append("score", Number(score || 0).toFixed(1));
+  formData.append("totalQuestions", Number(totalQuestions || 0));
+  formData.append("details", details || "");
+  formData.append("questionIds", details || "");
+  formData.append("mode", modeName || "Luyện tập");
+  formData.append("lesson", CONFIG.lesson);
+
+  const response = await fetch(CONFIG.googleSheetURL, {
+    method:"POST",
+    headers:{ "Content-Type":"application/x-www-form-urlencoded" },
+    body:formData.toString()
+  });
+  const raw = await response.text();
+  if (!response.ok) throw new Error("HTTP " + response.status);
+  const parsed = parseSaveResponse(raw);
+  if (parsed.ok !== true) throw new Error(parsed.message || parsed.error || "Chưa nhận được xác nhận lưu");
+  return parsed;
+}
+async function submitStored(payload){
+  const saved = await sendResultToGoogleSheet(payload);
+  if (saved && saved.ok === true) markSaved(payload.requestId);
+  return saved;
+}
+
+$("retryPending").onclick = async function(){
+  this.disabled = true;
+  const queue = readPending();
+  for (let i = 0; i < queue.length; i++) {
+    try { await submitStored(queue[i]); } catch (e) {}
+  }
+  this.disabled = false;
+  updatePendingBanner();
+};
+
+$("btnRetrySave").onclick = async function(){
+  const item = readPending().find(x => x.requestId === currentSaveId);
+  if (!item) return;
+  this.disabled = true;
+  $("goSaveStatus").className = "go-save-pill";
+  $("goSaveStatus").textContent = "⏳ Đang gửi lại...";
+  try {
+    await submitStored(item);
+    $("goSaveStatus").className = "go-save-pill ok";
+    $("goSaveStatus").textContent = "✅ Đã lưu kết quả lên Google Sheet.";
+    this.classList.add("hidden");
+  } catch (e) {
+    $("goSaveStatus").className = "go-save-pill err";
+    $("goSaveStatus").textContent = "⚠️ Vẫn chưa kết nối được máy chủ.";
+  } finally {
+    this.disabled = false;
+  }
+};
+
+/* Bảng xếp hạng cục bộ trên máy */
+function readLocalLeaderboard(){
+  try { const v = JSON.parse(localStorage.getItem(LEADERBOARD_KEY) || "[]"); return Array.isArray(v) ? v : []; }
+  catch (e) { return []; }
+}
+function saveLocalLeaderboard(entry){
+  const list = readLocalLeaderboard();
+  list.push(entry);
+  list.sort((a, b) => b.score10 - a.score10 || a.seconds - b.seconds);
+  try { localStorage.setItem(LEADERBOARD_KEY, JSON.stringify(list.slice(0, 25))); } catch (e) {}
+}
+function openLeaderboardModal(){
+  const list = readLocalLeaderboard();
+  $("subModalTitle").textContent = "🏆 Bảng xếp hạng trên máy này";
+  const body = $("subModalBody");
+  if (!list.length) {
+    body.innerHTML = `<div class="review-row">Chưa có lượt hoàn thành nào được ghi nhận trên máy này.</div>`;
+  } else {
+    body.innerHTML = list.map((x, idx) => `
+      <div class="review-row ${idx === 0 ? "ok" : ""}">
+        <b>#${idx + 1} · ${escapeHtml(x.name)} (Lớp ${escapeHtml(x.cls)} - STT ${escapeHtml(x.stt)})</b>
+        <div>Đúng <b>${x.correct}/${x.total}</b> (${Number(x.score10).toFixed(1)} điểm) · Thời gian: <b>${x.seconds}s</b></div>
+        <small>${escapeHtml(x.time)}</small>
+      </div>
+    `).join("");
+  }
+  $("subModal").classList.remove("hidden");
+}
+
+/* Xem lại toàn bộ câu trả lời */
+function openAnswersModal(){
+  $("subModalTitle").textContent = "📋 Chi tiết câu trả lời";
+  const body = $("subModalBody");
+  body.innerHTML = cloudSlots.map(slot => {
+    const q = slot.question;
+    const ok = slot.status === "correct";
+    const chosenText = slot.chosenIndex >= 0 ? q.options[slot.chosenIndex] : "Hết thời gian (chưa chọn)";
+    const correctText = q.options[q.correctIndex];
+    return `
+      <div class="review-row ${ok ? "ok" : "bad"}">
+        <b>Đám mây #${slot.index + 1} (${q.difficulty}): ${escapeHtml(q.question)}</b>
+        <div>Em chọn: <strong>${escapeHtml(chosenText)}</strong> ${ok ? "✅" : "❌"}</div>
+        ${ok ? "" : `<div>Đáp án đúng: <strong style="color:#15803d">${escapeHtml(correctText)}</strong></div>`}
+        <small>💡 ${escapeHtml(q.explanation)}</small>
+      </div>
+    `;
+  }).join("");
+  $("subModal").classList.remove("hidden");
+}
+
+/* Sự kiện điều khiển */
+$("practiceForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const check = nameSafetyCheck($("practiceName").value);
+  setNameFieldError($("practiceName"), check.ok ? "" : check.message);
+  if (!check.ok) { $("practiceName").focus(); return; }
+  $("practiceName").value = check.name;
+
+  const cls = formatClassName($("practiceClass").value);
+  const stt = $("practiceStt").value.trim();
+  const count = Number($("practiceCount").value);
+  if (!isAllowedClass(cls) || !stt) return;
+
+  student = { cls, stt, name: check.name, count };
+  beginCloudGame(adaptivePracticePick(count));
+});
+
+$("practiceName").addEventListener("input", () => setNameFieldError($("practiceName"), ""));
+
+$("btnPause").onclick = () => {
+  if (isFinished) return;
+  isPaused = true;
+  $("pauseModal").classList.remove("hidden");
+};
+$("btnResume").onclick = () => {
+  isPaused = false;
+  sessionLastTick = Date.now();
+  qLastTick = Date.now();
+  $("pauseModal").classList.add("hidden");
+};
+$("btnPauseRestart").onclick = () => beginCloudGame(adaptivePracticePick(student.count));
+$("btnPauseExit").onclick = () => {
+  isPaused = false;
+  stopSessionClock();
+  stopQuestionTimer();
+  clearTimeout(autoReturnTimeout);
+  $("pauseModal").classList.add("hidden");
+  updateAdaptiveHint();
+  showScreen("loginScreen");
+};
+
+$("btnLeaderboard").onclick = openLeaderboardModal;
+$("openLeaderboardLogin").onclick = openLeaderboardModal;
+$("btnShowAnswers").onclick = openAnswersModal;
+$("btnCloseSubModal").onclick = () => $("subModal").classList.add("hidden");
+
+$("btnWrongOnly").onclick = () => {
+  const pool = pickWrongOnly();
+  if (!pool.length) return;
+  beginCloudGame(shuffle(pool));
+};
+$("btnRestart").onclick = () => beginCloudGame(adaptivePracticePick(student.count));
+$("btnChangeStudent").onclick = () => {
+  $("resultModal").classList.add("hidden");
+  updateAdaptiveHint();
+  showScreen("loginScreen");
+};
+
+$("btnSound").onclick = function(){
+  audioEnabled = !audioEnabled;
+  this.textContent = audioEnabled ? "🔊" : "🔇";
+  if (audioEnabled) playTone(true);
+};
+$("btnFullscreen").onclick = () => {
+  const doc = document;
+  const el = doc.documentElement;
+  if (!doc.fullscreenElement && !doc.webkitFullscreenElement) {
+    if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+    else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+  } else {
+    if (doc.exitFullscreen) doc.exitFullscreen().catch(() => {});
+    else if (doc.webkitExitFullscreen) doc.webkitExitFullscreen();
+  }
+};
+
+function updateAdaptiveHint(){
+  const n = practiceReviewCount();
+  $("adaptiveHint").textContent = n > 0
+    ? `Đang có ${n} câu từng sai được ưu tiên xuất hiện lại.`
+    : "Hệ thống tự động ưu tiên ôn lại câu từng sai.";
+}
+
+updatePendingBanner();
+updateAdaptiveHint();
+</script>
+</body>
+</html>
