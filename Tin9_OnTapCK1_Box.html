@@ -836,7 +836,7 @@ button:disabled{outline:none}
         </div>
 <div class="field">
             <label for="practiceStt">STT</label>
-            <input id="practiceStt" class="ctrl" type="number" min="1" max="60" placeholder="1..60" required>
+            <input id="practiceStt" class="ctrl" type="number" min="1" max="50" step="1" placeholder="1–50" required>
           </div>
 </div>
 <div class="field">
@@ -1601,7 +1601,7 @@ $("practiceForm").addEventListener("submit", e => {
   const cls = formatClassName($("practiceClass").value);
   const stt = $("practiceStt").value.trim();
   const count = 20;
-  if (!isAllowedClass(cls) || !stt) return;
+  if (!isAllowedClass(cls) || !Number.isInteger(Number(stt)) || Number(stt)<1 || Number(stt)>50) { $("practiceStt").reportValidity(); return; }
 
   student = { cls, stt, name: check.name, count };
   try { localStorage.setItem("K9_CK1_BOX_IDENTITY_V2",JSON.stringify(student)); } catch(e) {}
@@ -1701,9 +1701,9 @@ function clearSessionV2(){try{localStorage.removeItem(SESSION_V2);}catch(e){}}
 function restoreSessionV2(){
   try {
     const identity=JSON.parse(localStorage.getItem("K9_CK1_BOX_IDENTITY_V2")||"null");
-    if(identity){$("practiceClass").value=String(identity.cls).toLowerCase();$("practiceStt").value=identity.stt;$("practiceName").value=identity.name;$("practiceCount").value=20;}
+    if(identity&&Number.isInteger(Number(identity.stt))&&Number(identity.stt)>=1&&Number(identity.stt)<=50){$("practiceClass").value=String(identity.cls).toLowerCase();$("practiceStt").value=identity.stt;$("practiceName").value=identity.name;$("practiceCount").value=20;}
     const p=JSON.parse(localStorage.getItem(SESSION_V2)||"null");
-    if(!p||p.bank!==CONFIG.bankVersion||!p.student||!Array.isArray(p.slots)||p.slots.length!==20||!isAllowedClass(p.student.cls))return;
+    if(!p||p.bank!==CONFIG.bankVersion||!p.student||!Array.isArray(p.slots)||p.slots.length!==20||!isAllowedClass(p.student.cls)||!Number.isInteger(Number(p.student.stt))||Number(p.student.stt)<1||Number(p.student.stt)>50)return;
     const restored=p.slots.map(function(x,i){const q=QUESTION_BANK.find(function(y){return String(y.id)===x.id;});if(!q||["unopened","correct","wrong"].indexOf(x.status)<0)throw Error("Invalid session");return {index:i,question:q,status:x.status,chosenIndex:x.chosenIndex};});
     sessionRequestV2=p.requestId||("K9CK1BOX_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,10));
     student=p.student;cloudSlots=restored;totalElapsedMs=Math.max(0,Number(p.elapsed)||0);isFinished=false;isPaused=false;
