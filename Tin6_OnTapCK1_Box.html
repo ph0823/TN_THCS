@@ -784,6 +784,23 @@ button:disabled{outline:none}
 #optionsGrid.tf-grid{grid-template-columns:1fr;grid-template-rows:repeat(2,minmax(0,1fr))}
 #optionsGrid.tf-grid .opt-cloud{height:31vh}
 @media(max-width:760px){#optionsGrid.tf-grid .opt-cloud{height:auto;min-height:80px}}
+
+/* CK1 compact presentation */
+.login-card{max-width:390px;padding:20px 22px}
+.login-subject{margin-bottom:14px}
+.login-card .field{margin-bottom:10px}
+.login-extra{margin-top:5px}
+#fbReason:empty{display:none}
+.quiz-feedback-bar{width:auto;max-width:90%;left:50%;transform:translateX(-50%);gap:16px;padding:8px 12px}
+.quiz-feedback-bar.good .btn-back-grid{display:none}
+.go-metrics{margin-bottom:4px}
+.go-subscore{font-size:27px;font-weight:800;color:#fff;margin:7px 0}
+.go-menu{gap:6px}
+.go-menu-btn{font-size:15px;padding:8px}
+.go-save-pill{font-size:13px;padding:6px 10px}
+#optionsGrid.tf-grid .opt-text{font-weight:700}
+#optionsGrid.tf-grid .opt-letter{display:none}
+@media(max-width:420px){.login-card{padding:16px}}
 </style>
 </head>
 <body>
@@ -819,20 +836,20 @@ button:disabled{outline:none}
   <svg class="bg-cloud c3" viewBox="0 0 260 180"><use href="#cloud-svg" xlink:href="#cloud-svg"/></svg>
 
   <div id="pendingBanner" class="hidden" role="status">
-    <span>Có kết quả chưa xác nhận lưu.</span>
+    <span>Có bài chưa gửi.</span>
     <button id="retryPending" type="button">Gửi lại</button>
   </div>
 
   <!-- MÀN HÌNH 1: NHẬP THÔNG TIN HỌC SINH -->
   <section id="loginScreen" class="screen">
     <div class="login-card">
-      <h1>Ôn tập cuối kì I</h1>
-      <div class="login-subject">Tin học 6</div>
+      <h1>Tin học 6</h1>
+      <div class="login-subject">Ôn tập cuối kì I</div>
       <form id="practiceForm">
         <div class="row-2 login-class-row"><div class="field">
           <label for="practiceClass">Lớp</label>
           <select id="practiceClass" class="ctrl" required>
-            <option value="">-- Chọn lớp --</option>
+            <option value="">Chọn lớp</option>
             <option value="6a8">6A8</option><option value="6a9">6A9</option><option value="6a10">6A10</option><option value="6a11">6A11</option><option value="6a12">6A12</option><option value="6a13">6A13</option><option value="6a14">6A14</option><option value="6a15">6A15</option><option value="6a16">6A16</option></select>
         </div>
 <div class="field">
@@ -880,8 +897,8 @@ button:disabled{outline:none}
           <use href="#cloud-svg" xlink:href="#cloud-svg"/>
         </svg>
         <div class="big-question-body">
-          <span id="qMetaTag" class="q-meta-tag hidden" aria-hidden="true"></span>
-          <h2 id="questionText">Đang tải câu hỏi...</h2>
+          
+          <h2 id="questionText"></h2>
         </div>
       </div>
 
@@ -914,7 +931,7 @@ button:disabled{outline:none}
       <div id="goTitle" class="go-title">HOÀN THÀNH</div>
       <div class="go-metrics">
         <div class="go-metric">
-          <label>Điểm số</label>
+          <label>Trả lời đúng</label>
           <div class="val"><span id="goScoreNum">0</span><small id="goScoreTotal">/20</small></div>
         </div>
         <div class="go-metric">
@@ -922,13 +939,13 @@ button:disabled{outline:none}
           <div class="val"><span id="goTimeNum">0.0</span><small>s</small></div>
         </div>
       </div>
-      <div id="goSubScore" class="go-subscore">Quy đổi thang 10: 0.0 điểm</div>
+      <div id="goSubScore" class="go-subscore"></div>
 
       <div class="go-menu">
         <button id="btnLeaderboard" class="go-menu-btn" type="button">Bảng xếp hạng</button>
         <button id="btnShowAnswers" class="go-menu-btn" type="button">Xem bài làm</button>
-        <button id="btnWrongOnly" class="go-menu-btn accent hidden" type="button">Ôn ưu tiên câu sai</button>
-        <button id="btnRestart" class="go-menu-btn" type="button">Bắt đầu lại</button>
+        <button id="btnWrongOnly" class="go-menu-btn accent hidden" type="button">Ôn câu sai</button>
+        <button id="btnRestart" class="go-menu-btn" type="button">Lượt mới</button>
         <button id="btnChangeStudent" class="go-menu-btn" type="button" style="font-size:15px;opacity:.8">Đổi học sinh</button>
       </div>
 
@@ -943,9 +960,9 @@ button:disabled{outline:none}
       <div class="go-title">ĐANG TẠM DỪNG</div>
       
       <div class="go-menu">
-        <button id="btnResume" class="go-menu-btn accent" type="button">▶ Tiếp tục làm bài</button>
-        <button id="btnPauseRestart" class="go-menu-btn" type="button">Bắt đầu lại từ đầu</button>
-        <button id="btnPauseExit" class="go-menu-btn" type="button" style="font-size:16px;opacity:.85">Về màn hình nhập tên</button>
+        <button id="btnResume" class="go-menu-btn accent" type="button">Tiếp tục</button>
+        <button id="btnPauseRestart" class="go-menu-btn" type="button">Làm lại</button>
+        <button id="btnPauseExit" class="go-menu-btn" type="button" style="font-size:16px;opacity:.85">Về trang đầu</button>
       </div>
     </div>
   </div>
@@ -955,7 +972,7 @@ button:disabled{outline:none}
     <div class="sub-modal-card">
       <div class="sub-modal-head">
         <h3 id="subModalTitle">Chi tiết bài làm</h3>
-        <button id="btnCloseSubModal" class="btn-mini" type="button">✕ Đóng</button>
+        <button id="btnCloseSubModal" class="btn-mini" type="button">Đóng</button>
       </div>
       <div id="subModalBody" class="sub-modal-body"></div>
     </div>
@@ -1275,7 +1292,7 @@ function openCloudSlot(idx){
 
   const optGrid = $("optionsGrid");
   optGrid.innerHTML = "";
-  const letters = ["A", "B", "C", "D"];
+  const letters = q.type==="tf" ? ["",""] : ["A","B","C","D"];
 
   optionOrder.forEach((opt, i) => {
     const b = document.createElement("button");
@@ -1286,7 +1303,7 @@ function openCloudSlot(idx){
         <use href="#cloud-svg" xlink:href="#cloud-svg"/>
       </svg>
       <div class="opt-cloud-inner">
-        <span class="opt-letter">${letters[i]}</span>
+        ${q.type==="tf"?"":`<span class="opt-letter">${letters[i]}</span>`}
         <span class="opt-text">${escapeHtml(opt.text)}</span>
       </div>
     `;
@@ -1339,8 +1356,8 @@ function handleQuestionAnswer(chosenOriginalIndex, clickedBtn){
   // Hiện thanh phản hồi ngắn
   const fb = $("quizFeedbackBar");
   fb.className = "quiz-feedback-bar " + (ok ? "good" : "bad");
-  $("fbHead").textContent = chosenOriginalIndex < 0 ? "⏰ Hết thời gian 30 giây!" : (ok ? "✓ Chính xác!" : "✕ Chưa chính xác");
-  $("fbReason").textContent = ok ? "" : (q.explanation || "");
+  $("fbHead").textContent = chosenOriginalIndex < 0 ? "Hết giờ" : (ok ? "Chính xác!" : "Chưa đúng");
+  $("fbReason").textContent = "";
 
   clearTimeout(autoReturnTimeout);
   saveSessionV2();
@@ -1391,11 +1408,11 @@ async function finishCloudGame(){
   const sc10 = score10(correct, total);
   const seconds = (totalElapsedMs / 1000).toFixed(1);
 
-  $("goTitle").textContent = sc10 >= 8 ? "XUẤT SẮC!" : sc10 >= 5 ? "HOÀN THÀNH" : "CẦN CỐ GẮNG";
+  $("goTitle").textContent = "HOÀN THÀNH";
   $("goScoreNum").textContent = correct;
   $("goScoreTotal").textContent = "/" + total;
   $("goTimeNum").textContent = seconds;
-  $("goSubScore").textContent = `Điểm: ${sc10.toFixed(1)}/10`;
+  $("goSubScore").textContent = `${sc10.toFixed(1)}/10 điểm`;
   $("btnWrongOnly").classList.toggle("hidden", pickWrongOnly().length === 0);
   $("resultModal").classList.remove("hidden");
 
@@ -1436,13 +1453,11 @@ async function finishCloudGame(){
     clearSessionV2();
     const best = saved && saved.bestScore !== undefined ? Number(saved.bestScore).toFixed(1) : sc10.toFixed(1);
     stEl.className = "go-save-pill ok";
-    stEl.textContent = saved && saved.result === "DELETED" ? "Bài đã được giáo viên xóa." : saved && saved.result === "KEPT_BEST"
-      ? `✅ Đã ghi nhận lượt làm. Giữ điểm cao nhất ${best}/10.`
-      : `✅ Đã lưu điểm thành công (${best}/10).`;
+    stEl.textContent = saved && saved.result === "DELETED" ? "Bài đã được giáo viên xóa." : "Đã lưu điểm.";
   } catch (err) {
     console.error(err);
     stEl.className = "go-save-pill err";
-    stEl.textContent = pendingMemoryV2 ? "Chưa lưu được. Giữ trang mở và gửi lại." : "Chưa gửi được. Đã lưu tạm trên máy.";
+    stEl.textContent = pendingMemoryV2 ? "Chưa lưu được. Giữ trang mở và gửi lại." : "Đã lưu trên máy, chờ gửi.";
     $("btnRetrySave").classList.remove("hidden");
   }
 }
@@ -1466,7 +1481,7 @@ function updatePendingBanner(){
   const n = readPending().length;
   const box = $("pendingBanner");
   box.classList.toggle("hidden", !n);
-  if (n) box.querySelector("span").textContent = "Có bài chưa lưu.";
+  if (n) box.querySelector("span").textContent = "Có bài chưa gửi.";
 }
 function savePendingRecord(payload){
   const queue = readPending();
@@ -1530,15 +1545,15 @@ $("btnRetrySave").onclick = async function(){
   if (!item) return;
   this.disabled = true;
   $("goSaveStatus").className = "go-save-pill";
-  $("goSaveStatus").textContent = "⏳ Đang gửi lại...";
+  $("goSaveStatus").textContent = "Đang gửi…";
   try {
     const saved = await submitStored(item);
     $("goSaveStatus").className = "go-save-pill ok";
-    $("goSaveStatus").textContent = saved.result==="DELETED" ? "Bài đã được giáo viên xóa." : "Đã lưu kết quả lên Google Sheet.";
+    $("goSaveStatus").textContent = saved.result==="DELETED" ? "Bài đã được giáo viên xóa." : "Đã lưu điểm.";
     this.classList.add("hidden");
   } catch (e) {
     $("goSaveStatus").className = "go-save-pill err";
-    $("goSaveStatus").textContent = "⚠️ Vẫn chưa kết nối được máy chủ.";
+    $("goSaveStatus").textContent = "Chưa gửi được. Thử lại.";
   } finally {
     this.disabled = false;
   }
@@ -1557,10 +1572,10 @@ function saveLocalLeaderboard(entry){
 }
 function openLeaderboardModal(){
   const list = readLocalLeaderboard();
-  $("subModalTitle").textContent = "🏆 Bảng xếp hạng trên máy này";
+  $("subModalTitle").textContent = "Xếp hạng trên máy";
   const body = $("subModalBody");
   if (!list.length) {
-    body.innerHTML = `<div class="review-row">Chưa có lượt hoàn thành nào được ghi nhận trên máy này.</div>`;
+    body.innerHTML = `<div class="review-row">Chưa có kết quả.</div>`;
   } else {
     body.innerHTML = list.map((x, idx) => `
       <div class="review-row ${idx === 0 ? "ok" : ""}">
@@ -1575,7 +1590,7 @@ function openLeaderboardModal(){
 
 /* Xem lại toàn bộ câu trả lời */
 function openAnswersModal(){
-  $("subModalTitle").textContent = "📋 Chi tiết câu trả lời";
+  $("subModalTitle").textContent = "Xem bài làm";
   const body = $("subModalBody");
   body.innerHTML = cloudSlots.map(slot => {
     const q = slot.question;
@@ -1587,7 +1602,7 @@ function openAnswersModal(){
         <b>Đám mây #${slot.index + 1} (${q.type==="tf"?"Đúng – Sai":"Bài "+q.lessonNumber}): ${escapeHtml((q.context?q.context+" — ":"")+q.question)}</b>
         <div>Em chọn: <strong>${escapeHtml(chosenText)}</strong> ${ok ? "✅" : "❌"}</div>
         ${ok ? "" : `<div>Đáp án đúng: <strong style="color:#15803d">${escapeHtml(correctText)}</strong></div>`}
-        <small>💡 ${escapeHtml(q.explanation)}</small>
+
       </div>
     `;
   }).join("");
