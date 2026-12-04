@@ -1,0 +1,1764 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ôn tập cuối kì I – Cloud Box | Tin học 6</title>
+<style>
+:root{
+  --sky1:#3572b0;
+  --sky2:#4a89dc;
+  --sky3:#5b9be8;
+  --ink:#1e293b;
+  --muted:#475569;
+  --green:#16a34a;
+  --green-bg:#dcfce7;
+  --red:#dc2626;
+  --red-bg:#fee2e2;
+  --amber:#f59e0b;
+}
+*{box-sizing:border-box}
+html,body{
+  margin:0;
+  min-height:100%;
+  font-family:"Segoe UI Rounded","Nunito","Quicksand",Segoe UI,Arial,sans-serif;
+  color:var(--ink);
+  background:radial-gradient(circle at 20% 15%, #5b9be8 0%, #3d7bc2 55%, #2c62a3 100%);
+  user-select:none;
+}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+
+/* Bầu trời & hiệu ứng mây nền trôi nhẹ */
+.sky-stage{
+  position:relative;
+  min-height:100vh;
+  width:100%;
+  overflow-x:hidden;
+  display:flex;
+  flex-direction:column;
+}
+.bg-cloud{
+  position:fixed;
+  pointer-events:none;
+  opacity:.12;
+  fill:#ffffff;
+  z-index:0;
+}
+.bg-cloud.c1{width:380px;top:8%;left:-60px}
+.bg-cloud.c2{width:460px;bottom:10%;right:-80px}
+.bg-cloud.c3{width:260px;top:46%;left:42%;opacity:.07}
+
+/* Thanh thông báo kết quả chưa gửi */
+#pendingBanner{
+  position:relative;
+  z-index:20;
+  background:#fffbeb;
+  color:#92400e;
+  border-bottom:1px solid #fcd34d;
+  padding:8px 16px;
+  text-align:center;
+  font-size:14px;
+  font-weight:700;
+}
+#pendingBanner button{
+  margin-left:10px;
+  padding:4px 12px;
+  border-radius:8px;
+  border:1px solid #d97706;
+  background:#fff;
+  color:#92400e;
+  font-weight:800;
+}
+
+/* MÀN HÌNH 1: ĐĂNG NHẬP */
+.screen{
+  position:relative;
+  z-index:2;
+  flex:1;
+  display:flex;
+  flex-direction:column;
+}
+#loginScreen{
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+}
+.login-card{
+  width:100%;
+  max-width:520px;
+  background:rgba(255,255,255,.97);
+  border-radius:26px;
+  padding:28px 30px;
+  box-shadow:0 22px 50px rgba(15,35,70,.28);
+  border:2px solid rgba(255,255,255,.8);
+}
+.lesson-pill{
+  display:inline-block;
+  padding:6px 12px;
+  border-radius:999px;
+  background:#e0f2fe;
+  color:#0369a1;
+  font-size:12px;
+  font-weight:900;
+  letter-spacing:.05em;
+  text-transform:uppercase;
+}
+.login-card h1{
+  margin:10px 0 6px;
+  font-size:24px;
+  line-height:1.35;
+  color:#0f172a;
+}
+.login-sub{
+  margin:0 0 18px;
+  color:var(--muted);
+  font-size:14px;
+  line-height:1.45;
+}
+.field{margin-bottom:14px}
+.field label{
+  display:block;
+  font-weight:800;
+  font-size:14px;
+  margin-bottom:6px;
+  color:#1e293b;
+}
+.row-2{
+  display:grid;
+  grid-template-columns:110px 1fr;
+  gap:12px;
+}
+.ctrl{
+  width:100%;
+  height:46px;
+  border:1.5px solid #cbd5e1;
+  border-radius:12px;
+  padding:0 13px;
+  background:#fff;
+  font-size:15px;
+  outline:none;
+}
+.ctrl:focus{
+  border-color:#2563eb;
+  box-shadow:0 0 0 3px rgba(37,99,235,.15);
+}
+.ctrl.name-invalid{
+  border-color:#dc2626;
+  background:#fff5f5;
+}
+.name-error{
+  font-size:12px;
+  color:#dc2626;
+  font-weight:700;
+  margin-top:4px;
+}
+.btn-start{
+  width:100%;
+  height:50px;
+  margin-top:6px;
+  border:0;
+  border-radius:14px;
+  background:linear-gradient(180deg,#2563eb,#1d4ed8);
+  color:#fff;
+  font-size:17px;
+  font-weight:900;
+  letter-spacing:.02em;
+  box-shadow:0 8px 20px rgba(29,78,216,.32);
+  transition:transform .12s,filter .15s;
+}
+.btn-start:hover{filter:brightness(1.05);transform:translateY(-1px)}
+.btn-start:active{transform:translateY(1px)}
+.login-extra{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  margin-top:14px;
+  padding-top:12px;
+  border-top:1px dashed #cbd5e1;
+  font-size:13px;
+  color:var(--muted);
+}
+.btn-mini{
+  border:1px solid #cbd5e1;
+  background:#f8fafc;
+  color:#334155;
+  border-radius:10px;
+  padding:6px 11px;
+  font-size:13px;
+  font-weight:700;
+}
+.btn-mini:hover{background:#e2e8f0}
+
+/* MÀN HÌNH 2: LƯỚI ĐÁM MÂY CHỌN CÂU (GIỐNG ẢNH 1) */
+#cloudGridScreen{
+  padding:16px 24px 68px;
+  justify-content:space-between;
+}
+.hud-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin-bottom:10px;
+}
+.student-chip{
+  background:rgba(15,23,42,.26);
+  color:#fff;
+  padding:7px 14px;
+  border-radius:999px;
+  font-size:14px;
+  font-weight:700;
+  border:1px solid rgba(255,255,255,.22);
+}
+.hud-score{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  color:#fff;
+  font-size:30px;
+  font-weight:900;
+  text-shadow:0 2px 8px rgba(0,0,0,.22);
+}
+.hud-score .tick{
+  color:#ffffff;
+  font-size:28px;
+}
+.cloud-grid{
+  width:100%;
+  max-width:1240px;
+  margin:auto;
+  display:grid;
+  grid-template-columns:repeat(5, minmax(0, 1fr));
+  gap:18px 20px;
+  align-items:center;
+  justify-items:center;
+}
+.cloud-grid.count-10{
+  max-width:1120px;
+  gap:28px 24px;
+}
+.cloud-tile{
+  position:relative;
+  width:100%;
+  max-width:215px;
+  aspect-ratio:1.38 / 1;
+  min-height:132px;
+  border:0;
+  background:transparent;
+  padding:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  transition:transform .18s ease, filter .18s ease;
+}
+.cloud-tile:hover:not(:disabled){
+  transform:translateY(-4px) scale(1.04);
+  filter:drop-shadow(0 12px 18px rgba(10,30,65,.28));
+}
+.cloud-tile:disabled{cursor:default}
+.cloud-tile .cloud-shape{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  filter:drop-shadow(0 8px 14px rgba(15,38,76,.22));
+}
+.cloud-tile.opened .cloud-shape{
+  opacity:.93;
+}
+.cloud-tile-inner{
+  position:relative;
+  z-index:2;
+  width:78%;
+  height:76%;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:4px;
+}
+.cloud-num{
+  font-size:44px;
+  font-weight:900;
+  color:#262b33;
+  line-height:1;
+}
+.cloud-mini-q{
+  font-size:11.5px;
+  line-height:1.25;
+  font-weight:800;
+  color:#1e293b;
+  display:-webkit-box;
+  -webkit-line-clamp:4;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.cloud-status-icon{
+  margin-top:3px;
+  font-size:17px;
+  font-weight:900;
+  line-height:1;
+}
+.cloud-tile.correct .cloud-status-icon{color:#16a34a}
+.cloud-tile.wrong .cloud-mini-q{opacity:.72}
+.cloud-wrong-overlay{
+  position:absolute;
+  inset:0;
+  z-index:3;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  pointer-events:none;
+}
+.cloud-wrong-badge{
+  width:52px;
+  height:52px;
+  border-radius:50%;
+  border:4px solid rgba(71,85,105,.58);
+  position:relative;
+  background:rgba(255,255,255,.25);
+}
+.cloud-wrong-badge::after{
+  content:"";
+  position:absolute;
+  top:50%;
+  left:-4px;
+  right:-4px;
+  height:4px;
+  background:rgba(71,85,105,.65);
+  transform:rotate(-45deg);
+}
+
+/* MÀN HÌNH 3: TRẢ LỜI CÂU HỎI 2 CỘT ĐÁM MÂY (GIỐNG ẢNH 3) */
+#quizScreen{
+  padding:14px 24px 68px;
+}
+.quiz-hud{
+  display:grid;
+  grid-template-columns:86px 1fr 86px;
+  align-items:center;
+  gap:16px;
+  margin-bottom:14px;
+}
+.quiz-clock{
+  color:#fff;
+  font-size:28px;
+  font-weight:900;
+  font-variant-numeric:tabular-nums;
+  text-shadow:0 2px 6px rgba(0,0,0,.2);
+}
+.quiz-clock.warn{color:#fde047}
+.quiz-clock.danger{color:#fca5a5}
+.quiz-progress-track{
+  width:100%;
+  max-width:760px;
+  justify-self:center;
+  height:20px;
+  background:rgba(255,255,255,.28);
+  border-radius:4px;
+  overflow:hidden;
+  box-shadow:inset 0 1px 3px rgba(0,0,0,.15);
+}
+.quiz-progress-fill{
+  height:100%;
+  width:100%;
+  background:#ffffff;
+  transition:width .2s linear, background-color .2s;
+}
+.quiz-progress-fill.warn{background:#fde047}
+.quiz-progress-fill.danger{background:#f87171}
+.quiz-score-right{
+  justify-self:end;
+  color:#fff;
+  font-size:28px;
+  font-weight:900;
+  text-shadow:0 2px 6px rgba(0,0,0,.2);
+}
+
+.quiz-arena{
+  width:100%;
+  max-width:1240px;
+  margin:auto;
+  display:grid;
+  grid-template-columns:1fr 1.25fr;
+  gap:24px;
+  align-items:center;
+}
+.big-question-cloud{
+  position:relative;
+  width:100%;
+  min-height:390px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:46px 52px;
+}
+.big-question-cloud .cloud-shape{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  filter:drop-shadow(0 14px 24px rgba(12,34,70,.24));
+}
+.big-question-body{
+  position:relative;
+  z-index:2;
+  text-align:center;
+}
+.q-meta-tag{
+  display:inline-block;
+  margin-bottom:10px;
+  padding:4px 11px;
+  border-radius:999px;
+  background:#e0f2fe;
+  color:#0369a1;
+  font-size:12px;
+  font-weight:900;
+}
+.big-question-body h2{
+  margin:0;
+  font-size:clamp(21px, 2.15vw, 31px);
+  line-height:1.38;
+  font-weight:800;
+  color:#1e293b;
+}
+
+.options-cloud-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:16px;
+}
+.opt-cloud{
+  position:relative;
+  min-height:192px;
+  border:0;
+  background:transparent;
+  padding:24px 28px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  transition:transform .16s ease, filter .16s ease;
+}
+.opt-cloud:hover:not(:disabled){
+  transform:translateY(-3px) scale(1.025);
+  filter:drop-shadow(0 12px 18px rgba(12,34,70,.26));
+}
+.opt-cloud:disabled{cursor:default}
+.opt-cloud .cloud-shape{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  filter:drop-shadow(0 9px 15px rgba(12,34,70,.2));
+  transition:filter .2s;
+}
+.opt-cloud-inner{
+  position:relative;
+  z-index:2;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  width:100%;
+}
+.opt-letter{
+  font-size:21px;
+  font-weight:900;
+  color:#64748b;
+  margin-bottom:6px;
+}
+.opt-text{
+  font-size:clamp(16px, 1.45vw, 21px);
+  line-height:1.34;
+  font-weight:800;
+  color:#1e293b;
+}
+
+/* Trạng thái đúng/sai của đám mây đáp án */
+.opt-cloud.correct .cloud-shape{
+  filter:drop-shadow(0 0 0 #16a34a) drop-shadow(0 10px 20px rgba(22,163,74,.45));
+}
+.opt-cloud.correct .opt-letter{color:#15803d}
+.opt-cloud.correct .opt-text{color:#14532d}
+.opt-cloud.wrong .cloud-shape{
+  filter:drop-shadow(0 10px 20px rgba(220,38,38,.45));
+}
+.opt-cloud.wrong .opt-letter{color:#dc2626}
+.opt-cloud.wrong .opt-text{color:#7f1d1d}
+
+/* Thanh phản hồi nhanh dưới màn hình câu hỏi */
+.quiz-feedback-bar{
+  width:100%;
+  max-width:1100px;
+  margin:14px auto 0;
+  padding:12px 18px;
+  border-radius:16px;
+  background:rgba(255,255,255,.96);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  box-shadow:0 10px 25px rgba(0,0,0,.22);
+}
+.quiz-feedback-bar.good{border-left:6px solid #16a34a}
+.quiz-feedback-bar.bad{border-left:6px solid #dc2626}
+.fb-copy strong{display:block;font-size:16px}
+.fb-copy small{display:block;color:#475569;font-size:13.5px;margin-top:2px;line-height:1.4}
+.btn-back-grid{
+  flex:0 0 auto;
+  border:0;
+  border-radius:11px;
+  padding:10px 16px;
+  background:#1e293b;
+  color:#fff;
+  font-weight:800;
+  font-size:14px;
+}
+
+/* THANH ĐIỀU KHIỂN GÓC DƯỚI (GIỐNG ẢNH 1, 2, 3) */
+.bottom-controls{
+  position:fixed;
+  left:18px;
+  right:18px;
+  bottom:14px;
+  z-index:30;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  pointer-events:none;
+}
+.ctrl-group{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  pointer-events:auto;
+}
+.circle-hud-btn{
+  width:42px;
+  height:42px;
+  border-radius:50%;
+  border:0;
+  background:#ffffff;
+  color:#2b5d99;
+  font-weight:900;
+  font-size:16px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow:0 4px 12px rgba(0,0,0,.22);
+}
+.icon-hud-btn{
+  border:0;
+  background:transparent;
+  color:#ffffff;
+  font-size:22px;
+  padding:6px 8px;
+  border-radius:10px;
+  text-shadow:0 2px 6px rgba(0,0,0,.25);
+}
+.icon-hud-btn:hover{background:rgba(255,255,255,.15)}
+
+/* HỘP THOẠI TỔNG KẾT CUỐI TRẬN (GIỐNG ẢNH 2) */
+.modal-backdrop{
+  position:fixed;
+  inset:0;
+  z-index:50;
+  background:rgba(10, 20, 38, 0.62);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:16px;
+}
+.game-over-box{
+  width:100%;
+  max-width:410px;
+  background:rgba(24, 28, 36, 0.95);
+  color:#ffffff;
+  border:2px solid rgba(255,255,255,.42);
+  border-radius:8px;
+  padding:22px 24px 20px;
+  text-align:center;
+  box-shadow:0 24px 60px rgba(0,0,0,.55);
+}
+.go-title{
+  font-size:18px;
+  font-weight:800;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:#e2e8f0;
+  margin:0 0 14px;
+}
+.go-metrics{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+  padding-bottom:16px;
+  border-bottom:1px solid rgba(255,255,255,.22);
+}
+.go-metric label{
+  display:block;
+  font-size:15px;
+  font-weight:700;
+  color:#38bdf8;
+  margin-bottom:4px;
+}
+.go-metric .val{
+  font-size:36px;
+  font-weight:900;
+  line-height:1.1;
+  font-variant-numeric:tabular-nums;
+}
+.go-metric .val small{
+  font-size:18px;
+  font-weight:700;
+  opacity:.88;
+}
+.go-subscore{
+  margin-top:10px;
+  font-size:13px;
+  color:#cbd5e1;
+}
+.go-menu{
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  margin-top:12px;
+}
+.go-menu-btn{
+  border:0;
+  background:transparent;
+  color:#ffffff;
+  font-size:21px;
+  font-weight:700;
+  padding:10px 12px;
+  border-radius:8px;
+  transition:background .15s, color .15s;
+}
+.go-menu-btn:hover{
+  background:rgba(255,255,255,.12);
+  color:#7dd3fc;
+}
+.go-menu-btn.accent{color:#fde047}
+.go-save-pill{
+  margin-top:12px;
+  padding:8px 10px;
+  border-radius:8px;
+  font-size:12.5px;
+  font-weight:700;
+  background:rgba(255,255,255,.08);
+  color:#cbd5e1;
+}
+.go-save-pill.ok{background:rgba(22,163,74,.25);color:#86efac}
+.go-save-pill.err{background:rgba(220,38,38,.28);color:#fca5a5}
+.go-retry-btn{
+  margin-top:8px;
+  border:1px solid #fca5a5;
+  background:transparent;
+  color:#fecaca;
+  border-radius:8px;
+  padding:6px 12px;
+  font-size:13px;
+  font-weight:700;
+}
+
+/* MODAL PHỤ: HIỆN CÂU TRẢ LỜI / BẢNG XẾP HẠNG / TẠM DỪNG */
+.sub-modal-card{
+  width:100%;
+  max-width:740px;
+  max-height:86vh;
+  background:#ffffff;
+  color:#0f172a;
+  border-radius:20px;
+  padding:22px 24px;
+  display:flex;
+  flex-direction:column;
+  box-shadow:0 24px 60px rgba(0,0,0,.45);
+}
+.sub-modal-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding-bottom:12px;
+  border-bottom:1px solid #e2e8f0;
+}
+.sub-modal-head h3{margin:0;font-size:20px}
+.sub-modal-body{
+  overflow-y:auto;
+  padding:14px 2px;
+  display:grid;
+  gap:10px;
+}
+.review-row{
+  padding:12px 14px;
+  border-radius:12px;
+  border:1px solid #e2e8f0;
+  background:#f8fafc;
+  font-size:14px;
+  line-height:1.45;
+}
+.review-row.ok{border-left:5px solid #16a34a;background:#f0fdf4}
+.review-row.bad{border-left:5px solid #dc2626;background:#fff1f2}
+.review-row b{display:block;margin-bottom:4px;color:#0f172a}
+.review-row small{display:block;color:#475569;margin-top:4px}
+
+@media(max-width:960px){
+  .cloud-grid{grid-template-columns:repeat(4, minmax(0, 1fr));gap:14px}
+  .quiz-arena{grid-template-columns:1fr;gap:14px}
+  .big-question-cloud{min-height:230px;padding:30px 34px}
+  .opt-cloud{min-height:132px;padding:16px 20px}
+}
+@media(max-width:600px){
+  .cloud-grid{grid-template-columns:repeat(2, minmax(0, 1fr));gap:12px}
+  .cloud-tile{min-height:112px}
+  .cloud-num{font-size:34px}
+  .options-cloud-grid{grid-template-columns:1fr;gap:10px}
+  .opt-cloud{min-height:96px}
+  #cloudGridScreen,#quizScreen{padding:12px 12px 64px}
+}
+/* V2 Cloud Box Interactive: Chrome 75 fallbacks */
+html,body{background:linear-gradient(180deg,#326798,#4082be 12%,#4082be 86%,#2c608e)}
+.sky-stage{min-height:100vh}
+#quizScreen{padding:10px 2vw 66px;min-height:100vh}
+.quiz-hud{grid-template-columns:10% 1fr 10%;gap:2vw;margin-bottom:0}
+.quiz-progress-track{max-width:none;height:3.6vh;min-height:12px;border-radius:0;box-shadow:none}
+.quiz-progress-fill{background:#e0eaf4}
+.quiz-clock,.quiz-score-right{font-size:32px;font-size:3.1vw}
+.quiz-arena{max-width:none;width:94%;grid-template-columns:45fr 55fr;gap:5vw;align-items:center;margin:auto}
+.big-question-cloud{height:64vh;min-height:260px;padding:5vh 3vw}
+.big-question-body{width:100%;max-height:100%;overflow:auto}
+.q-meta-tag{display:none}
+.big-question-body h2{font-size:32px;font-weight:600;line-height:1.28;overflow-wrap:break-word}
+.options-cloud-grid{gap:2.5vh 1.5vw;grid-template-columns:repeat(2,minmax(0,1fr))}
+.opt-cloud{height:31vh;min-height:120px;padding:3vh 1.6vw}
+.opt-cloud-inner{max-height:100%;overflow:auto}
+.opt-letter{font-size:30px;color:#789bb4;font-weight:700}
+.opt-text{font-size:26px;font-weight:600;line-height:1.25;overflow-wrap:break-word}
+.cloud-shape{filter:drop-shadow(0 3px 3px rgba(24,67,106,.12))!important}
+.cloud-grid,.cloud-grid.count-10{max-width:none;width:94%;gap:1.4vh 1.5vw}
+.cloud-tile{height:17vh;min-height:70px;max-width:none;aspect-ratio:auto}
+.cloud-grid.count-10 .cloud-tile{height:27vh}
+.cloud-num{font-size:36px}
+.cloud-tile.correct .cloud-num{color:#15803d}
+.cloud-tile.wrong .cloud-num{color:#b91c1c}
+.quiz-feedback-bar{position:fixed;z-index:29;bottom:62px;left:5%;width:90%;max-width:none;margin:0;padding:10px 14px}
+.quiz-feedback-bar .fb-copy{max-height:20vh;overflow:auto}
+button:focus{outline:3px solid #fde047;outline-offset:3px}
+button:focus-visible{outline:3px solid #fde047;outline-offset:3px}
+button:disabled{outline:none}
+.go-menu-btn{font-size:17px;padding:8px}
+.go-menu{margin-top:8px}
+.go-save-pill{margin-top:8px}
+#adaptiveHint{display:none}
+@media(max-width:700px) and (orientation:portrait){
+#quizScreen{padding:10px 10px 64px}.quiz-arena{grid-template-columns:1fr;gap:10px;width:100%}
+.big-question-cloud{height:27vh;min-height:140px;padding:25px 30px}
+.opt-cloud{height:22vh;min-height:95px;padding:18px}
+.quiz-clock,.quiz-score-right{font-size:22px}
+.cloud-grid,.cloud-grid.count-10{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.cloud-tile,.cloud-grid.count-10 .cloud-tile{height:12vh;min-height:58px}
+.cloud-num{font-size:26px}
+}
+
+/* Compact login */
+#loginScreen{padding:12px}
+.login-card{max-width:420px;padding:22px 24px;border-radius:20px}
+.login-card h1{margin:0 0 3px;text-align:center;font-size:25px;line-height:1.2}
+.login-subject{text-align:center;color:#475569;font-size:15px;font-weight:600;margin-bottom:18px}
+.login-card .field{margin-bottom:12px}
+.login-card .field label{margin-bottom:4px}
+.login-card .row-2.login-class-row{grid-template-columns:minmax(0,1fr) 100px;gap:10px}
+.login-card .ctrl{height:42px;border-radius:9px}
+.login-card .btn-start{height:44px;margin-top:0;border-radius:10px}
+.login-extra{justify-content:center;border:0;padding:0;margin-top:9px}
+.login-extra .btn-mini{border:0;background:transparent;padding:5px 12px;color:#475569}
+#qMetaTag{display:none!important}
+@media(max-width:420px){.login-card{padding:18px 16px}.login-card h1{font-size:22px}}
+
+#optionsGrid.tf-grid{grid-template-columns:1fr;grid-template-rows:repeat(2,minmax(0,1fr))}
+#optionsGrid.tf-grid .opt-cloud{height:31vh}
+@media(max-width:760px){#optionsGrid.tf-grid .opt-cloud{height:auto;min-height:80px}}
+</style>
+</head>
+<body>
+
+<!-- Định nghĩa đồ họa đám mây dùng chung (Vector sắc nét, không phụ thuộc ảnh ngoài) -->
+<svg style="display:none" aria-hidden="true">
+  <defs>
+    <linearGradient id="cloudGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="72%" stop-color="#f4f8fc"/>
+      <stop offset="100%" stop-color="#dce7f5"/>
+    </linearGradient>
+    <linearGradient id="cloudGradCorrect" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ecfdf5"/>
+      <stop offset="100%" stop-color="#bbf7d0"/>
+    </linearGradient>
+    <linearGradient id="cloudGradWrong" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fff1f2"/>
+      <stop offset="100%" stop-color="#fecdd3"/>
+    </linearGradient>
+  </defs>
+  <symbol id="cloud-svg" viewBox="0 0 260 180">
+    <path d="M12 38 Q0 16 29 12 Q42 0 67 10 Q90 -2 114 9 Q137 -2 160 10 Q184 0 205 12 Q243 4 249 34 Q264 52 250 72 Q263 91 249 110 Q264 141 243 156 Q229 179 201 168 Q177 183 154 169 Q130 181 107 169 Q80 181 60 169 Q24 182 12 155 Q-2 140 10 119 Q-2 100 10 80 Q-3 61 12 38Z"/>
+    <path fill="#bfe4f4" opacity=".35" d="M12 119 Q23 148 52 144 Q78 161 104 148 Q133 164 156 148 Q185 164 208 146 Q239 149 249 119 Q264 141 243 156 Q229 179 201 168 Q177 183 154 169 Q130 181 107 169 Q80 181 60 169 Q24 182 12 155Z"/>
+    <g fill="#fff" opacity=".55"><ellipse cx="35" cy="32" rx="27" ry="20"/><ellipse cx="78" cy="23" rx="29" ry="16"/><ellipse cx="126" cy="21" rx="30" ry="15"/><ellipse cx="178" cy="24" rx="31" ry="17"/><ellipse cx="224" cy="34" rx="25" ry="21"/><ellipse cx="24" cy="78" rx="15" ry="27"/><ellipse cx="236" cy="80" rx="15" ry="27"/></g>
+  </symbol>
+</svg>
+
+<div class="sky-stage">
+  <!-- Mây nền trang trí -->
+  <svg class="bg-cloud c1" viewBox="0 0 260 180"><use href="#cloud-svg" xlink:href="#cloud-svg"/></svg>
+  <svg class="bg-cloud c2" viewBox="0 0 260 180"><use href="#cloud-svg" xlink:href="#cloud-svg"/></svg>
+  <svg class="bg-cloud c3" viewBox="0 0 260 180"><use href="#cloud-svg" xlink:href="#cloud-svg"/></svg>
+
+  <div id="pendingBanner" class="hidden" role="status">
+    <span>Có kết quả chưa xác nhận lưu.</span>
+    <button id="retryPending" type="button">Gửi lại</button>
+  </div>
+
+  <!-- MÀN HÌNH 1: NHẬP THÔNG TIN HỌC SINH -->
+  <section id="loginScreen" class="screen">
+    <div class="login-card">
+      <h1>Ôn tập cuối kì I</h1>
+      <div class="login-subject">Tin học 6</div>
+      <form id="practiceForm">
+        <div class="row-2 login-class-row"><div class="field">
+          <label for="practiceClass">Lớp</label>
+          <select id="practiceClass" class="ctrl" required>
+            <option value="">-- Chọn lớp --</option>
+            <option value="6a8">6A8</option><option value="6a9">6A9</option><option value="6a10">6A10</option><option value="6a11">6A11</option><option value="6a12">6A12</option><option value="6a13">6A13</option><option value="6a14">6A14</option><option value="6a15">6A15</option><option value="6a16">6A16</option></select>
+        </div>
+<div class="field">
+            <label for="practiceStt">STT</label>
+            <input id="practiceStt" class="ctrl" type="number" min="1" max="50" step="1" placeholder="1–50" required>
+          </div>
+</div>
+<div class="field">
+            <label for="practiceName">Họ và tên</label>
+            <input id="practiceName" class="ctrl" maxlength="70" autocomplete="name" placeholder="Nhập họ và tên" required>
+          </div>
+        <input type="hidden" id="practiceCount" value="20">
+        <button class="btn-start" type="submit">BẮT ĐẦU</button>
+      </form>
+      <div class="login-extra"><button id="openLeaderboardLogin" class="btn-mini" type="button">Xếp hạng</button></div>
+    </div>
+  </section>
+
+  <!-- MÀN HÌNH 2: LƯỚI ĐÁM MÂY CHỌN CÂU -->
+  <section id="cloudGridScreen" class="screen hidden">
+    <div class="hud-top">
+      <div id="studentChip" class="student-chip">Lớp 6A8 · STT 1 · Học sinh</div>
+      <div class="hud-score" aria-label="Số câu đúng">
+        <span class="tick">✓</span>
+        <span id="gridScoreVal">0</span>
+      </div>
+    </div>
+
+    <div id="cloudGrid" class="cloud-grid" role="list" aria-label="Danh sách đám mây câu hỏi"></div>
+  </section>
+
+  <!-- MÀN HÌNH 3: CÂU HỎI & 4 ĐÁM MÂY ĐÁP ÁN -->
+  <section id="quizScreen" class="screen hidden">
+    <div class="quiz-hud">
+      <div id="quizClock" class="quiz-clock">0:30</div>
+      <div class="quiz-progress-track">
+        <div id="quizProgressFill" class="quiz-progress-fill"></div>
+      </div>
+      <div class="quiz-score-right">✓ <span id="quizScoreVal">0</span></div>
+    </div>
+
+    <div class="quiz-arena">
+      <div class="big-question-cloud">
+        <svg class="cloud-shape" viewBox="0 0 260 180" preserveAspectRatio="none" fill="url(#cloudGrad)">
+          <use href="#cloud-svg" xlink:href="#cloud-svg"/>
+        </svg>
+        <div class="big-question-body">
+          <span id="qMetaTag" class="q-meta-tag hidden" aria-hidden="true"></span>
+          <h2 id="questionText">Đang tải câu hỏi...</h2>
+        </div>
+      </div>
+
+      <div id="optionsGrid" class="options-cloud-grid"></div>
+    </div>
+
+    <div id="quizFeedbackBar" class="quiz-feedback-bar hidden" aria-live="polite">
+      <div class="fb-copy">
+        <strong id="fbHead">Chính xác!</strong>
+        <small id="fbReason"></small>
+      </div>
+      <button id="btnBackToClouds" class="btn-back-grid" type="button">Tiếp tục</button>
+    </div>
+  </section>
+
+  <!-- THANH ĐIỀU KHIỂN GÓC DƯỚI -->
+  <div id="bottomControls" class="bottom-controls hidden">
+    <div class="ctrl-group">
+      <button id="btnPause" class="circle-hud-btn" type="button" title="Tạm dừng" aria-label="Tạm dừng">||</button>
+    </div>
+    <div class="ctrl-group">
+      <button id="btnSound" class="icon-hud-btn" type="button" title="Bật/Tắt âm thanh" aria-label="Âm thanh">🔇</button>
+      <button id="btnFullscreen" class="icon-hud-btn" type="button" title="Toàn màn hình" aria-label="Toàn màn hình">⛶</button>
+    </div>
+  </div>
+
+  <!-- HỘP THOẠI TỔNG KẾT CUỐI TRẬN (ĐÈ LÊN LƯỚI ĐÁM MÂY) -->
+  <div id="resultModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="game-over-box">
+      <div id="goTitle" class="go-title">HOÀN THÀNH</div>
+      <div class="go-metrics">
+        <div class="go-metric">
+          <label>Điểm số</label>
+          <div class="val"><span id="goScoreNum">0</span><small id="goScoreTotal">/20</small></div>
+        </div>
+        <div class="go-metric">
+          <label>Thời gian</label>
+          <div class="val"><span id="goTimeNum">0.0</span><small>s</small></div>
+        </div>
+      </div>
+      <div id="goSubScore" class="go-subscore">Quy đổi thang 10: 0.0 điểm</div>
+
+      <div class="go-menu">
+        <button id="btnLeaderboard" class="go-menu-btn" type="button">Bảng xếp hạng</button>
+        <button id="btnShowAnswers" class="go-menu-btn" type="button">Xem bài làm</button>
+        <button id="btnWrongOnly" class="go-menu-btn accent hidden" type="button">Ôn ưu tiên câu sai</button>
+        <button id="btnRestart" class="go-menu-btn" type="button">Bắt đầu lại</button>
+        <button id="btnChangeStudent" class="go-menu-btn" type="button" style="font-size:15px;opacity:.8">Đổi học sinh</button>
+      </div>
+
+      <div id="goSaveStatus" class="go-save-pill">Đang lưu điểm…</div>
+      <button id="btnRetrySave" class="go-retry-btn hidden" type="button">Gửi lại kết quả</button>
+    </div>
+  </div>
+
+  <!-- HỘP THOẠI TẠM DỪNG -->
+  <div id="pauseModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="game-over-box">
+      <div class="go-title">ĐANG TẠM DỪNG</div>
+      
+      <div class="go-menu">
+        <button id="btnResume" class="go-menu-btn accent" type="button">▶ Tiếp tục làm bài</button>
+        <button id="btnPauseRestart" class="go-menu-btn" type="button">Bắt đầu lại từ đầu</button>
+        <button id="btnPauseExit" class="go-menu-btn" type="button" style="font-size:16px;opacity:.85">Về màn hình nhập tên</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HỘP THOẠI PHỤ: XEM ĐÁP ÁN CHI TIẾT / BẢNG XẾP HẠNG -->
+  <div id="subModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="sub-modal-card">
+      <div class="sub-modal-head">
+        <h3 id="subModalTitle">Chi tiết bài làm</h3>
+        <button id="btnCloseSubModal" class="btn-mini" type="button">✕ Đóng</button>
+      </div>
+      <div id="subModalBody" class="sub-modal-body"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const CONFIG = {
+  googleSheetURL:"https://script.google.com/macros/s/AKfycbyt9YJbvPeKfSUrtoOdAit0loU8sFYt_MzXIhY9yKwN_N9impCD96KLi_LNh76oNcqGGw/exec",
+  sheetName:"K6OnTapCK1",
+  bankVersion:"CK1_72Q_v1",
+  topic:"OnTapCK1",
+  lesson:"Tin học 6 - Ôn tập cuối kì I",
+  practiceReviewKey:"tin6CK1Box_practice_review_v1"
+};
+const QUESTION_TIME = 30;
+const LEADERBOARD_KEY = "tin6CK1Box_cloud_leaderboard_v1";
+const PENDING_KEY = "K6_CK1_BOX_PENDING_V1";
+
+const QUESTION_BANK = [{"id":"1","topic":"OnTapCK1","lesson":"Bài 1","lessonNumber":1,"type":"mc","context":"","question":"Thông tin được hiểu là gì?","options":["Những hiểu biết của con người về thế giới xung quanh và chính mình.","Những con số được con người ghi lại trong các bảng thống kê hằng ngày.","Những âm thanh được truyền từ thiết bị này sang một thiết bị khác.","Những hình ảnh được lưu trữ bằng các thiết bị điện tử trong máy tính."],"correctIndex":0,"explanation":"Đáp án đúng: Những hiểu biết của con người về thế giới xung quanh và chính mình."},{"id":"2","topic":"OnTapCK1","lesson":"Bài 1","lessonNumber":1,"type":"mc","context":"","question":"Dữ liệu là gì?","options":["Những kết luận con người rút ra sau khi quan sát sự vật.","Những quyết định được con người đưa ra trong các hoạt động hằng ngày.","Những gì con người tiếp nhận để có được thông tin.","Những hiểu biết đã được con người ghi nhớ trong thời gian dài."],"correctIndex":2,"explanation":"Đáp án đúng: Những gì con người tiếp nhận để có được thông tin."},{"id":"3","topic":"OnTapCK1","lesson":"Bài 1","lessonNumber":1,"type":"mc","context":"","question":"Vật mang tin là gì?","options":["Phương tiện dùng để lưu trữ và truyền tải thông tin.","Phương tiện giúp con người trực tiếp đưa ra mọi quyết định.","Công cụ chỉ dùng để tạo ra âm thanh và hình ảnh.","Thiết bị chỉ dùng để thực hiện những phép tính phức tạp."],"correctIndex":0,"explanation":"Đáp án đúng: Phương tiện dùng để lưu trữ và truyền tải thông tin."},{"id":"4","topic":"OnTapCK1","lesson":"Bài 1","lessonNumber":1,"type":"mc","context":"","question":"Đối tượng nào sau đây là một vật mang tin?","options":["Một ý nghĩ vừa xuất hiện trong đầu của học sinh.","Một quyết định được đưa ra sau khi thảo luận nhóm.","Một tờ giấy có ghi nội dung thông báo của lớp.","Một hiểu biết được rút ra từ việc quan sát thời tiết."],"correctIndex":2,"explanation":"Đáp án đúng: Một tờ giấy có ghi nội dung thông báo của lớp."},{"id":"5","topic":"OnTapCK1","lesson":"Bài 1","lessonNumber":1,"type":"mc","context":"","question":"An nghe mẹ nói “Trời sắp mưa đấy nhé” rồi quay vào lấy ô. Điều này cho thấy gì?","options":["Mọi thông tin đều được con người tiếp nhận bằng thị giác.","Thông tin có thể làm thay đổi hành động của con người.","Vật mang tin luôn quyết định thay cho người tiếp nhận.","Dữ liệu chỉ có thể được truyền đạt bằng văn bản viết."],"correctIndex":1,"explanation":"Đáp án đúng: Thông tin có thể làm thay đổi hành động của con người."},{"id":"6","topic":"OnTapCK1","lesson":"Bài 2","lessonNumber":2,"type":"mc","context":"","question":"Quá trình xử lí thông tin gồm bao nhiêu hoạt động cơ bản?","options":["Năm hoạt động cơ bản.","Bốn hoạt động cơ bản.","Hai hoạt động cơ bản.","Ba hoạt động cơ bản."],"correctIndex":1,"explanation":"Đáp án đúng: Bốn hoạt động cơ bản."},{"id":"7","topic":"OnTapCK1","lesson":"Bài 2","lessonNumber":2,"type":"mc","context":"","question":"Thiết bị nào sau đây là thiết bị vào của máy tính?","options":["Máy in.","Màn hình.","Loa ngoài.","Bàn phím."],"correctIndex":3,"explanation":"Đáp án đúng: Bàn phím."},{"id":"8","topic":"OnTapCK1","lesson":"Bài 2","lessonNumber":2,"type":"mc","context":"","question":"Vì sao việc nghe tiếng trống báo vào lớp thuộc hoạt động thu nhận thông tin?","options":["Vì tai tiếp nhận âm thanh từ bên ngoài.","Vì học sinh phân tích ý nghĩa của tiếng trống.","Vì học sinh kể lại tiếng trống cho người khác.","Vì não ghi nhớ âm thanh trong thời gian dài."],"correctIndex":0,"explanation":"Đáp án đúng: Vì tai tiếp nhận âm thanh từ bên ngoài."},{"id":"9","topic":"OnTapCK1","lesson":"Bài 2","lessonNumber":2,"type":"mc","context":"","question":"Vì sao việc ghi bài học vào vở thuộc hoạt động lưu trữ thông tin?","options":["Vì nội dung được giữ lại trên vật mang tin.","Vì học sinh phân tích nội dung của bài học.","Vì học sinh tiếp nhận chữ viết bằng mắt.","Vì bài học được truyền đến nhiều người khác."],"correctIndex":0,"explanation":"Đáp án đúng: Vì nội dung được giữ lại trên vật mang tin."},{"id":"10","topic":"OnTapCK1","lesson":"Bài 2","lessonNumber":2,"type":"mc","context":"","question":"Khoa muốn nhập một đoạn văn vào máy tính, lưu lại rồi in ra giấy. Các thiết bị cần dùng theo thứ tự là gì?","options":["Máy in, bàn phím, bộ nhớ.","Bàn phím, bộ nhớ, máy in.","Bộ nhớ, máy in, bàn phím.","Màn hình, bộ xử lí, máy quét."],"correctIndex":1,"explanation":"Đáp án đúng: Bàn phím, bộ nhớ, máy in."},{"id":"11","topic":"OnTapCK1","lesson":"Bài 3","lessonNumber":3,"type":"mc","context":"","question":"Máy tính thông dụng hiện nay sử dụng hai kí hiệu nào để biểu diễn thông tin?","options":["Kí hiệu 2 và 3.","Kí hiệu 1 và 2.","Kí hiệu 8 và 9.","Kí hiệu 0 và 1."],"correctIndex":3,"explanation":"Đáp án đúng: Kí hiệu 0 và 1."},{"id":"12","topic":"OnTapCK1","lesson":"Bài 3","lessonNumber":3,"type":"mc","context":"","question":"Một byte gồm bao nhiêu bit?","options":["4 bit.","2 bit.","8 bit.","16 bit."],"correctIndex":2,"explanation":"Đáp án đúng: 8 bit."},{"id":"13","topic":"OnTapCK1","lesson":"Bài 3","lessonNumber":3,"type":"mc","context":"","question":"Một kilobyte bằng bao nhiêu byte?","options":["1024 byte.","100 byte.","2048 byte.","512 byte."],"correctIndex":0,"explanation":"Đáp án đúng: 1024 byte."},{"id":"14","topic":"OnTapCK1","lesson":"Bài 3","lessonNumber":3,"type":"mc","context":"","question":"Một megabyte bằng bao nhiêu kilobyte?","options":["1024 KB.","1000 KB.","4096 KB.","2048 KB."],"correctIndex":0,"explanation":"Đáp án đúng: 1024 KB."},{"id":"15","topic":"OnTapCK1","lesson":"Bài 3","lessonNumber":3,"type":"mc","context":"","question":"Thứ tự nào sắp xếp các đơn vị đo dung lượng từ nhỏ đến lớn?","options":["B, KB, MB, GB, TB.","TB, GB, MB, KB, B.","KB, B, MB, TB, GB.","MB, KB, B, GB, TB."],"correctIndex":0,"explanation":"Đáp án đúng: B, KB, MB, GB, TB."},{"id":"16","topic":"OnTapCK1","lesson":"Bài 3","lessonNumber":3,"type":"mc","context":"","question":"Một tệp văn bản có dung lượng 2 KB. Tệp đó tương đương bao nhiêu byte?","options":["1024 byte.","2048 byte.","3072 byte.","4096 byte."],"correctIndex":1,"explanation":"Đáp án đúng: 2048 byte."},{"id":"17","topic":"OnTapCK1","lesson":"Bài 3","lessonNumber":3,"type":"mc","context":"","question":"Một thư mục có dung lượng 4 MB. Thư mục đó tương đương bao nhiêu kilobyte?","options":["2048 KB.","3072 KB.","4096 KB.","1024 KB."],"correctIndex":2,"explanation":"Đáp án đúng: 4096 KB."},{"id":"18","topic":"OnTapCK1","lesson":"Bài 3","lessonNumber":3,"type":"mc","context":"","question":"Điện thoại còn trống 8 GB. Mỗi bài hát dài 6 phút và mỗi phút chiếm khoảng 1 MB. Điện thoại lưu được nhiều nhất khoảng bao nhiêu bài hát?","options":["1365 bài.","1024 bài.","2048 bài.","682 bài."],"correctIndex":0,"explanation":"Đáp án đúng: 1365 bài."},{"id":"19","topic":"OnTapCK1","lesson":"Bài 4","lessonNumber":4,"type":"mc","context":"","question":"Mạng máy tính được tạo thành như thế nào?","options":["Hai hay nhiều máy tính và thiết bị được kết nối với nhau.","Nhiều máy tính sử dụng những phần mềm hoàn toàn khác nhau.","Nhiều thiết bị điện được cấp nguồn từ cùng một ổ cắm.","Hai hay nhiều máy tính hoạt động riêng biệt không trao đổi dữ liệu."],"correctIndex":0,"explanation":"Đáp án đúng: Hai hay nhiều máy tính và thiết bị được kết nối với nhau."},{"id":"20","topic":"OnTapCK1","lesson":"Bài 4","lessonNumber":4,"type":"mc","context":"","question":"Lợi ích nào sau đây thuộc về mạng máy tính?","options":["Cho phép người dùng trao đổi và chia sẻ dữ liệu.","Giúp các thiết bị tự sửa chữa khi xảy ra hỏng hóc.","Giúp máy tính hoạt động mà không cần nguồn điện.","Làm cho mọi máy tính có cấu hình hoàn toàn giống nhau."],"correctIndex":0,"explanation":"Đáp án đúng: Cho phép người dùng trao đổi và chia sẻ dữ liệu."},{"id":"21","topic":"OnTapCK1","lesson":"Bài 4","lessonNumber":4,"type":"mc","context":"","question":"Thành phần nào sau đây là thiết bị đầu cuối của mạng?","options":["Máy tính để bàn.","Bộ định tuyến.","Đường truyền dữ liệu.","Bộ chuyển mạch."],"correctIndex":0,"explanation":"Đáp án đúng: Máy tính để bàn."},{"id":"22","topic":"OnTapCK1","lesson":"Bài 4","lessonNumber":4,"type":"mc","context":"","question":"Thiết bị nào sau đây thuộc nhóm thiết bị kết nối mạng?","options":["Bộ chuyển mạch.","Điện thoại thông minh.","Máy tính xách tay.","Máy quét tài liệu."],"correctIndex":0,"explanation":"Đáp án đúng: Bộ chuyển mạch."},{"id":"23","topic":"OnTapCK1","lesson":"Bài 4","lessonNumber":4,"type":"mc","context":"","question":"Điểm khác nhau chính giữa thiết bị đầu cuối và thiết bị kết nối là gì?","options":["Thiết bị kết nối chỉ dùng để lưu trữ các tệp dữ liệu.","Thiết bị đầu cuối gửi nhận dữ liệu, thiết bị kết nối liên kết chúng.","Thiết bị đầu cuối luôn có kích thước lớn hơn thiết bị kết nối.","Thiết bị đầu cuối chỉ hoạt động trong mạng có dây cố định."],"correctIndex":1,"explanation":"Đáp án đúng: Thiết bị đầu cuối gửi nhận dữ liệu, thiết bị kết nối liên kết chúng."},{"id":"24","topic":"OnTapCK1","lesson":"Bài 4","lessonNumber":4,"type":"mc","context":"","question":"Vì sao kết nối không dây thuận tiện với máy tính xách tay và điện thoại?","options":["Vì thiết bị không cần phần mềm để truyền và nhận dữ liệu.","Vì thiết bị có thể di chuyển mà vẫn duy trì kết nối.","Vì thiết bị không cần dùng pin hoặc nguồn điện khi hoạt động.","Vì kết nối không dây luôn nhanh hơn mọi kết nối có dây."],"correctIndex":1,"explanation":"Đáp án đúng: Vì thiết bị có thể di chuyển mà vẫn duy trì kết nối."},{"id":"25","topic":"OnTapCK1","lesson":"Bài 4","lessonNumber":4,"type":"mc","context":"","question":"Vì sao việc lắp đặt mạng không dây thường dễ dàng hơn mạng có dây?","options":["Vì mạng không dây không cần bất kì thiết bị kết nối nào.","Vì mạng không dây không bao giờ gặp sự cố truyền dữ liệu.","Vì không phải đi dây và khoan đục tường.","Vì mạng không dây không cần thiết lập phần mềm điều khiển."],"correctIndex":2,"explanation":"Đáp án đúng: Vì không phải đi dây và khoan đục tường."},{"id":"26","topic":"OnTapCK1","lesson":"Bài 4","lessonNumber":4,"type":"mc","context":"","question":"Gia đình có hai điện thoại và một máy tính xách tay cùng truy cập Internet. Thiết bị kết nối phù hợp là gì?","options":["Bộ định tuyến không dây cung cấp kết nối Wi-Fi.","Máy in dùng chung nhưng không có đường truyền mạng.","Máy quét kết nối với từng thiết bị bằng cáp riêng.","Bộ chuyển mạch chỉ hỗ trợ kết nối bằng dây dẫn."],"correctIndex":0,"explanation":"Đáp án đúng: Bộ định tuyến không dây cung cấp kết nối Wi-Fi."},{"id":"27","topic":"OnTapCK1","lesson":"Bài 5","lessonNumber":5,"type":"mc","context":"","question":"Internet là gì?","options":["Mạng kết nối các máy tính trong một cơ quan.","Mạng kết nối các thiết bị trong một gia đình.","Mạng liên kết các mạng máy tính trên toàn thế giới.","Mạng kết nối các máy tính trong một phòng học."],"correctIndex":2,"explanation":"Đáp án đúng: Mạng liên kết các mạng máy tính trên toàn thế giới."},{"id":"28","topic":"OnTapCK1","lesson":"Bài 5","lessonNumber":5,"type":"mc","context":"","question":"Dịch vụ nào sau đây được cung cấp trên Internet?","options":["Sửa chữa bàn phím bị hỏng.","Bảo dưỡng phần cứng máy tính.","Thay thế màn hình máy tính.","Thư điện tử."],"correctIndex":3,"explanation":"Đáp án đúng: Thư điện tử."},{"id":"29","topic":"OnTapCK1","lesson":"Bài 5","lessonNumber":5,"type":"mc","context":"","question":"Đặc điểm nào cho thấy Internet được sử dụng ở hầu hết các quốc gia?","options":["Tính đa dạng.","Tính lưu trữ.","Tính cập nhật.","Tính toàn cầu."],"correctIndex":3,"explanation":"Đáp án đúng: Tính toàn cầu."},{"id":"30","topic":"OnTapCK1","lesson":"Bài 5","lessonNumber":5,"type":"mc","context":"","question":"Internet không thuộc quyền sở hữu riêng của tổ chức hoặc cá nhân nào thể hiện đặc điểm gì?","options":["Tính toàn cầu.","Tính không chủ sở hữu.","Tính dễ tiếp cận.","Tính tương tác."],"correctIndex":1,"explanation":"Đáp án đúng: Tính không chủ sở hữu."},{"id":"31","topic":"OnTapCK1","lesson":"Bài 5","lessonNumber":5,"type":"mc","context":"","question":"Tình huống nào thể hiện tính tương tác của Internet?","options":["Đọc một cuốn sách đã được in trên giấy.","Nghe chương trình phát thanh theo lịch cố định.","Xem một tấm áp phích treo trong lớp học.","Gửi tin nhắn và nhận phản hồi ngay sau đó."],"correctIndex":3,"explanation":"Đáp án đúng: Gửi tin nhắn và nhận phản hồi ngay sau đó."},{"id":"32","topic":"OnTapCK1","lesson":"Bài 5","lessonNumber":5,"type":"mc","context":"","question":"Việc các trang tin thường xuyên bổ sung nội dung mới thể hiện đặc điểm nào?","options":["Tính tương tác.","Tính ẩn danh.","Tính cập nhật.","Tính lưu trữ."],"correctIndex":2,"explanation":"Đáp án đúng: Tính cập nhật."},{"id":"33","topic":"OnTapCK1","lesson":"Bài 5","lessonNumber":5,"type":"mc","context":"","question":"Nhóm của Minh cần hoàn thành bài thuyết trình khi các thành viên ở xa nhau. Phương án nào hiệu quả nhất?","options":["Chờ đến khi mọi thành viên gặp trực tiếp.","Họp trực tuyến và chia sẻ tài liệu qua Internet.","Gửi bản viết tay qua đường bưu điện từng ngày.","Mỗi người làm riêng mà không trao đổi nội dung."],"correctIndex":1,"explanation":"Đáp án đúng: Họp trực tuyến và chia sẻ tài liệu qua Internet."},{"id":"34","topic":"OnTapCK1","lesson":"Bài 5","lessonNumber":5,"type":"mc","context":"","question":"Lan muốn tìm tài liệu về bảo vệ môi trường để làm bài tập. Lan nên thực hiện cách nào?","options":["Chỉ hỏi một người bạn rồi sử dụng ngay.","Tìm kiếm và lựa chọn tài liệu phù hợp trên Internet.","Chọn ngẫu nhiên một bài viết không rõ nội dung.","Sao chép toàn bộ tài liệu đầu tiên tìm thấy."],"correctIndex":1,"explanation":"Đáp án đúng: Tìm kiếm và lựa chọn tài liệu phù hợp trên Internet."},{"id":"35","topic":"OnTapCK1","lesson":"Bài 6","lessonNumber":6,"type":"mc","context":"","question":"World Wide Web còn được gọi là gì?","options":["Mạng máy tính gia đình.","Mạng thiết bị không dây.","Mạng thông tin toàn cầu.","Mạng lưu trữ dữ liệu."],"correctIndex":2,"explanation":"Đáp án đúng: Mạng thông tin toàn cầu."},{"id":"36","topic":"OnTapCK1","lesson":"Bài 6","lessonNumber":6,"type":"mc","context":"","question":"Trang siêu văn bản là trang văn bản có đặc điểm nào?","options":["Chỉ chứa văn bản và không có hình ảnh.","Chứa dữ liệu nhưng không có liên kết.","Chỉ chứa âm thanh và các đoạn video.","Chứa nhiều dạng dữ liệu và các liên kết."],"correctIndex":3,"explanation":"Đáp án đúng: Chứa nhiều dạng dữ liệu và các liên kết."},{"id":"37","topic":"OnTapCK1","lesson":"Bài 6","lessonNumber":6,"type":"mc","context":"","question":"Website là gì?","options":["Tập hợp các trang web có nội dung liên quan.","Một phần mềm được dùng để soạn văn bản.","Một trang văn bản được lưu trong máy tính.","Tập hợp các thiết bị được kết nối Internet."],"correctIndex":0,"explanation":"Đáp án đúng: Tập hợp các trang web có nội dung liên quan."},{"id":"38","topic":"OnTapCK1","lesson":"Bài 6","lessonNumber":6,"type":"mc","context":"","question":"Trang được mở ra đầu tiên khi truy cập một website gọi là gì?","options":["Trang tìm kiếm.","Trang liên kết.","Trang chủ.","Trang địa chỉ."],"correctIndex":2,"explanation":"Đáp án đúng: Trang chủ."},{"id":"39","topic":"OnTapCK1","lesson":"Bài 6","lessonNumber":6,"type":"mc","context":"","question":"Phần mềm giúp người dùng truy cập các trang web được gọi là gì?","options":["Trình quản lí tệp.","Trình duyệt.","Trình soạn thảo.","Trình chiếu."],"correctIndex":1,"explanation":"Đáp án đúng: Trình duyệt."},{"id":"40","topic":"OnTapCK1","lesson":"Bài 6","lessonNumber":6,"type":"mc","context":"","question":"Phần mềm nào sau đây là một trình duyệt web?","options":["Microsoft Word.","Microsoft Excel.","Google Chrome.","Microsoft Paint."],"correctIndex":2,"explanation":"Đáp án đúng: Google Chrome."},{"id":"41","topic":"OnTapCK1","lesson":"Bài 6","lessonNumber":6,"type":"mc","context":"","question":"Điểm khác nhau giữa trang web và website là gì?","options":["Trang web gồm nhiều trang, website chỉ có một trang.","Trang web là địa chỉ, website là thiết bị kết nối mạng.","Trang web là một trang, website gồm nhiều trang liên quan.","Trang web là trình duyệt, website là phần mềm soạn thảo."],"correctIndex":2,"explanation":"Đáp án đúng: Trang web là một trang, website gồm nhiều trang liên quan."},{"id":"42","topic":"OnTapCK1","lesson":"Bài 6","lessonNumber":6,"type":"mc","context":"","question":"Các liên kết trên trang web có chức năng gì?","options":["Chỉ dẫn đến nội dung hoặc trang web khác.","Ngăn người dùng chuyển sang các trang web khác.","Lưu toàn bộ nội dung trang web vào máy tính.","Thay đổi địa chỉ của website đang được truy cập."],"correctIndex":0,"explanation":"Đáp án đúng: Chỉ dẫn đến nội dung hoặc trang web khác."},{"id":"43","topic":"OnTapCK1","lesson":"Bài 6","lessonNumber":6,"type":"mc","context":"","question":"Muốn truy cập một trang web đã biết địa chỉ, em nên thực hiện thao tác nào?","options":["Mở trình duyệt, nhập từ khóa rồi tắt trình duyệt.","Mở phần mềm soạn thảo, nhập địa chỉ rồi lưu tệp.","Mở trình duyệt, nhập địa chỉ rồi nhấn Enter.","Mở thư mục máy tính, nhập địa chỉ rồi nhấn Delete."],"correctIndex":2,"explanation":"Đáp án đúng: Mở trình duyệt, nhập địa chỉ rồi nhấn Enter."},{"id":"44","topic":"OnTapCK1","lesson":"Bài 6","lessonNumber":6,"type":"mc","context":"","question":"Minh đang xem trang thời tiết và muốn đọc một bản tin chi tiết. Minh nên làm gì?","options":["Đóng trình duyệt rồi khởi động lại máy tính.","Nháy chuột vào liên kết của bản tin cần đọc.","Lưu trang chủ rồi ngắt kết nối Internet.","Nhập lại địa chỉ trang chủ vào ô tìm kiếm."],"correctIndex":1,"explanation":"Đáp án đúng: Nháy chuột vào liên kết của bản tin cần đọc."},{"id":"45","topic":"OnTapCK1","lesson":"Bài 6","lessonNumber":6,"type":"mc","context":"","question":"Lan thường xuyên truy cập một website học tập. Để mở lại nhanh chóng, Lan nên làm gì?","options":["Chụp ảnh màn hình của trang web mỗi lần xem.","Nhập lại địa chỉ bằng phần mềm soạn thảo.","Lưu địa chỉ trang web vào thanh Bookmark.","Ghi nhớ toàn bộ nội dung của trang web."],"correctIndex":2,"explanation":"Đáp án đúng: Lưu địa chỉ trang web vào thanh Bookmark."},{"id":"46","topic":"OnTapCK1","lesson":"Bài 7","lessonNumber":7,"type":"mc","context":"","question":"Máy tìm kiếm là gì?","options":["Phần mềm đặc biệt hỗ trợ soạn văn bản trên máy tính.","Thiết bị đặc biệt hỗ trợ lưu dữ liệu trong máy tính.","Mạng đặc biệt hỗ trợ kết nối các thiết bị trong nhà.","Website đặc biệt hỗ trợ tìm thông tin trên Internet."],"correctIndex":3,"explanation":"Đáp án đúng: Website đặc biệt hỗ trợ tìm thông tin trên Internet."},{"id":"47","topic":"OnTapCK1","lesson":"Bài 7","lessonNumber":7,"type":"mc","context":"","question":"Địa chỉ nào sau đây là địa chỉ của một máy tìm kiếm?","options":["www.google.com.","www.word.com.","www.paint.com.","www.excel.com."],"correctIndex":0,"explanation":"Đáp án đúng: www.google.com."},{"id":"48","topic":"OnTapCK1","lesson":"Bài 7","lessonNumber":7,"type":"mc","context":"","question":"Kết quả do máy tìm kiếm cung cấp thường là gì?","options":["Danh sách các thiết bị được kết nối vào Internet.","Danh sách các tệp được lưu trong bộ nhớ máy tính.","Danh sách các phần mềm đã cài đặt trên máy tính.","Danh sách liên kết đến các trang web chứa từ khóa."],"correctIndex":3,"explanation":"Đáp án đúng: Danh sách liên kết đến các trang web chứa từ khóa."},{"id":"49","topic":"OnTapCK1","lesson":"Bài 7","lessonNumber":7,"type":"mc","context":"","question":"Từ khóa tìm kiếm là gì?","options":["Một biểu tượng dùng để đóng cửa sổ trình duyệt.","Một mật khẩu dùng để đăng nhập vào một website.","Một từ hoặc cụm từ liên quan đến nội dung cần tìm.","Một địa chỉ dùng để mở trực tiếp một trang web."],"correctIndex":2,"explanation":"Đáp án đúng: Một từ hoặc cụm từ liên quan đến nội dung cần tìm."},{"id":"50","topic":"OnTapCK1","lesson":"Bài 7","lessonNumber":7,"type":"mc","context":"","question":"Muốn thu hẹp phạm vi tìm kiếm một cụm từ, em có thể đặt cụm từ đó trong dấu nào?","options":["Dấu ngoặc đơn.","Dấu ngoặc kép.","Dấu ngoặc vuông.","Dấu chấm phẩy."],"correctIndex":1,"explanation":"Đáp án đúng: Dấu ngoặc kép."},{"id":"51","topic":"OnTapCK1","lesson":"Bài 7","lessonNumber":7,"type":"mc","context":"","question":"Vì sao cần lựa chọn từ khóa phù hợp khi tìm kiếm?","options":["Để tìm thông tin nhanh và chính xác hơn.","Để thay đổi toàn bộ nội dung của các trang web.","Để làm tăng số lượng trang web trên Internet.","Để máy tính tự lưu mọi kết quả vào bộ nhớ."],"correctIndex":0,"explanation":"Đáp án đúng: Để tìm thông tin nhanh và chính xác hơn."},{"id":"52","topic":"OnTapCK1","lesson":"Bài 7","lessonNumber":7,"type":"mc","context":"","question":"So với từ khóa vai trò của tầng ozon, từ khóa \"vai trò của tầng ozon\" thường cho kết quả như thế nào?","options":["Có kết quả giống hệt và không thay đổi gì.","Không có kết quả vì chứa dấu ngoặc kép.","Có nhiều kết quả hơn và phạm vi rộng hơn.","Có ít kết quả hơn và phạm vi hẹp hơn."],"correctIndex":3,"explanation":"Đáp án đúng: Có ít kết quả hơn và phạm vi hẹp hơn."},{"id":"53","topic":"OnTapCK1","lesson":"Bài 7","lessonNumber":7,"type":"mc","context":"","question":"Vì sao không nên sử dụng ngay mọi thông tin xuất hiện trong kết quả tìm kiếm?","options":["Vì máy tìm kiếm không hiển thị được hình ảnh và video.","Vì kết quả đầu tiên luôn không liên quan đến từ khóa.","Vì cần chọn thông tin chính xác và phù hợp với yêu cầu.","Vì các trang web chỉ cung cấp nội dung dạng văn bản."],"correctIndex":2,"explanation":"Đáp án đúng: Vì cần chọn thông tin chính xác và phù hợp với yêu cầu."},{"id":"54","topic":"OnTapCK1","lesson":"Bài 7","lessonNumber":7,"type":"mc","context":"","question":"Minh cần tìm thông tin đúng chủ đề về Văn Miếu – Quốc Tử Giám. Từ khóa nào phù hợp nhất?","options":["Địa điểm du lịch nổi tiếng ở Việt Nam.","Văn Miếu.","Quốc Tử.","\"Văn Miếu – Quốc Tử Giám\"."],"correctIndex":3,"explanation":"Đáp án đúng: \"Văn Miếu – Quốc Tử Giám\"."},{"id":"55","topic":"OnTapCK1","lesson":"Bài 7","lessonNumber":7,"type":"mc","context":"","question":"Gia đình Lan chuẩn bị du lịch Hạ Long và cần biết thời tiết trong tuần. Lan nên sử dụng từ khóa nào?","options":["Thời tiết Hạ Long tuần này.","Các thành phố ven biển Việt Nam.","Danh lam thắng cảnh nổi tiếng.","Du lịch Việt Nam."],"correctIndex":0,"explanation":"Đáp án đúng: Thời tiết Hạ Long tuần này."},{"id":"56","topic":"OnTapCK1","lesson":"Bài 7","lessonNumber":7,"type":"mc","context":"","question":"An muốn sao chép một đoạn thông tin từ trang web vào tệp văn bản. Trình tự nào phù hợp?","options":["Mở tệp, nhấn Ctrl + V, chọn nội dung và nhấn Ctrl + C.","Mở tệp, nhấn Ctrl + C, chọn nội dung và nhấn Ctrl + V.","Chọn nội dung, nhấn Ctrl + C, mở tệp và nhấn Ctrl + V.","Chọn nội dung, nhấn Ctrl + V, mở tệp và nhấn Ctrl + C."],"correctIndex":2,"explanation":"Đáp án đúng: Chọn nội dung, nhấn Ctrl + C, mở tệp và nhấn Ctrl + V."},{"id":"57a","topic":"OnTapCK1","lesson":"Bài 6","lessonNumber":6,"type":"tf","context":"Hà truy cập website của một bảo tàng để xem thông tin về các hiện vật.","question":"Trình duyệt là phần mềm giúp Hà truy cập các trang web.","options":["Đúng","Sai"],"correctIndex":0,"explanation":"Đáp án đúng: Đúng"},{"id":"57b","topic":"OnTapCK1","lesson":"Bài 6","lessonNumber":6,"type":"tf","context":"Hà truy cập website của một bảo tàng để xem thông tin về các hiện vật.","question":"Website của bảo tàng có thể gồm nhiều trang web có nội dung liên quan.","options":["Đúng","Sai"],"correctIndex":0,"explanation":"Đáp án đúng: Đúng"},{"id":"57c","topic":"OnTapCK1","lesson":"Bài 6","lessonNumber":6,"type":"tf","context":"Hà truy cập website của một bảo tàng để xem thông tin về các hiện vật.","question":"Các liên kết trên trang web chỉ dùng để trang trí, không dẫn đến nội dung khác.","options":["Đúng","Sai"],"correctIndex":1,"explanation":"Đáp án đúng: Sai"},{"id":"57d","topic":"OnTapCK1","lesson":"Bài 6","lessonNumber":6,"type":"tf","context":"Hà truy cập website của một bảo tàng để xem thông tin về các hiện vật.","question":"Để mở lại nhanh trang giới thiệu hiện vật, Hà nên xóa dấu trang đã lưu.","options":["Đúng","Sai"],"correctIndex":1,"explanation":"Đáp án đúng: Sai"},{"id":"58a","topic":"OnTapCK1","lesson":"Bài 6","lessonNumber":6,"type":"tf","context":"Tuấn biết địa chỉ một website học tiếng Anh và muốn tìm bài luyện nghe.","question":"Microsoft Word là một trình duyệt web.","options":["Đúng","Sai"],"correctIndex":1,"explanation":"Đáp án đúng: Sai"},{"id":"58b","topic":"OnTapCK1","lesson":"Bài 6","lessonNumber":6,"type":"tf","context":"Tuấn biết địa chỉ một website học tiếng Anh và muốn tìm bài luyện nghe.","question":"Các trang siêu văn bản có thể chứa nhiều dạng dữ liệu và liên kết.","options":["Đúng","Sai"],"correctIndex":0,"explanation":"Đáp án đúng: Đúng"},{"id":"58c","topic":"OnTapCK1","lesson":"Bài 6","lessonNumber":6,"type":"tf","context":"Tuấn biết địa chỉ một website học tiếng Anh và muốn tìm bài luyện nghe.","question":"WWW là một thiết bị dùng để kết nối Internet.","options":["Đúng","Sai"],"correctIndex":1,"explanation":"Đáp án đúng: Sai"},{"id":"58d","topic":"OnTapCK1","lesson":"Bài 6","lessonNumber":6,"type":"tf","context":"Tuấn biết địa chỉ một website học tiếng Anh và muốn tìm bài luyện nghe.","question":"Tuấn có thể mở trình duyệt, nhập địa chỉ website rồi nhấn Enter.","options":["Đúng","Sai"],"correctIndex":0,"explanation":"Đáp án đúng: Đúng"},{"id":"59a","topic":"OnTapCK1","lesson":"Bài 7","lessonNumber":7,"type":"tf","context":"Nhóm của Bình cần tìm thông tin về cách phân loại rác tại nhà để làm bài thuyết trình.","question":"Máy tìm kiếm là website hỗ trợ tìm thông tin trên Internet.","options":["Đúng","Sai"],"correctIndex":0,"explanation":"Đáp án đúng: Đúng"},{"id":"59b","topic":"OnTapCK1","lesson":"Bài 7","lessonNumber":7,"type":"tf","context":"Nhóm của Bình cần tìm thông tin về cách phân loại rác tại nhà để làm bài thuyết trình.","question":"Từ khóa không liên quan đến chủ đề vẫn giúp tìm chính xác nội dung cần thiết.","options":["Đúng","Sai"],"correctIndex":1,"explanation":"Đáp án đúng: Sai"},{"id":"59c","topic":"OnTapCK1","lesson":"Bài 7","lessonNumber":7,"type":"tf","context":"Nhóm của Bình cần tìm thông tin về cách phân loại rác tại nhà để làm bài thuyết trình.","question":"Nhóm cần đọc và lựa chọn thông tin phù hợp trước khi sử dụng.","options":["Đúng","Sai"],"correctIndex":0,"explanation":"Đáp án đúng: Đúng"},{"id":"59d","topic":"OnTapCK1","lesson":"Bài 7","lessonNumber":7,"type":"tf","context":"Nhóm của Bình cần tìm thông tin về cách phân loại rác tại nhà để làm bài thuyết trình.","question":"Từ khóa “các món ăn ngon” phù hợp nhất với nhiệm vụ của nhóm.","options":["Đúng","Sai"],"correctIndex":1,"explanation":"Đáp án đúng: Sai"},{"id":"60a","topic":"OnTapCK1","lesson":"Bài 7","lessonNumber":7,"type":"tf","context":"Linh cần tìm và lưu hình ảnh về các loài động vật quý hiếm để làm bài tập.","question":"Google là một máy tìm kiếm thông dụng.","options":["Đúng","Sai"],"correctIndex":0,"explanation":"Đáp án đúng: Đúng"},{"id":"60b","topic":"OnTapCK1","lesson":"Bài 7","lessonNumber":7,"type":"tf","context":"Linh cần tìm và lưu hình ảnh về các loài động vật quý hiếm để làm bài tập.","question":"Đặt một cụm từ trong dấu ngoặc kép thường làm phạm vi tìm kiếm rộng hơn.","options":["Đúng","Sai"],"correctIndex":1,"explanation":"Đáp án đúng: Sai"},{"id":"60c","topic":"OnTapCK1","lesson":"Bài 7","lessonNumber":7,"type":"tf","context":"Linh cần tìm và lưu hình ảnh về các loài động vật quý hiếm để làm bài tập.","question":"Chọn mục Hình ảnh giúp lọc kết quả theo dạng thông tin cần tìm.","options":["Đúng","Sai"],"correctIndex":0,"explanation":"Đáp án đúng: Đúng"},{"id":"60d","topic":"OnTapCK1","lesson":"Bài 7","lessonNumber":7,"type":"tf","context":"Linh cần tìm và lưu hình ảnh về các loài động vật quý hiếm để làm bài tập.","question":"Linh có thể nháy phải vào ảnh và chọn “Lưu hình ảnh thành...” để lưu ảnh.","options":["Đúng","Sai"],"correctIndex":0,"explanation":"Đáp án đúng: Đúng"}];
+
+const $ = id => document.getElementById(id);
+const shuffle = arr => {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};
+const escapeHtml = s => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+const ALLOWED_CLASSES = ["6a8","6a9","6a10","6a11","6a12","6a13","6a14","6a15","6a16"];
+const formatClassName = v => String(v || "").trim().toLowerCase();
+const isAllowedClass = v => ALLOWED_CLASSES.includes(formatClassName(v));
+
+/* Kiểm tra tên học sinh hợp lệ */
+function normalizeStudentName(value){
+  return String(value || "").normalize("NFC").replace(/\s+/g, " ").trim();
+}
+function nameFold(value){
+  return normalizeStudentName(value).toLowerCase().replace(/đ/g, "d").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+function nameSafetyCheck(raw){
+  const name = normalizeStudentName(raw);
+  if (!name) return { ok:false, message:"Vui lòng nhập họ và tên thật." };
+  if (name.length < 4 || name.length > 70) return { ok:false, message:"Họ tên cần từ 4 đến 70 kí tự." };
+  if (!/^[A-Za-zÀ-ỹĐđ\s]+$/.test(name)) return { ok:false, message:"Họ tên chỉ gồm chữ cái và dấu cách." };
+  const words = name.split(" "), folded = nameFold(name), plainWords = folded.split(" ");
+  if (words.length < 2 || words.length > 7) return { ok:false, message:"Vui lòng nhập đầy đủ họ và tên (ít nhất 2 từ)." };
+  if (words.some(w => w.length > 18)) return { ok:false, message:"Tên có từ quá dài. Vui lòng kiểm tra lại." };
+  if (/(.)\1{3,}/.test(folded.replace(/ /g, ""))) return { ok:false, message:"Tên có kí tự lặp bất thường." };
+  if (new Set(plainWords).size === 1) return { ok:false, message:"Vui lòng nhập họ và tên thật, không lặp một từ." };
+  const rejectedWords = ["dit","du","deo","lon","cac","buoi","fuck","fuk","shit","bitch","duma","dume","dm","cl","vcl","vl","cc","lol","admin","administrator","qwerty","asdf","asdfgh","abc","abcd","xyz","test","testing","demo","fake","bot"];
+  const rejectedPhrases = ["oc cho","con cho","do ngu","ngu si","mat day","mat dit","con di","do khon","me may","cha may","dit me","du ma","du me","may la","ngu nhu","hoc sinh","khong ten","no name","ten ao","ten gia"];
+  const obfuscated = folded.replace(/[^a-z ]/g, "").replace(/\s+/g, " ").trim();
+  if (plainWords.some(w => rejectedWords.indexOf(w) !== -1) || rejectedPhrases.some(p => (" " + obfuscated + " ").indexOf(" " + p + " ") !== -1)) {
+    return { ok:false, message:"Tên không phù hợp. Vui lòng sử dụng họ và tên thật, lịch sự." };
+  }
+  if (plainWords.some(w => /^(?:abc|xyz|qwerty|asdf|hjkl|zxcv|aaaa|bbbb)/.test(w)) ||
+      plainWords.every(w => !/[aeiouy]/.test(w)) ||
+      plainWords.some(w => /[^aeiouy]{7,}/.test(w))) {
+    return { ok:false, message:"Tên có dấu hiệu không hợp lệ. Vui lòng kiểm tra họ và tên." };
+  }
+  return { ok:true, name };
+}
+function setNameFieldError(input, message){
+  let hint = $("practiceNameError");
+  if (!hint) {
+    hint = document.createElement("div");
+    hint.id = "practiceNameError";
+    hint.className = "name-error";
+    input.insertAdjacentElement("afterend", hint);
+  }
+  hint.textContent = message || "";
+  input.classList.toggle("name-invalid", !!message);
+}
+
+/* Bộ nhớ ôn tập thích nghi */
+function readPracticeReview(){
+  try { const d = JSON.parse(localStorage.getItem(CONFIG.practiceReviewKey) || "{}"); return d && typeof d === "object" ? d : {}; }
+  catch (e) { return {}; }
+}
+function savePracticeReview(data){
+  try { localStorage.setItem(CONFIG.practiceReviewKey, JSON.stringify(data || {})); } catch (e) {}
+}
+function rememberPracticeWrong(id){
+  const data = readPracticeReview(), key = String(id);
+  const e = data[key] && typeof data[key] === "object" ? data[key] : { wrongCount:0, mastery:0, lastWrongAt:0, lastCorrectAt:0 };
+  e.wrongCount = Math.min(99, (Number(e.wrongCount) || 0) + 1);
+  e.mastery = 0;
+  e.lastWrongAt = Date.now();
+  data[key] = e;
+  savePracticeReview(data);
+}
+function rememberPracticeCorrect(id){
+  const data = readPracticeReview(), key = String(id);
+  if (!data[key]) return;
+  const e = data[key];
+  e.mastery = Math.min(3, (Number(e.mastery) || 0) + 1);
+  e.lastCorrectAt = Date.now();
+  if (e.mastery >= 2) e.wrongCount = Math.max(0, (Number(e.wrongCount) || 0) - 1);
+  if (e.wrongCount <= 0 && e.mastery >= 2) delete data[key];
+  else data[key] = e;
+  savePracticeReview(data);
+}
+function practiceReviewCount(){
+  const data = readPracticeReview();
+  return Object.keys(data).reduce((n, id) => n + (Number(data[id] && data[id].wrongCount) > 0 ? 1 : 0), 0);
+}
+function pickWrongOnly(){
+  const memory = readPracticeReview();
+  return QUESTION_BANK.filter(q => memory[q.id] && Number(memory[q.id].wrongCount) > 0)
+    .sort((a, b) => Number(memory[b.id].wrongCount) - Number(memory[a.id].wrongCount))
+    .slice(0, 20);
+}
+function adaptivePracticePick(count){
+  const memory=readPracticeReview(), quota=[0,1,1,2,2,2,3,3], picked=[];
+  function select(b,type,n){
+    const pool=shuffle(QUESTION_BANK.filter(q=>q.lessonNumber===b&&q.type===type));
+    const weak=pool.filter(q=>memory[q.id]&&Number(memory[q.id].wrongCount)>0);
+    weak.sort((a,b)=>Number(memory[b.id].wrongCount)-Number(memory[a.id].wrongCount));
+    const first=weak.slice(0,Math.ceil(n*0.65)), used=new Set(first.map(q=>q.id));
+    picked.push(...first,...pool.filter(q=>!used.has(q.id)).slice(0,n-first.length));
+  }
+  for(let b=1;b<=7;b++)select(b,"mc",quota[b]);
+  select(6,"tf",3);select(7,"tf",3);
+  return shuffle(picked);
+}
+
+/* Trạng thái trò chơi Mở hộp đám mây */
+let student = null;
+let cloudSlots = []; // [{ index, question, status: 'unopened'|'correct'|'wrong', chosenIndex }]
+let activeSlotIndex = -1;
+let optionOrder = [];
+let questionAnswered = false;
+let isPaused = false;
+let isFinished = false;
+
+let qTimerId = null;
+let qRemainingMs = QUESTION_TIME * 1000;
+let qLastTick = 0;
+
+let totalElapsedMs = 0;
+let sessionLastTick = 0;
+let sessionTimerId = null;
+let autoReturnTimeout = null;
+let currentSaveId = "";
+
+/* Âm thanh nhẹ */
+let audioEnabled = false, audioCtx = null;
+function playTone(ok){
+  if (!audioEnabled) return;
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    audioCtx = audioCtx || new Ctx();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const osc = audioCtx.createOscillator(), gain = audioCtx.createGain(), t = audioCtx.currentTime;
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(ok ? 587.33 : 311.13, t);
+    if (ok) osc.frequency.setValueAtTime(880, t + 0.08);
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(0.08, t + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(t); osc.stop(t + 0.24);
+  } catch (e) {}
+}
+
+function showScreen(id){
+  ["loginScreen", "cloudGridScreen", "quizScreen"].forEach(s => $(s).classList.add("hidden"));
+  $(id).classList.remove("hidden");
+  $("bottomControls").classList.toggle("hidden", id === "loginScreen");
+}
+
+function startSessionClock(){
+  stopSessionClock();
+  sessionLastTick = Date.now();
+  sessionTimerId = setInterval(() => {
+    if (!isPaused && !isFinished) {
+      const now = Date.now();
+      totalElapsedMs += (now - sessionLastTick);
+      sessionLastTick = now;
+    }
+  }, 100);
+}
+function stopSessionClock(){
+  if (sessionTimerId) clearInterval(sessionTimerId);
+  sessionTimerId = null;
+}
+
+function stopQuestionTimer(){
+  if (qTimerId) clearInterval(qTimerId);
+  qTimerId = null;
+}
+function renderQuestionTimer(){
+  const sec = Math.max(0, Math.ceil(qRemainingMs / 1000));
+  const clock = $("quizClock"), fill = $("quizProgressFill");
+  clock.textContent = "0:" + (sec < 10 ? "0" + sec : sec);
+  fill.style.width = Math.max(0, Math.min(100, (qRemainingMs / (QUESTION_TIME * 1000)) * 100)) + "%";
+  clock.classList.toggle("warn", sec <= 10 && sec > 5);
+  clock.classList.toggle("danger", sec <= 5);
+  fill.classList.toggle("warn", sec <= 10 && sec > 5);
+  fill.classList.toggle("danger", sec <= 5);
+}
+function startQuestionTimer(remaining){
+  stopQuestionTimer();
+  qRemainingMs = typeof remaining === "number" ? remaining : QUESTION_TIME * 1000;
+  qLastTick = Date.now();
+  renderQuestionTimer();
+  qTimerId = setInterval(() => {
+    if (isPaused || questionAnswered) {
+      qLastTick = Date.now();
+      return;
+    }
+    const now = Date.now();
+    qRemainingMs -= (now - qLastTick);
+    qLastTick = now;
+    renderQuestionTimer();
+    if (qRemainingMs <= 0) {
+      stopQuestionTimer();
+      handleQuestionAnswer(-1, null);
+    }
+  }, 100);
+}
+
+/* Khởi tạo phiên chơi mới */
+function beginCloudGame(questions){
+  currentSaveId = "";
+  sessionRequestV2 = "K6CK1BOX_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2,10);
+  clearTimeout(autoReturnTimeout);
+  stopQuestionTimer();
+  isPaused = false;
+  isFinished = false;
+  activeSlotIndex = -1;
+  totalElapsedMs = 0;
+
+  cloudSlots = questions.map((q, idx) => ({
+    index: idx,
+    question: q,
+    status: "unopened",
+    chosenIndex: -1
+  }));
+
+  $("studentChip").textContent = `Lớp ${student.cls} · STT ${student.stt} · ${student.name}`;
+  $("resultModal").classList.add("hidden");
+  $("pauseModal").classList.add("hidden");
+  $("subModal").classList.add("hidden");
+
+  renderCloudGrid();
+  showScreen("cloudGridScreen");
+  startSessionClock();
+  saveSessionV2();
+}
+
+function currentCorrectCount(){
+  return cloudSlots.filter(s => s.status === "correct").length;
+}
+
+function renderCloudGrid(){
+  const score = currentCorrectCount();
+  $("gridScoreVal").textContent = score;
+  $("quizScoreVal").textContent = score;
+
+  const grid = $("cloudGrid");
+  grid.className = "cloud-grid" + (cloudSlots.length <= 10 ? " count-10" : "");
+  grid.innerHTML = "";
+
+  cloudSlots.forEach(slot => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "cloud-tile " + slot.status + (slot.status !== "unopened" ? " opened" : "");
+    btn.disabled = slot.status !== "unopened";
+    btn.setAttribute("aria-label", slot.status === "unopened" ? `Đám mây số ${slot.index + 1}` : `Đám mây số ${slot.index + 1} đã mở`);
+
+    const fillUrl = slot.status === "correct" ? "url(#cloudGradCorrect)" : slot.status === "wrong" ? "url(#cloudGradWrong)" : "url(#cloudGrad)";
+    let innerHtml = "";
+    if (slot.status === "unopened") {
+      innerHtml = `<span class="cloud-num">${slot.index + 1}</span>`;
+    } else if (slot.status === "correct") {
+      innerHtml = `<span class="cloud-num">${slot.index + 1} ✓</span>`;
+    } else {
+      innerHtml = `<span class="cloud-num">${slot.index + 1} ✕</span>`;
+    }
+
+    btn.innerHTML = `
+      <svg class="cloud-shape" viewBox="0 0 260 180" preserveAspectRatio="none" fill="${fillUrl}">
+        <use href="#cloud-svg" xlink:href="#cloud-svg"/>
+      </svg>
+      <div class="cloud-tile-inner">${innerHtml}</div>
+    `;
+
+    if (slot.status === "unopened") {
+      btn.onclick = () => openCloudSlot(slot.index);
+    }
+    grid.appendChild(btn);
+  });
+}
+
+/* Mở 1 đám mây để trả lời */
+function openCloudSlot(idx){
+  const slot = cloudSlots[idx];
+  if (!slot || slot.status !== "unopened" || isPaused || isFinished) return;
+
+  activeSlotIndex = idx;
+  questionAnswered = false;
+  const q = slot.question;
+  optionOrder = q.options.map((text, originalIndex) => ({ text, originalIndex }));
+  if(q.type==="mc")optionOrder=shuffle(optionOrder);
+
+
+  $("questionText").textContent = (q.context?q.context+"\n\n":"")+q.question;
+  $("questionText").style.whiteSpace="pre-line";
+  $("optionsGrid").classList.toggle("tf-grid",q.type==="tf");
+  $("quizScoreVal").textContent = currentCorrectCount();
+  $("quizFeedbackBar").classList.add("hidden");
+
+  const optGrid = $("optionsGrid");
+  optGrid.innerHTML = "";
+  const letters = ["A", "B", "C", "D"];
+
+  optionOrder.forEach((opt, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "opt-cloud";
+    b.innerHTML = `
+      <svg class="cloud-shape" viewBox="0 0 260 180" preserveAspectRatio="none" fill="url(#cloudGrad)">
+        <use href="#cloud-svg" xlink:href="#cloud-svg"/>
+      </svg>
+      <div class="opt-cloud-inner">
+        <span class="opt-letter">${letters[i]}</span>
+        <span class="opt-text">${escapeHtml(opt.text)}</span>
+      </div>
+    `;
+    b.onclick = () => handleQuestionAnswer(opt.originalIndex, b);
+    optGrid.appendChild(b);
+  });
+
+  showScreen("quizScreen");
+  startQuestionTimer();
+  fitQuizV2();
+  saveSessionV2();
+}
+
+function handleQuestionAnswer(chosenOriginalIndex, clickedBtn){
+  if (isPaused || isFinished || questionAnswered || activeSlotIndex < 0) return;
+  if (chosenOriginalIndex >= 0 && qRemainingMs - (Date.now() - qLastTick) <= 0) { chosenOriginalIndex = -1; clickedBtn = null; qRemainingMs = 0; renderQuestionTimer(); }
+  questionAnswered = true;
+  stopQuestionTimer();
+
+  const slot = cloudSlots[activeSlotIndex];
+  const q = slot.question;
+  const ok = chosenOriginalIndex === q.correctIndex;
+
+  slot.chosenIndex = chosenOriginalIndex;
+  slot.status = ok ? "correct" : "wrong";
+
+  if (ok) rememberPracticeCorrect(q.id);
+  else rememberPracticeWrong(q.id);
+
+  playTone(ok);
+
+  // Tô màu đám mây đáp án
+  const buttons = document.querySelectorAll("#optionsGrid .opt-cloud");
+  buttons.forEach(b => b.disabled = true);
+
+  if (clickedBtn) {
+    clickedBtn.classList.add(ok ? "correct" : "wrong");
+    const useEl = clickedBtn.querySelector("svg");
+    if (useEl) useEl.setAttribute("fill", ok ? "url(#cloudGradCorrect)" : "url(#cloudGradWrong)");
+  }
+  const correctPos = optionOrder.findIndex(x => x.originalIndex === q.correctIndex);
+  if (correctPos >= 0 && buttons[correctPos]) {
+    buttons[correctPos].classList.add("correct");
+    const cSvg = buttons[correctPos].querySelector("svg");
+    if (cSvg) cSvg.setAttribute("fill", "url(#cloudGradCorrect)");
+  }
+
+  $("quizScoreVal").textContent = currentCorrectCount();
+
+  // Hiện thanh phản hồi ngắn
+  const fb = $("quizFeedbackBar");
+  fb.className = "quiz-feedback-bar " + (ok ? "good" : "bad");
+  $("fbHead").textContent = chosenOriginalIndex < 0 ? "⏰ Hết thời gian 30 giây!" : (ok ? "✓ Chính xác!" : "✕ Chưa chính xác");
+  $("fbReason").textContent = ok ? "" : (q.explanation || "");
+
+  clearTimeout(autoReturnTimeout);
+  saveSessionV2();
+  if (ok) autoReturnTimeout = setTimeout(function(){ if (!isPaused) returnToCloudGrid(); }, 1100);
+}
+
+function returnToCloudGrid(){
+  if (isPaused || isFinished) return;
+  clearTimeout(autoReturnTimeout);
+  stopQuestionTimer();
+  activeSlotIndex = -1;
+  saveSessionV2();
+  renderCloudGrid();
+  showScreen("cloudGridScreen");
+
+  // Kiểm tra đã mở hết toàn bộ đám mây chưa
+  if (cloudSlots.every(s => s.status !== "unopened")) {
+    finishCloudGame();
+  }
+}
+
+$("btnBackToClouds").onclick = returnToCloudGrid;
+
+/* Kết thúc trò chơi & Lưu điểm Compact V3 */
+function score10(correct, total){
+  return Number((correct / total * 10).toFixed(1));
+}
+function buildCompactV3(){
+  const ids = cloudSlots.map(s => String(s.question.id));
+  const wrong = [];
+  cloudSlots.forEach(s => {
+    if (s.status === "wrong") {
+      wrong.push([String(s.question.id), Number.isInteger(s.chosenIndex) ? s.chosenIndex : -1, Number(s.question.correctIndex)]);
+    }
+  });
+  return JSON.stringify({ v:3, b:CONFIG.bankVersion, q:ids, w:wrong, h:0 });
+}
+
+async function finishCloudGame(){
+  if (isFinished) return;
+  saveSessionV2();
+  isFinished = true;
+  stopSessionClock();
+  stopQuestionTimer();
+
+  const total = cloudSlots.length;
+  const correct = currentCorrectCount();
+  const sc10 = score10(correct, total);
+  const seconds = (totalElapsedMs / 1000).toFixed(1);
+
+  $("goTitle").textContent = sc10 >= 8 ? "XUẤT SẮC!" : sc10 >= 5 ? "HOÀN THÀNH" : "CẦN CỐ GẮNG";
+  $("goScoreNum").textContent = correct;
+  $("goScoreTotal").textContent = "/" + total;
+  $("goTimeNum").textContent = seconds;
+  $("goSubScore").textContent = `Điểm: ${sc10.toFixed(1)}/10`;
+  $("btnWrongOnly").classList.toggle("hidden", pickWrongOnly().length === 0);
+  $("resultModal").classList.remove("hidden");
+
+  saveLocalLeaderboard({
+    cls: student.cls,
+    stt: student.stt,
+    name: student.name,
+    correct,
+    total,
+    score10: sc10,
+    seconds: Number(seconds),
+    time: new Date().toLocaleString("vi-VN")
+  });
+
+  const stEl = $("goSaveStatus");
+  stEl.className = "go-save-pill";
+  stEl.textContent = "Đang lưu điểm…";
+  $("btnRetrySave").classList.add("hidden");
+
+  try {
+    const payload = savePendingRecord({
+      cls: student.cls,
+      stt: student.stt,
+      name: student.name,
+      score: sc10,
+      totalQuestions: total,
+      details: JSON.stringify(cloudSlots.map(s=>({id:s.question.id,lesson:s.question.lesson,type:s.question.type,question:(s.question.context?s.question.context+" — ":"")+s.question.question,selected:s.question.options[s.chosenIndex]||"",correct:s.question.options[s.question.correctIndex],ok:s.status==="correct"}))),
+      questionIds:cloudSlots.map(s=>s.question.id).join(","),
+      correctCount:correct,
+      timestamp:new Date().toISOString(),
+      modeName: "Cloud Box",
+      requestId: sessionRequestV2
+    });
+    currentSaveId = payload.requestId;
+    if (!pendingMemoryV2) clearSessionV2();
+    const saved = await submitStored(payload);
+    if(currentSaveId !== payload.requestId) return;
+    clearSessionV2();
+    const best = saved && saved.bestScore !== undefined ? Number(saved.bestScore).toFixed(1) : sc10.toFixed(1);
+    stEl.className = "go-save-pill ok";
+    stEl.textContent = saved && saved.result === "DELETED" ? "Bài đã được giáo viên xóa." : saved && saved.result === "KEPT_BEST"
+      ? `✅ Đã ghi nhận lượt làm. Giữ điểm cao nhất ${best}/10.`
+      : `✅ Đã lưu điểm thành công (${best}/10).`;
+  } catch (err) {
+    console.error(err);
+    stEl.className = "go-save-pill err";
+    stEl.textContent = pendingMemoryV2 ? "Chưa lưu được. Giữ trang mở và gửi lại." : "Chưa gửi được. Đã lưu tạm trên máy.";
+    $("btnRetrySave").classList.remove("hidden");
+  }
+}
+
+/* Gửi dữ liệu Google Sheets & Hàng đợi chống mất điểm */
+let pendingMemoryV2 = null;
+function readPending(){
+  if (pendingMemoryV2) return pendingMemoryV2.slice();
+  try { const v = JSON.parse(localStorage.getItem(PENDING_KEY) || "[]"); return Array.isArray(v) ? v : []; }
+  catch (e) { return []; }
+}
+function writePending(items){
+  try {
+    localStorage.setItem(PENDING_KEY, JSON.stringify(items));
+    pendingMemoryV2 = null;
+    updatePendingBanner();
+    return true;
+  } catch (e) { pendingMemoryV2 = items.slice(); return false; }
+}
+function updatePendingBanner(){
+  const n = readPending().length;
+  const box = $("pendingBanner");
+  box.classList.toggle("hidden", !n);
+  if (n) box.querySelector("span").textContent = "Có bài chưa lưu.";
+}
+function savePendingRecord(payload){
+  const queue = readPending();
+  if (!payload.requestId) payload.requestId = "K6CK1BOX_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
+  if (!queue.some(x => x.requestId === payload.requestId)) queue.push(payload);
+  if (!writePending(queue)) pendingMemoryV2 = queue.slice();
+  return payload;
+}
+function markSaved(requestId){
+  writePending(readPending().filter(x => x.requestId !== requestId));
+}
+function parseSaveResponse(raw){
+  const t = String(raw || "").trim();
+  if (!t) return { ok:false, message:"Máy chủ không phản hồi" };
+  try { const obj = JSON.parse(t); if (obj && typeof obj === "object") return obj; } catch (e) {}
+  return { ok:/^(OK|SUCCESS)(?:$|[\s:;,{])/i.test(t), result:t };
+}
+function cloudStatus(id, timeoutMs){
+  return new Promise((resolve,reject)=>{
+    const cb="ck1_box_ack_"+Math.random().toString(36).slice(2), script=document.createElement("script");
+    let done=false;
+    const finish=(fn,value)=>{if(done)return;done=true;clearTimeout(timer);delete window[cb];script.remove();fn(value);};
+    const timer=setTimeout(()=>finish(reject,Error("Hết thời gian chờ")),timeoutMs||8000);
+    window[cb]=data=>finish(resolve,data);
+    script.onerror=()=>finish(reject,Error("Không nhận được xác nhận"));
+    const url=new URL(CONFIG.googleSheetURL);
+    url.searchParams.set("action","status");url.searchParams.set("requestId",id);url.searchParams.set("callback",cb);url.searchParams.set("_",String(Date.now()));script.src=url.href;document.head.appendChild(script);
+  });
+}
+async function sendResultToGoogleSheet(p){
+  function confirmed(r){return r&&r.ok&&r.status==="saved"&&r.sheetName===CONFIG.sheetName;}
+  try{const r=await cloudStatus(p.requestId,5000);if(confirmed(r))return {ok:true};if(r&&r.status==="deleted")return {ok:true,result:"DELETED"};}catch(e){}
+  const formData=new URLSearchParams();
+  const data={sheetName:CONFIG.sheetName,requestId:p.requestId,topic:CONFIG.topic,userClass:formatClassName(p.cls),stt:p.stt,name:p.name,score:p.score,totalQuestions:p.totalQuestions,correctCount:p.correctCount,details:p.details,questionIds:p.questionIds,mode:p.modeName||"Cloud Box",bankVersion:CONFIG.bankVersion,timestamp:p.timestamp};
+  Object.keys(data).forEach(k=>formData.set(k,String(data[k])));
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),18000);
+  try{await fetch(CONFIG.googleSheetURL,{method:"POST",mode:"no-cors",body:formData,signal:c.signal});}catch(e){}finally{clearTimeout(t);}
+  for(let i=0;i<4;i++){await new Promise(r=>setTimeout(r,900+i*750));try{const r=await cloudStatus(p.requestId,8000);if(confirmed(r))return {ok:true};if(r&&r.status==="deleted")return {ok:true,result:"DELETED"};}catch(e){}}
+  throw Error("Chưa nhận được xác nhận lưu");
+}
+const sendingV2 = {};
+async function submitStored(payload){
+  const id = payload.requestId;
+  if (sendingV2[id]) return sendingV2[id];
+  sendingV2[id] = (async function(){ const saved = await sendResultToGoogleSheet(payload); if(saved && saved.ok === true) markSaved(id); return saved; })();
+  try { return await sendingV2[id]; } finally { delete sendingV2[id]; }
+}
+
+$("retryPending").onclick = async function(){
+  this.disabled = true;
+  const queue = readPending();
+  for (let i = 0; i < queue.length; i++) {
+    try { await submitStored(queue[i]); } catch (e) {}
+  }
+  this.disabled = false;
+  updatePendingBanner();
+};
+
+$("btnRetrySave").onclick = async function(){
+  const item = readPending().find(x => x.requestId === currentSaveId);
+  if (!item) return;
+  this.disabled = true;
+  $("goSaveStatus").className = "go-save-pill";
+  $("goSaveStatus").textContent = "⏳ Đang gửi lại...";
+  try {
+    const saved = await submitStored(item);
+    $("goSaveStatus").className = "go-save-pill ok";
+    $("goSaveStatus").textContent = saved.result==="DELETED" ? "Bài đã được giáo viên xóa." : "Đã lưu kết quả lên Google Sheet.";
+    this.classList.add("hidden");
+  } catch (e) {
+    $("goSaveStatus").className = "go-save-pill err";
+    $("goSaveStatus").textContent = "⚠️ Vẫn chưa kết nối được máy chủ.";
+  } finally {
+    this.disabled = false;
+  }
+};
+
+/* Bảng xếp hạng cục bộ trên máy */
+function readLocalLeaderboard(){
+  try { const v = JSON.parse(localStorage.getItem(LEADERBOARD_KEY) || "[]"); return Array.isArray(v) ? v : []; }
+  catch (e) { return []; }
+}
+function saveLocalLeaderboard(entry){
+  const list = readLocalLeaderboard();
+  list.push(entry);
+  list.sort((a, b) => b.score10 - a.score10 || a.seconds - b.seconds);
+  try { localStorage.setItem(LEADERBOARD_KEY, JSON.stringify(list.slice(0, 25))); } catch (e) {}
+}
+function openLeaderboardModal(){
+  const list = readLocalLeaderboard();
+  $("subModalTitle").textContent = "🏆 Bảng xếp hạng trên máy này";
+  const body = $("subModalBody");
+  if (!list.length) {
+    body.innerHTML = `<div class="review-row">Chưa có lượt hoàn thành nào được ghi nhận trên máy này.</div>`;
+  } else {
+    body.innerHTML = list.map((x, idx) => `
+      <div class="review-row ${idx === 0 ? "ok" : ""}">
+        <b>#${idx + 1} · ${escapeHtml(x.name)} (Lớp ${escapeHtml(x.cls)} - STT ${escapeHtml(x.stt)})</b>
+        <div>Đúng <b>${x.correct}/${x.total}</b> (${Number(x.score10).toFixed(1)} điểm) · Thời gian: <b>${x.seconds}s</b></div>
+        <small>${escapeHtml(x.time)}</small>
+      </div>
+    `).join("");
+  }
+  $("subModal").classList.remove("hidden");
+}
+
+/* Xem lại toàn bộ câu trả lời */
+function openAnswersModal(){
+  $("subModalTitle").textContent = "📋 Chi tiết câu trả lời";
+  const body = $("subModalBody");
+  body.innerHTML = cloudSlots.map(slot => {
+    const q = slot.question;
+    const ok = slot.status === "correct";
+    const chosenText = slot.chosenIndex >= 0 ? q.options[slot.chosenIndex] : "Hết thời gian (chưa chọn)";
+    const correctText = q.options[q.correctIndex];
+    return `
+      <div class="review-row ${ok ? "ok" : "bad"}">
+        <b>Đám mây #${slot.index + 1} (${q.type==="tf"?"Đúng – Sai":"Bài "+q.lessonNumber}): ${escapeHtml((q.context?q.context+" — ":"")+q.question)}</b>
+        <div>Em chọn: <strong>${escapeHtml(chosenText)}</strong> ${ok ? "✅" : "❌"}</div>
+        ${ok ? "" : `<div>Đáp án đúng: <strong style="color:#15803d">${escapeHtml(correctText)}</strong></div>`}
+        <small>💡 ${escapeHtml(q.explanation)}</small>
+      </div>
+    `;
+  }).join("");
+  $("subModal").classList.remove("hidden");
+}
+
+/* Sự kiện điều khiển */
+$("practiceForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const check = nameSafetyCheck($("practiceName").value);
+  setNameFieldError($("practiceName"), check.ok ? "" : check.message);
+  if (!check.ok) { $("practiceName").focus(); return; }
+  $("practiceName").value = check.name;
+
+  const cls = formatClassName($("practiceClass").value);
+  const stt = $("practiceStt").value.trim();
+  const count = 20;
+  if (!isAllowedClass(cls) || !Number.isInteger(Number(stt)) || Number(stt)<1 || Number(stt)>50) { $("practiceStt").reportValidity(); return; }
+
+  student = { cls, stt, name: check.name, count };
+  try { localStorage.setItem("K6_CK1_BOX_IDENTITY_V2",JSON.stringify(student)); } catch(e) {}
+  beginCloudGame(adaptivePracticePick(count));
+});
+
+$("practiceName").addEventListener("input", () => setNameFieldError($("practiceName"), ""));
+
+$("btnPause").onclick = () => {
+  if (isFinished) return;
+  isPaused = true;
+  clearTimeout(autoReturnTimeout);
+  saveSessionV2();
+  $("pauseModal").classList.remove("hidden");
+};
+$("btnResume").onclick = () => {
+  isPaused = false;
+  sessionLastTick = Date.now();
+  qLastTick = Date.now();
+  $("pauseModal").classList.add("hidden");
+  if(activeSlotIndex >= 0 && questionAnswered && cloudSlots[activeSlotIndex].status === "correct") autoReturnTimeout=setTimeout(returnToCloudGrid, 500);
+  saveSessionV2();
+};
+$("btnPauseRestart").onclick = () => beginCloudGame(adaptivePracticePick(student.count));
+$("btnPauseExit").onclick = () => {
+  isPaused = false;
+  stopSessionClock();
+  stopQuestionTimer();
+  clearTimeout(autoReturnTimeout);
+  $("pauseModal").classList.add("hidden");
+  clearSessionV2();
+  updateAdaptiveHint();
+  showScreen("loginScreen");
+};
+
+$("btnLeaderboard").onclick = openLeaderboardModal;
+$("openLeaderboardLogin").onclick = openLeaderboardModal;
+$("btnShowAnswers").onclick = openAnswersModal;
+$("btnCloseSubModal").onclick = () => $("subModal").classList.add("hidden");
+
+$("btnWrongOnly").onclick = () => {
+  const pool = pickWrongOnly();
+  if (!pool.length) return;
+  beginCloudGame(adaptivePracticePick(20));
+};
+$("btnRestart").onclick = () => beginCloudGame(adaptivePracticePick(student.count));
+$("btnChangeStudent").onclick = () => {
+  $("resultModal").classList.add("hidden");
+  updateAdaptiveHint();
+  showScreen("loginScreen");
+};
+
+$("btnSound").onclick = function(){
+  audioEnabled = !audioEnabled;
+  this.textContent = audioEnabled ? "🔊" : "🔇";
+  if (audioEnabled) playTone(true);
+};
+$("btnFullscreen").onclick = () => {
+  const doc = document;
+  const el = doc.documentElement;
+  if (!doc.fullscreenElement && !doc.webkitFullscreenElement) {
+    if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+    else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+  } else {
+    if (doc.exitFullscreen) doc.exitFullscreen().catch(() => {});
+    else if (doc.webkitExitFullscreen) doc.webkitExitFullscreen();
+  }
+};
+
+function updateAdaptiveHint(){}
+
+/* V2: adaptive text, keyboard/remote, local session recovery */
+const SESSION_V2="K6_CK1_BOX_SESSION_V2";
+let sessionRequestV2="";
+function fitQuizV2(){
+  const arena=document.querySelector(".quiz-arena");
+  if(!arena || $("quizScreen").classList.contains("hidden")) return;
+  const fit=function(node,box,max,min){
+    if(!node||!box)return;
+    let size=max; node.style.fontSize=size+"px";
+    while(size>min && (box.scrollHeight>box.clientHeight+2 || box.scrollWidth>box.clientWidth+2)){size--;node.style.fontSize=size+"px";}
+  };
+  const q=$("questionText"), qbox=q.parentNode, outer=qbox.parentNode;
+  qbox.style.maxHeight=Math.max(80,outer.clientHeight*.72)+"px";
+  fit(q,qbox,Math.max(22,Math.min(54,Math.round(innerWidth*.033))),15);
+  document.querySelectorAll(".opt-cloud").forEach(function(b){
+    const box=b.querySelector(".opt-cloud-inner"), t=b.querySelector(".opt-text");
+    box.style.maxHeight=Math.max(52,b.clientHeight*.72)+"px";
+    fit(t,box,Math.max(17,Math.min(44,Math.round(innerWidth*.026))),13);
+  });
+}
+function saveSessionV2(){
+  if(!student || isFinished || !cloudSlots.length || !$("loginScreen").classList.contains("hidden")) return;
+  try { localStorage.setItem(SESSION_V2,JSON.stringify({bank:CONFIG.bankVersion,requestId:sessionRequestV2,student:student,slots:cloudSlots.map(function(x){return {id:String(x.question.id),status:x.status,chosenIndex:x.chosenIndex};}),active:activeSlotIndex,order:optionOrder.map(function(x){return x.originalIndex;}),remaining:Math.max(0,qRemainingMs),elapsed:totalElapsedMs})); } catch(e){}
+}
+function clearSessionV2(){try{localStorage.removeItem(SESSION_V2);}catch(e){}}
+function restoreSessionV2(){
+  try {
+    const identity=JSON.parse(localStorage.getItem("K6_CK1_BOX_IDENTITY_V2")||"null");
+    if(identity&&Number.isInteger(Number(identity.stt))&&Number(identity.stt)>=1&&Number(identity.stt)<=50){$("practiceClass").value=String(identity.cls).toLowerCase();$("practiceStt").value=identity.stt;$("practiceName").value=identity.name;$("practiceCount").value=20;}
+    const p=JSON.parse(localStorage.getItem(SESSION_V2)||"null");
+    if(!p||p.bank!==CONFIG.bankVersion||!p.student||!Array.isArray(p.slots)||p.slots.length!==20||!isAllowedClass(p.student.cls)||!Number.isInteger(Number(p.student.stt))||Number(p.student.stt)<1||Number(p.student.stt)>50)return;
+    const restored=p.slots.map(function(x,i){const q=QUESTION_BANK.find(function(y){return String(y.id)===x.id;});if(!q||["unopened","correct","wrong"].indexOf(x.status)<0)throw Error("Invalid session");return {index:i,question:q,status:x.status,chosenIndex:x.chosenIndex};});
+    sessionRequestV2=p.requestId||("K6CK1BOX_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,10));
+    student=p.student;cloudSlots=restored;totalElapsedMs=Math.max(0,Number(p.elapsed)||0);isFinished=false;isPaused=false;
+    $("studentChip").textContent="Lớp "+student.cls+" · STT "+student.stt+" · "+student.name;
+    renderCloudGrid();showScreen("cloudGridScreen");startSessionClock();
+    if(restored.every(function(x){return x.status!=="unopened";})){finishCloudGame();return;}
+    if(Number.isInteger(p.active)&&restored[p.active]&&restored[p.active].status==="unopened"){
+      openCloudSlot(p.active);
+      if(Array.isArray(p.order)&&p.order.length===restored[p.active].question.options.length&&new Set(p.order).size===p.order.length&&p.order.every(function(x){return Number.isInteger(x)&&x>=0&&x<p.order.length;})){
+        const q=restored[p.active].question;
+        optionOrder=p.order.map(function(i){return {text:q.options[i],originalIndex:i};});
+        document.querySelectorAll("#optionsGrid .opt-cloud").forEach(function(b,i){b.querySelector(".opt-text").textContent=optionOrder[i].text;b.onclick=function(){handleQuestionAnswer(optionOrder[i].originalIndex,b);};});
+      }
+      startQuestionTimer(Math.max(0,Math.min(30000,Number(p.remaining)||0)));fitQuizV2();
+    }
+    saveSessionV2();
+  }catch(e){console.warn("Session recovery failed",e);}
+}
+window.addEventListener("resize",fitQuizV2);
+window.addEventListener("pagehide",saveSessionV2);
+document.addEventListener("visibilitychange",function(){if(document.hidden)saveSessionV2();});
+setInterval(saveSessionV2,500);
+document.addEventListener("keydown",function(e){
+  if(/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)||e.repeat)return;
+  const modal=Array.prototype.slice.call(document.querySelectorAll(".modal-backdrop:not(.hidden)")).pop();
+  if(!modal&&!isPaused&&!isFinished&&!$("quizScreen").classList.contains("hidden")&&!questionAnswered){
+    const k=String(e.key||"").toUpperCase(),i="ABCD".indexOf(k);
+    const idx=k.length===1&&i>=0?i: /^[1-4]$/.test(k)?Number(k)-1:-1;
+    if(idx>=0){const b=$("optionsGrid").querySelectorAll("button")[idx];if(b&&!b.disabled)b.click();e.preventDefault();return;}
+  }
+  if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].indexOf(e.key)<0)return;
+  const scope=modal||document.querySelector(".screen:not(.hidden)");
+  if(!scope)return;
+  const controls=modal?[]:Array.prototype.slice.call($("bottomControls").querySelectorAll("button:not(:disabled)"));
+  const bs=Array.prototype.slice.call(scope.querySelectorAll("button:not(:disabled)")).concat(controls).filter(function(b){return b.offsetWidth&&b.offsetHeight;});
+  if(!bs.length)return;
+  const cur=document.activeElement;
+  if(bs.indexOf(cur)<0){bs[0].focus();e.preventDefault();return;}
+  const a=cur.getBoundingClientRect(),ax=a.left+a.width/2,ay=a.top+a.height/2;
+  let best=null,score=Infinity;
+  bs.forEach(function(b){if(b===cur)return;const r=b.getBoundingClientRect(),dx=r.left+r.width/2-ax,dy=r.top+r.height/2-ay;
+    const horizontal=e.key==="ArrowLeft"||e.key==="ArrowRight",primary=horizontal?dx:dy,secondary=horizontal?dy:dx;
+    if((e.key==="ArrowLeft"||e.key==="ArrowUp")?primary>=-1:primary<=1)return;
+    const cost=Math.abs(primary)+Math.abs(secondary)*3;if(cost<score){score=cost;best=b;}
+  });if(best)best.focus();e.preventDefault();
+});
+updatePendingBanner();
+updateAdaptiveHint();
+restoreSessionV2();
+function retryCloudQueue(){if(navigator.onLine!==false&&readPending().length&&!$("retryPending").disabled)$("retryPending").click();}
+window.addEventListener("online",retryCloudQueue);setInterval(retryCloudQueue,45000);retryCloudQueue();
+</script>
+</body>
+</html>
