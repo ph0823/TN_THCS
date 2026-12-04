@@ -765,6 +765,21 @@ button:disabled{outline:none}
 .cloud-tile,.cloud-grid.count-10 .cloud-tile{height:12vh;min-height:58px}
 .cloud-num{font-size:26px}
 }
+
+/* Compact login */
+#loginScreen{padding:12px}
+.login-card{max-width:420px;padding:22px 24px;border-radius:20px}
+.login-card h1{margin:0 0 3px;text-align:center;font-size:25px;line-height:1.2}
+.login-subject{text-align:center;color:#475569;font-size:15px;font-weight:600;margin-bottom:18px}
+.login-card .field{margin-bottom:12px}
+.login-card .field label{margin-bottom:4px}
+.login-card .row-2.login-class-row{grid-template-columns:minmax(0,1fr) 100px;gap:10px}
+.login-card .ctrl{height:42px;border-radius:9px}
+.login-card .btn-start{height:44px;margin-top:0;border-radius:10px}
+.login-extra{justify-content:center;border:0;padding:0;margin-top:9px}
+.login-extra .btn-mini{border:0;background:transparent;padding:5px 12px;color:#475569}
+#qMetaTag{display:none!important}
+@media(max-width:420px){.login-card{padding:18px 16px}.login-card h1{font-size:22px}}
 </style>
 </head>
 <body>
@@ -807,11 +822,10 @@ button:disabled{outline:none}
   <!-- MÀN HÌNH 1: NHẬP THÔNG TIN HỌC SINH -->
   <section id="loginScreen" class="screen">
     <div class="login-card">
-      <span class="lesson-pill">Tin học 9 · Ôn tập cuối kì I</span>
       <h1>Ôn tập cuối kì I</h1>
-      <p class="login-sub">20 đám mây · Bài 1–7 · 30 giây/câu</p>
+      <div class="login-subject">Tin học 9</div>
       <form id="practiceForm">
-        <div class="field">
+        <div class="row-2 login-class-row"><div class="field">
           <label for="practiceClass">Lớp</label>
           <select id="practiceClass" class="ctrl" required>
             <option value="">-- Chọn lớp --</option>
@@ -820,23 +834,19 @@ button:disabled{outline:none}
             <option value="9a7">9a7</option><option value="9a8">9a8</option><option value="9a9">9a9</option>
           </select>
         </div>
-        <div class="row-2">
-          <div class="field">
+<div class="field">
             <label for="practiceStt">STT</label>
             <input id="practiceStt" class="ctrl" type="number" min="1" max="60" placeholder="1..60" required>
           </div>
-          <div class="field">
+</div>
+<div class="field">
             <label for="practiceName">Họ và tên</label>
-            <input id="practiceName" class="ctrl" maxlength="70" autocomplete="name" placeholder="Nhập họ và tên thật" required>
+            <input id="practiceName" class="ctrl" maxlength="70" autocomplete="name" placeholder="Nhập họ và tên" required>
           </div>
-        </div>
         <input type="hidden" id="practiceCount" value="20">
         <button class="btn-start" type="submit">BẮT ĐẦU</button>
       </form>
-      <div class="login-extra">
-        <span id="adaptiveHint">Hệ thống tự động ưu tiên ôn lại câu từng sai.</span>
-        <button id="openLeaderboardLogin" class="btn-mini" type="button">🏆 Xếp hạng trên máy</button>
-      </div>
+      <div class="login-extra"><button id="openLeaderboardLogin" class="btn-mini" type="button">Xếp hạng</button></div>
     </div>
   </section>
 
@@ -869,7 +879,7 @@ button:disabled{outline:none}
           <use href="#cloud-svg" xlink:href="#cloud-svg"/>
         </svg>
         <div class="big-question-body">
-          <span id="qMetaTag" class="q-meta-tag"></span>
+          <span id="qMetaTag" class="q-meta-tag hidden" aria-hidden="true"></span>
           <h2 id="questionText">Đang tải câu hỏi...</h2>
         </div>
       </div>
@@ -921,7 +931,7 @@ button:disabled{outline:none}
         <button id="btnChangeStudent" class="go-menu-btn" type="button" style="font-size:15px;opacity:.8">Đổi học sinh</button>
       </div>
 
-      <div id="goSaveStatus" class="go-save-pill">Đang lưu kết quả lên Google Sheet...</div>
+      <div id="goSaveStatus" class="go-save-pill">Đang lưu điểm…</div>
       <button id="btnRetrySave" class="go-retry-btn hidden" type="button">Gửi lại kết quả</button>
     </div>
   </div>
@@ -930,7 +940,7 @@ button:disabled{outline:none}
   <div id="pauseModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
     <div class="game-over-box">
       <div class="go-title">ĐANG TẠM DỪNG</div>
-      <p style="color:#cbd5e1;font-size:14px;margin:0 0 16px">Đồng hồ đã tạm dừng. Em đã sẵn sàng mở tiếp các đám mây chưa?</p>
+      
       <div class="go-menu">
         <button id="btnResume" class="go-menu-btn accent" type="button">▶ Tiếp tục làm bài</button>
         <button id="btnPauseRestart" class="go-menu-btn" type="button">Bắt đầu lại từ đầu</button>
@@ -1254,7 +1264,7 @@ function openCloudSlot(idx){
   const q = slot.question;
   optionOrder = shuffle(q.options.map((text, originalIndex) => ({ text, originalIndex })));
 
-  $("qMetaTag").textContent = `Đám mây #${idx + 1} · Bài ${q.lessonNumber}`;
+
   $("questionText").textContent = q.question;
   $("quizScoreVal").textContent = currentCorrectCount();
   $("quizFeedbackBar").classList.add("hidden");
@@ -1381,7 +1391,7 @@ async function finishCloudGame(){
   $("goScoreNum").textContent = correct;
   $("goScoreTotal").textContent = "/" + total;
   $("goTimeNum").textContent = seconds;
-  $("goSubScore").textContent = `Điểm hệ 10: ${sc10.toFixed(1)}/10 · Lớp ${student.cls} · STT ${student.stt}`;
+  $("goSubScore").textContent = `Điểm: ${sc10.toFixed(1)}/10`;
   $("btnWrongOnly").classList.toggle("hidden", pickWrongOnly().length === 0);
   $("resultModal").classList.remove("hidden");
 
@@ -1398,7 +1408,7 @@ async function finishCloudGame(){
 
   const stEl = $("goSaveStatus");
   stEl.className = "go-save-pill";
-  stEl.textContent = "⏳ Đang lưu kết quả lên Google Sheet...";
+  stEl.textContent = "Đang lưu điểm…";
   $("btnRetrySave").classList.add("hidden");
 
   try {
@@ -1452,7 +1462,7 @@ function updatePendingBanner(){
   const n = readPending().length;
   const box = $("pendingBanner");
   box.classList.toggle("hidden", !n);
-  if (n) box.querySelector("span").textContent = `Có ${n} kết quả chưa được xác nhận lưu lên Sheet.`;
+  if (n) box.querySelector("span").textContent = "Có bài chưa lưu.";
 }
 function savePendingRecord(payload){
   const queue = readPending();
@@ -1661,12 +1671,7 @@ $("btnFullscreen").onclick = () => {
   }
 };
 
-function updateAdaptiveHint(){
-  const n = practiceReviewCount();
-  $("adaptiveHint").textContent = n > 0
-    ? `Đang có ${n} câu từng sai được ưu tiên xuất hiện lại.`
-    : "Hệ thống tự động ưu tiên ôn lại câu từng sai.";
-}
+function updateAdaptiveHint(){}
 
 /* V2: adaptive text, keyboard/remote, local session recovery */
 const SESSION_V2="K9_CK1_BOX_SESSION_V2";
