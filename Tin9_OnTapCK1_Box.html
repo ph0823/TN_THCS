@@ -780,6 +780,28 @@ button:disabled{outline:none}
 .login-extra .btn-mini{border:0;background:transparent;padding:5px 12px;color:#475569}
 #qMetaTag{display:none!important}
 @media(max-width:420px){.login-card{padding:18px 16px}.login-card h1{font-size:22px}}
+
+/* Teacher workspace V3 - isolated from student game */
+#teacherScreen{padding:16px 22px 26px;background:#f1f5f9;color:#172033;min-height:100vh}
+.teacher-shell{max-width:1440px;width:100%;margin:0 auto}
+.teacher-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.teacher-head h2{font-size:25px;margin:0}
+.teacher-note{color:#475569;font-size:13px;margin:6px 0 14px}
+.teacher-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+.teacher-toolbar button,.teacher-toolbar a{background:white;border:1px solid #cbd5e1;border-radius:9px;color:#1e293b;padding:9px 12px;font-size:14px;font-weight:700;text-decoration:none;cursor:pointer}
+.teacher-toolbar .primary{background:#1d4ed8;color:white;border-color:#1d4ed8}
+.teacher-toolbar select,.teacher-toolbar input{height:38px;border:1px solid #cbd5e1;border-radius:8px;background:white;padding:0 9px;font-size:14px}
+.teacher-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.teacher-stat{border:1px solid #dbe4ee;background:#fff;border-radius:12px;padding:12px}
+.teacher-stat span{display:block;font-size:12px;color:#475569}
+.teacher-stat strong{font-size:25px;display:block;margin-top:4px}
+.teacher-pane{background:#fff;border:1px solid #dbe4ee;border-radius:12px;overflow:hidden}
+.teacher-frame{width:100%;height:calc(100vh - 280px);min-height:480px;border:0;background:#fff}
+.teacher-footnote{font-size:12px;color:#475569;padding:9px 12px;border-top:1px solid #e2e8f0}
+.teacher-hint{padding:12px 14px;border:1px solid #bfdbfe;border-radius:10px;background:#eff6ff;font-size:13px;line-height:1.5;margin-bottom:12px}
+.teacher-hint[hidden]{display:none}
+@media(max-width:750px){#teacherScreen{padding:12px}.teacher-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.teacher-frame{height:65vh}.teacher-head h2{font-size:20px}}
+
 </style>
 </head>
 <body>
@@ -846,7 +868,30 @@ button:disabled{outline:none}
         <input type="hidden" id="practiceCount" value="20">
         <button class="btn-start" type="submit">BẮT ĐẦU</button>
       </form>
-      <div class="login-extra"><button id="openLeaderboardLogin" class="btn-mini" type="button">Xếp hạng</button></div>
+      <div class="login-extra"><button id="openLeaderboardLogin" class="btn-mini" type="button">Xếp hạng</button><button id="teacherEntry" class="btn-mini" type="button">Giáo viên</button></div>
+    </div>
+  </section>
+
+
+  <!-- BẢNG QUẢN LÍ GIÁO VIÊN -->
+  <section id="teacherScreen" class="screen hidden" aria-label="Quản lí điểm giáo viên">
+    <div class="teacher-shell">
+      <div class="teacher-head">
+        <h2>Quản lí điểm · Tin học 9 Cloud Box</h2>
+        <button id="teacherExit" class="btn-mini" type="button">Về trang học sinh</button>
+      </div>
+      <p class="teacher-note">Bảng điểm lấy từ Google Sheets · K9OnTapCK1. Đăng nhập giáo viên trong bảng điểm để quản lí dữ liệu.</p>
+      <div class="teacher-toolbar">
+        <button id="teacherReload" class="primary" type="button">Cập nhật bảng điểm</button>
+        <a id="teacherNewTab" target="_blank" rel="noopener noreferrer">Mở bảng điểm riêng</a>
+        <button id="teacherFullWidth" type="button">Mở rộng vùng xem</button>
+        <button id="teacherHelpToggle" type="button">Hướng dẫn</button>
+      </div>
+      <div id="teacherHelp" class="teacher-hint" hidden>Trong bảng quản lí, chọn đúng sheet K9OnTapCK1 và lớp cần xem. Các chức năng lọc, xem điểm cao nhất / gần nhất / tất cả, sửa thông tin, xoá điểm hoặc xuất dữ liệu phụ thuộc quyền và phiên bản Apps Script của bảng điểm. Nếu trình duyệt không hiển thị khung nhúng, chọn “Mở bảng điểm riêng”.</div>
+      <div class="teacher-pane">
+        <iframe id="teacherFrame" class="teacher-frame" title="Bảng điểm Google Sheets dành cho giáo viên" referrerpolicy="no-referrer" loading="lazy"></iframe>
+        <div class="teacher-footnote" id="teacherFrameStatus" role="status">Bảng điểm chỉ hiển thị sau khi nhấn nút Giáo viên.</div>
+      </div>
     </div>
   </section>
 
@@ -1125,9 +1170,9 @@ function playTone(ok){
 }
 
 function showScreen(id){
-  ["loginScreen", "cloudGridScreen", "quizScreen"].forEach(s => $(s).classList.add("hidden"));
+  ["loginScreen", "cloudGridScreen", "quizScreen", "teacherScreen"].forEach(s => $(s).classList.add("hidden"));
   $(id).classList.remove("hidden");
-  $("bottomControls").classList.toggle("hidden", id === "loginScreen");
+  $("bottomControls").classList.toggle("hidden", id === "loginScreen" || id === "teacherScreen");
 }
 
 function startSessionClock(){
@@ -1750,6 +1795,40 @@ document.addEventListener("keydown",function(e){
     const cost=Math.abs(primary)+Math.abs(secondary)*3;if(cost<score){score=cost;best=b;}
   });if(best)best.focus();e.preventDefault();
 });
+
+/* Teacher workspace V3: use the existing secured Apps Script teacherUI.
+   Never pass a teacher password in the URL or store it in localStorage. */
+var teacherUIUrl = CONFIG.googleSheetURL + (CONFIG.googleSheetURL.indexOf("?") >= 0 ? "&" : "?") + "action=teacherUI";
+var teacherOpened = false;
+$("teacherNewTab").href = teacherUIUrl;
+function openTeacherWorkspace(){
+  stopSessionClock();
+  stopQuestionTimer();
+  clearTimeout(autoReturnTimeout);
+  $("pauseModal").classList.add("hidden");
+  $("resultModal").classList.add("hidden");
+  $("subModal").classList.add("hidden");
+  showScreen("teacherScreen");
+  if(!teacherOpened){
+    $("teacherFrame").src=teacherUIUrl;
+    $("teacherFrameStatus").textContent="Nếu bảng điểm không xuất hiện, chọn Mở bảng điểm riêng.";
+    teacherOpened=true;
+  }
+}
+$("teacherEntry").onclick=openTeacherWorkspace;
+$("teacherExit").onclick=function(){showScreen("loginScreen");};
+$("teacherReload").onclick=function(){
+  $("teacherFrameStatus").textContent="Đang yêu cầu tải lại bảng điểm…";
+  $("teacherFrame").src=teacherUIUrl+"&reload="+Date.now();
+};
+$("teacherHelpToggle").onclick=function(){var v=$("teacherHelp");v.hidden=!v.hidden;};
+$("teacherFullWidth").onclick=function(){
+  var f=$("teacherFrame");var expanded=f.getAttribute("data-expanded")==="1";
+  f.style.height=expanded?"calc(100vh - 280px)":"82vh";
+  f.setAttribute("data-expanded",expanded?"0":"1");
+  this.textContent=expanded?"Mở rộng vùng xem":"Thu gọn vùng xem";
+};
+
 updatePendingBanner();
 updateAdaptiveHint();
 restoreSessionV2();
