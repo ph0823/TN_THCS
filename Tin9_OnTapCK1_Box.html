@@ -802,6 +802,33 @@ button:disabled{outline:none}
 .teacher-hint[hidden]{display:none}
 @media(max-width:750px){#teacherScreen{padding:12px}.teacher-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.teacher-frame{height:65vh}.teacher-head h2{font-size:20px}}
 
+/* Smart Cloud V3: solid surfaces, no answer letters, responsive text */
+#quizScreen .quiz-arena{width:100%;max-width:1500px;grid-template-columns:minmax(0, 44fr) minmax(0, 56fr);gap:16px}
+#quizScreen .big-question-cloud,#quizScreen .opt-cloud{background:#fff;border:2px solid #d5e8fa;border-radius:26px;box-shadow:0 5px 0 #b7d3ed,0 8px 18px rgba(0,0,0,.12);padding:16px}
+#quizScreen .cloud-shape{display:none}
+#quizScreen .big-question-cloud{height:64vh;min-height:200px}
+#quizScreen .opt-cloud{height:30vh;min-height:90px}
+#quizScreen .big-question-body,#quizScreen .opt-cloud-inner{width:100%;height:100%;max-height:none;min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:center;overflow:hidden}
+#quizScreen .opt-letter{display:none}
+#quizScreen .opt-text,#quizScreen #questionText{width:100%;flex-shrink:0;overflow-wrap:break-word;word-break:break-word;line-height:1.27;color:#172b42}
+#quizScreen .opt-cloud.correct{background:#dcfce7;border-color:#16a34a;box-shadow:0 4px 0 #86efac}
+#quizScreen .opt-cloud.wrong{background:#fee2e2;border-color:#dc2626;box-shadow:0 4px 0 #fca5a5}
+#quizScreen .opt-cloud.correct .opt-text{color:#14532d}
+#quizScreen .opt-cloud.wrong .opt-text{color:#7f1d1d}
+#quizScreen .quiz-hud{grid-template-columns:100px 1fr 110px;gap:12px}
+#quizScreen .quiz-clock,#quizScreen .quiz-score-right{font-size:26px;font-weight:800}
+#resultModal .game-over-box{max-width:450px;max-height:94vh;overflow:auto;padding:15px 22px;background:#172131;border-radius:16px}
+#resultModal .go-title{margin:0 0 7px;font-size:13px;color:#93c5fd}
+.go-student-name{font-size:24px;line-height:1.2;font-weight:900;overflow-wrap:break-word}
+.go-student-meta{font-size:13px;color:#cbd5e1;margin:3px 0 10px}
+.go-pass-count{font-size:15px;font-weight:800;color:#bbf7d0;background:#234339;border-radius:8px;padding:8px;margin:9px 0 2px}
+.go-pass-note{font-size:11px;color:#cbd5e1;margin:3px 0 0}
+#resultModal .go-metrics{padding-bottom:9px}
+#resultModal .go-menu{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+#resultModal .go-menu-btn{font-size:14px;padding:8px 5px;background:rgba(255,255,255,.07)}
+#resultModal #btnRestart{background:#2563eb}
+#resultModal #btnChangeStudent{grid-column:1/-1}
+@media(max-width:700px) and (orientation:portrait){#quizScreen .quiz-arena{grid-template-columns:1fr;gap:10px}#quizScreen .big-question-cloud{height:25vh;min-height:110px}#quizScreen .opt-cloud{height:19vh;min-height:80px;padding:10px}#quizScreen .quiz-hud{grid-template-columns:65px 1fr 65px}#quizScreen .quiz-clock,#quizScreen .quiz-score-right{font-size:19px}}
 </style>
 </head>
 <body>
@@ -956,6 +983,8 @@ button:disabled{outline:none}
   <div id="resultModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
     <div class="game-over-box">
       <div id="goTitle" class="go-title">HOÀN THÀNH</div>
+      <div id="goStudentName" class="go-student-name"></div>
+      <div id="goStudentMeta" class="go-student-meta"></div>
       <div class="go-metrics">
         <div class="go-metric">
           <label>Điểm số</label>
@@ -967,6 +996,8 @@ button:disabled{outline:none}
         </div>
       </div>
       <div id="goSubScore" class="go-subscore">Quy đổi thang 10: 0.0 điểm</div>
+      <div id="goPassCount" class="go-pass-count" role="status"></div>
+      <div id="goPassNote" class="go-pass-note">Thống kê các lượt hoàn thành trên máy này</div>
 
       <div class="go-menu">
         <button id="btnLeaderboard" class="go-menu-btn" type="button">Bảng xếp hạng</button>
@@ -1316,7 +1347,7 @@ function openCloudSlot(idx){
 
   const optGrid = $("optionsGrid");
   optGrid.innerHTML = "";
-  const letters = ["A", "B", "C", "D"];
+
 
   optionOrder.forEach((opt, i) => {
     const b = document.createElement("button");
@@ -1327,7 +1358,6 @@ function openCloudSlot(idx){
         <use href="#cloud-svg" xlink:href="#cloud-svg"/>
       </svg>
       <div class="opt-cloud-inner">
-        <span class="opt-letter">${letters[i]}</span>
         <span class="opt-text">${escapeHtml(opt.text)}</span>
       </div>
     `;
@@ -1432,6 +1462,11 @@ async function finishCloudGame(){
   const sc10 = score10(correct, total);
   const seconds = (totalElapsedMs / 1000).toFixed(1);
 
+  $("goStudentName").textContent = student.name;
+  $("goStudentMeta").textContent = "Lớp "+String(student.cls).toUpperCase()+" · STT "+student.stt;
+  const passSummary = recordPassV3(student,sc10,sessionRequestV2);
+  $("goPassCount").textContent = "Đạt từ 7 điểm: "+passSummary.count+" lần";
+  $("goPassNote").textContent = passSummary.saved ? "Thống kê trên máy này (lượt cũ có thể chưa đầy đủ)" : "Không lưu được bộ đếm trên máy này";
   $("goTitle").textContent = sc10 >= 8 ? "XUẤT SẮC!" : sc10 >= 5 ? "HOÀN THÀNH" : "CẦN CỐ GẮNG";
   $("goScoreNum").textContent = correct;
   $("goScoreTotal").textContent = "/" + total;
@@ -1441,6 +1476,7 @@ async function finishCloudGame(){
   $("resultModal").classList.remove("hidden");
 
   saveLocalLeaderboard({
+    requestId: sessionRequestV2,
     cls: student.cls,
     stt: student.stt,
     name: student.name,
@@ -1590,8 +1626,31 @@ function readLocalLeaderboard(){
   try { const v = JSON.parse(localStorage.getItem(LEADERBOARD_KEY) || "[]"); return Array.isArray(v) ? v : []; }
   catch (e) { return []; }
 }
+/* Independent pass ledger, not limited by top-25 leaderboard. */
+const PASS_KEY_V3="K9_CK1_BOX_PASS_LEDGER_V3";
+function passIdentityV3(p){
+  return JSON.stringify([String(p.cls||"").trim().toLowerCase(),String(Number(p.stt)),String(p.name||"").normalize("NFC").trim().replace(/\s+/g," ").toLowerCase()]);
+}
+function readPassV3(){
+  try{var raw=JSON.parse(localStorage.getItem(PASS_KEY_V3)||"null");if(raw&&raw.students&&raw.version===1)return raw;}catch(e){}
+  var ledger={version:1,students:{}};
+  readLocalLeaderboard().forEach(function(x){
+    if(Number(x.score10)<7||!Number.isFinite(Number(x.score10)))return;
+    var k=passIdentityV3(x), row=ledger.students[k]||(ledger.students[k]={legacy:0,ids:[]});
+    if(x.requestId){if(row.ids.indexOf(x.requestId)<0)row.ids.push(x.requestId);}else row.legacy++;
+  });
+  return ledger;
+}
+function recordPassV3(p,score,id){
+  var ledger=readPassV3(),k=passIdentityV3(p),row=ledger.students[k]||(ledger.students[k]={legacy:0,ids:[]});
+  if(Number(score)>=7&&id&&row.ids.indexOf(id)<0)row.ids.push(id);
+  var saved=true;
+  try{localStorage.setItem(PASS_KEY_V3,JSON.stringify(ledger));}catch(e){saved=false;}
+  return {count:row.legacy+row.ids.length,saved:saved};
+}
 function saveLocalLeaderboard(entry){
   const list = readLocalLeaderboard();
+  if(entry.requestId && list.some(function(x){return x.requestId===entry.requestId;}))return;
   list.push(entry);
   list.sort((a, b) => b.score10 - a.score10 || a.seconds - b.seconds);
   try { localStorage.setItem(LEADERBOARD_KEY, JSON.stringify(list.slice(0, 25))); } catch (e) {}
@@ -1722,21 +1781,18 @@ function updateAdaptiveHint(){}
 const SESSION_V2="K9_CK1_BOX_SESSION_V2";
 let sessionRequestV2="";
 function fitQuizV2(){
-  const arena=document.querySelector(".quiz-arena");
-  if(!arena || $("quizScreen").classList.contains("hidden")) return;
-  const fit=function(node,box,max,min){
-    if(!node||!box)return;
-    let size=max; node.style.fontSize=size+"px";
-    while(size>min && (box.scrollHeight>box.clientHeight+2 || box.scrollWidth>box.clientWidth+2)){size--;node.style.fontSize=size+"px";}
-  };
-  const q=$("questionText"), qbox=q.parentNode, outer=qbox.parentNode;
-  qbox.style.maxHeight=Math.max(80,outer.clientHeight*.72)+"px";
-  fit(q,qbox,Math.max(22,Math.min(54,Math.round(innerWidth*.033))),15);
-  document.querySelectorAll(".opt-cloud").forEach(function(b){
-    const box=b.querySelector(".opt-cloud-inner"), t=b.querySelector(".opt-text");
-    box.style.maxHeight=Math.max(52,b.clientHeight*.72)+"px";
-    fit(t,box,Math.max(17,Math.min(44,Math.round(innerWidth*.026))),13);
-  });
+  if($("quizScreen").classList.contains("hidden"))return;
+  var q=$("questionText"),qbox=q.parentNode;
+  function fits(node,box){return node.scrollHeight<=box.clientHeight+1&&node.scrollWidth<=box.clientWidth+1;}
+  function size(node,box,max,min){for(var n=max;n>=min;n--){node.style.fontSize=n+"px";if(fits(node,box))return n;}return min;}
+  size(q,qbox,Math.max(20,Math.min(48,Math.round(innerWidth*.032))),12);
+  var nodes=Array.prototype.slice.call(document.querySelectorAll("#optionsGrid .opt-text"));
+  var max=Math.max(16,Math.min(36,Math.round(innerWidth*.024)));
+  var common=max;
+  nodes.forEach(function(t){common=Math.min(common,size(t,t.parentNode,max,12));});
+  nodes.forEach(function(t){t.style.fontSize=common+"px";});
+  // Keep exceptional text readable on tiny viewports or extreme browser zoom.
+  [q].concat(nodes).forEach(function(t){var box=t.parentNode;box.style.overflow=fits(t,box)?"hidden":"auto";box.style.justifyContent=fits(t,box)?"center":"flex-start";});
 }
 function saveSessionV2(){
   if(!student || isFinished || !cloudSlots.length || !$("loginScreen").classList.contains("hidden")) return;
