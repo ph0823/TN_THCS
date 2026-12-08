@@ -806,7 +806,6 @@ button:disabled{outline:none}
 .teacher-shell{max-width:1440px;width:100%;margin:0 auto}
 .teacher-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .teacher-head h2{font-size:25px;margin:0}
-.teacher-note{color:#475569;font-size:13px;margin:6px 0 14px}
 .teacher-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
 .teacher-toolbar button,.teacher-toolbar a{background:white;border:1px solid #cbd5e1;border-radius:9px;color:#1e293b;padding:9px 12px;font-size:14px;font-weight:700;text-decoration:none;cursor:pointer}
 .teacher-toolbar .primary{background:#1d4ed8;color:white;border-color:#1d4ed8}
@@ -911,14 +910,14 @@ button:disabled{outline:none}
         <h2>Quản lí điểm · Tin học 6 Cloud Box</h2>
         <button id="teacherExit" class="btn-mini" type="button">Về trang học sinh</button>
       </div>
-      <p class="teacher-note">Bảng điểm lấy từ Google Sheets · K6OnTapCK1. Đăng nhập giáo viên trong bảng điểm để quản lí dữ liệu.</p>
+
       <div class="teacher-toolbar">
         <button id="teacherReload" class="primary" type="button">Cập nhật bảng điểm</button>
         <a id="teacherNewTab" target="_blank" rel="noopener noreferrer">Mở bảng điểm riêng</a>
         <button id="teacherFullWidth" type="button">Mở rộng vùng xem</button>
         <button id="teacherHelpToggle" type="button">Hướng dẫn</button>
       </div>
-      <div id="teacherHelp" class="teacher-hint" hidden>Trong bảng quản lí, chọn đúng sheet K6OnTapCK1 và lớp cần xem. Các chức năng lọc, xem điểm cao nhất / gần nhất / tất cả, sửa thông tin, xoá điểm hoặc xuất dữ liệu phụ thuộc quyền và phiên bản Apps Script của bảng điểm. Nếu trình duyệt không hiển thị khung nhúng, chọn “Mở bảng điểm riêng”.</div>
+      <div id="teacherHelp" class="teacher-hint" hidden>Trong bảng quản lí, chọn lớp cần xem. Các chức năng lọc, xem điểm cao nhất / gần nhất / tất cả, sửa thông tin, xoá điểm hoặc xuất dữ liệu phụ thuộc quyền và phiên bản Apps Script của bảng điểm. Nếu trình duyệt không hiển thị khung nhúng, chọn “Mở bảng điểm riêng”.</div>
       <div class="teacher-pane">
         <iframe id="teacherFrame" class="teacher-frame" title="Bảng điểm Google Sheets dành cho giáo viên" referrerpolicy="no-referrer" loading="lazy"></iframe>
         <div class="teacher-footnote" id="teacherFrameStatus" role="status">Bảng điểm chỉ hiển thị sau khi nhấn nút Giáo viên.</div>
