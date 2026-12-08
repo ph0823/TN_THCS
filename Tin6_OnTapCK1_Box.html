@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Ôn tập cuối kì I – Cloud Box | Tin học 6</title>
+<title>Ôn tập cuối kì I – Cloud Box V4 | Tin học 6</title>
 <style>
 :root{
   --sky1:#3572b0;
@@ -801,6 +801,40 @@ button:disabled{outline:none}
 #optionsGrid.tf-grid .opt-text{font-weight:700}
 #optionsGrid.tf-grid .opt-letter{display:none}
 @media(max-width:420px){.login-card{padding:16px}}
+/* Teacher workspace V3 - isolated from student game */
+#teacherScreen{padding:16px 22px 26px;background:#f1f5f9;color:#172033;min-height:100vh}
+.teacher-shell{max-width:1440px;width:100%;margin:0 auto}
+.teacher-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.teacher-head h2{font-size:25px;margin:0}
+.teacher-note{color:#475569;font-size:13px;margin:6px 0 14px}
+.teacher-toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+.teacher-toolbar button,.teacher-toolbar a{background:white;border:1px solid #cbd5e1;border-radius:9px;color:#1e293b;padding:9px 12px;font-size:14px;font-weight:700;text-decoration:none;cursor:pointer}
+.teacher-toolbar .primary{background:#1d4ed8;color:white;border-color:#1d4ed8}
+.teacher-toolbar select,.teacher-toolbar input{height:38px;border:1px solid #cbd5e1;border-radius:8px;background:white;padding:0 9px;font-size:14px}
+.teacher-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.teacher-stat{border:1px solid #dbe4ee;background:#fff;border-radius:12px;padding:12px}
+.teacher-stat span{display:block;font-size:12px;color:#475569}
+.teacher-stat strong{font-size:25px;display:block;margin-top:4px}
+.teacher-pane{background:#fff;border:1px solid #dbe4ee;border-radius:12px;overflow:hidden}
+.teacher-frame{width:100%;height:calc(100vh - 280px);min-height:480px;border:0;background:#fff}
+.teacher-footnote{font-size:12px;color:#475569;padding:9px 12px;border-top:1px solid #e2e8f0}
+.teacher-hint{padding:12px 14px;border:1px solid #bfdbfe;border-radius:10px;background:#eff6ff;font-size:13px;line-height:1.5;margin-bottom:12px}
+.teacher-hint[hidden]{display:none}
+@media(max-width:750px){#teacherScreen{padding:12px}.teacher-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.teacher-frame{height:65vh}.teacher-head h2{font-size:20px}}
+
+
+/* V4: preserve SVG clouds, fit text inside the cloud silhouette */
+.tf-label{font-size:15px;font-weight:800;color:#166534}
+.cloud-tile-inner{flex-direction:column}
+#quizScreen .big-question-cloud .cloud-shape,#quizScreen .opt-cloud .cloud-shape{display:block}
+#quizScreen .opt-letter{display:none}
+#quizScreen #optionsGrid.tf-grid .opt-text{font-weight:900;text-transform:uppercase}
+.big-question-body,.opt-cloud-inner{overflow:auto;min-width:0}
+.cloud-tile:focus,.opt-cloud:focus{outline:3px solid #f59e0b;outline-offset:2px}
+.go-student-name{font-size:24px;font-weight:800;overflow-wrap:break-word}
+.go-student-meta,#goPassNote{font-size:13px;color:#cbd5e1}
+.go-pass-count{color:#bbf7d0;font-weight:800;margin:6px 0}
+#resultModal .game-over-box{max-height:94vh;overflow:auto}
 </style>
 </head>
 <body>
@@ -813,6 +847,7 @@ button:disabled{outline:none}
       <stop offset="72%" stop-color="#f4f8fc"/>
       <stop offset="100%" stop-color="#dce7f5"/>
     </linearGradient>
+    <linearGradient id="cloudGradTF" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#f0fdf4"/><stop offset="100%" stop-color="#86efac"/></linearGradient>
     <linearGradient id="cloudGradCorrect" x1="0%" y1="0%" x2="0%" y2="100%">
       <stop offset="0%" stop-color="#ecfdf5"/>
       <stop offset="100%" stop-color="#bbf7d0"/>
@@ -861,10 +896,33 @@ button:disabled{outline:none}
             <label for="practiceName">Họ và tên</label>
             <input id="practiceName" class="ctrl" maxlength="70" autocomplete="name" placeholder="Nhập họ và tên" required>
           </div>
+        <div class="field"><label for="practiceMode">Chế độ ôn tập</label><select id="practiceMode" class="ctrl"><option value="all">Ôn tập tổng hợp</option><option value="basic">Ôn tập cơ bản (Nhận biết)</option></select></div>
         <input type="hidden" id="practiceCount" value="20">
         <button class="btn-start" type="submit">BẮT ĐẦU</button>
       </form>
-      <div class="login-extra"><button id="openLeaderboardLogin" class="btn-mini" type="button">Xếp hạng</button></div>
+      <div class="login-extra"><button id="openLeaderboardLogin" class="btn-mini" type="button">Xếp hạng</button><button id="teacherEntry" class="btn-mini" type="button">Giáo viên</button></div>
+    </div>
+  </section>
+
+  <!-- BẢNG QUẢN LÍ GIÁO VIÊN -->
+  <section id="teacherScreen" class="screen hidden" aria-label="Quản lí điểm giáo viên">
+    <div class="teacher-shell">
+      <div class="teacher-head">
+        <h2>Quản lí điểm · Tin học 6 Cloud Box</h2>
+        <button id="teacherExit" class="btn-mini" type="button">Về trang học sinh</button>
+      </div>
+      <p class="teacher-note">Bảng điểm lấy từ Google Sheets · K6OnTapCK1. Đăng nhập giáo viên trong bảng điểm để quản lí dữ liệu.</p>
+      <div class="teacher-toolbar">
+        <button id="teacherReload" class="primary" type="button">Cập nhật bảng điểm</button>
+        <a id="teacherNewTab" target="_blank" rel="noopener noreferrer">Mở bảng điểm riêng</a>
+        <button id="teacherFullWidth" type="button">Mở rộng vùng xem</button>
+        <button id="teacherHelpToggle" type="button">Hướng dẫn</button>
+      </div>
+      <div id="teacherHelp" class="teacher-hint" hidden>Trong bảng quản lí, chọn đúng sheet K6OnTapCK1 và lớp cần xem. Các chức năng lọc, xem điểm cao nhất / gần nhất / tất cả, sửa thông tin, xoá điểm hoặc xuất dữ liệu phụ thuộc quyền và phiên bản Apps Script của bảng điểm. Nếu trình duyệt không hiển thị khung nhúng, chọn “Mở bảng điểm riêng”.</div>
+      <div class="teacher-pane">
+        <iframe id="teacherFrame" class="teacher-frame" title="Bảng điểm Google Sheets dành cho giáo viên" referrerpolicy="no-referrer" loading="lazy"></iframe>
+        <div class="teacher-footnote" id="teacherFrameStatus" role="status">Bảng điểm chỉ hiển thị sau khi nhấn nút Giáo viên.</div>
+      </div>
     </div>
   </section>
 
@@ -928,7 +986,7 @@ button:disabled{outline:none}
   <!-- HỘP THOẠI TỔNG KẾT CUỐI TRẬN (ĐÈ LÊN LƯỚI ĐÁM MÂY) -->
   <div id="resultModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
     <div class="game-over-box">
-      <div id="goTitle" class="go-title">HOÀN THÀNH</div>
+      <div id="goTitle" class="go-title">HOÀN THÀNH</div><div id="goStudentName" class="go-student-name"></div><div id="goStudentMeta" class="go-student-meta"></div><div id="goPassCount" class="go-pass-count"></div><small id="goPassNote">Thống kê trên máy này</small>
       <div class="go-metrics">
         <div class="go-metric">
           <label>Trả lời đúng</label>
@@ -944,7 +1002,7 @@ button:disabled{outline:none}
       <div class="go-menu">
         <button id="btnLeaderboard" class="go-menu-btn" type="button">Bảng xếp hạng</button>
         <button id="btnShowAnswers" class="go-menu-btn" type="button">Xem bài làm</button>
-        <button id="btnWrongOnly" class="go-menu-btn accent hidden" type="button">Ôn câu sai</button>
+        <button id="btnWrongOnly" class="go-menu-btn accent hidden" type="button">Ôn ưu tiên câu sai</button>
         <button id="btnRestart" class="go-menu-btn" type="button">Lượt mới</button>
         <button id="btnChangeStudent" class="go-menu-btn" type="button" style="font-size:15px;opacity:.8">Đổi học sinh</button>
       </div>
@@ -986,13 +1044,13 @@ const CONFIG = {
   bankVersion:"CK1_72Q_v1",
   topic:"OnTapCK1",
   lesson:"Tin học 6 - Ôn tập cuối kì I",
-  practiceReviewKey:"tin6CK1Box_practice_review_v1"
+  practiceReviewKey:"tin6CK1Box_practice_review_v4"
 };
 const QUESTION_TIME = 30;
 const LEADERBOARD_KEY = "tin6CK1Box_cloud_leaderboard_v1";
 const PENDING_KEY = "K6_CK1_BOX_PENDING_V1";
 
-const QUESTION_BANK = [{"id":"1","topic":"OnTapCK1","lesson":"Bài 1","lessonNumber":1,"type":"mc","context":"","question":"Thông tin được hiểu là gì?","options":["Những hiểu biết của con người về thế giới xung quanh và chính mình.","Những con số được con người ghi lại trong các bảng thống kê hằng ngày.","Những âm thanh được truyền từ thiết bị này sang một thiết bị khác.","Những hình ảnh được lưu trữ bằng các thiết bị điện tử trong máy tính."],"correctIndex":0,"explanation":"Đáp án đúng: Những hiểu biết của con người về thế giới xung quanh và chính mình."},{"id":"2","topic":"OnTapCK1","lesson":"Bài 1","lessonNumber":1,"type":"mc","context":"","question":"Dữ liệu là gì?","options":["Những kết luận con người rút ra sau khi quan sát sự vật.","Những quyết định được con người đưa ra trong các hoạt động hằng ngày.","Những gì con người tiếp nhận để có được thông tin.","Những hiểu biết đã được con người ghi nhớ trong thời gian dài."],"correctIndex":2,"explanation":"Đáp án đúng: Những gì con người tiếp nhận để có được thông tin."},{"id":"3","topic":"OnTapCK1","lesson":"Bài 1","lessonNumber":1,"type":"mc","context":"","question":"Vật mang tin là gì?","options":["Phương tiện dùng để lưu trữ và truyền tải thông tin.","Phương tiện giúp con người trực tiếp đưa ra mọi quyết định.","Công cụ chỉ dùng để tạo ra âm thanh và hình ảnh.","Thiết bị chỉ dùng để thực hiện những phép tính phức tạp."],"correctIndex":0,"explanation":"Đáp án đúng: Phương tiện dùng để lưu trữ và truyền tải thông tin."},{"id":"4","topic":"OnTapCK1","lesson":"Bài 1","lessonNumber":1,"type":"mc","context":"","question":"Đối tượng nào sau đây là một vật mang tin?","options":["Một ý nghĩ vừa xuất hiện trong đầu của học sinh.","Một quyết định được đưa ra sau khi thảo luận nhóm.","Một tờ giấy có ghi nội dung thông báo của lớp.","Một hiểu biết được rút ra từ việc quan sát thời tiết."],"correctIndex":2,"explanation":"Đáp án đúng: Một tờ giấy có ghi nội dung thông báo của lớp."},{"id":"5","topic":"OnTapCK1","lesson":"Bài 1","lessonNumber":1,"type":"mc","context":"","question":"An nghe mẹ nói “Trời sắp mưa đấy nhé” rồi quay vào lấy ô. Điều này cho thấy gì?","options":["Mọi thông tin đều được con người tiếp nhận bằng thị giác.","Thông tin có thể làm thay đổi hành động của con người.","Vật mang tin luôn quyết định thay cho người tiếp nhận.","Dữ liệu chỉ có thể được truyền đạt bằng văn bản viết."],"correctIndex":1,"explanation":"Đáp án đúng: Thông tin có thể làm thay đổi hành động của con người."},{"id":"6","topic":"OnTapCK1","lesson":"Bài 2","lessonNumber":2,"type":"mc","context":"","question":"Quá trình xử lí thông tin gồm bao nhiêu hoạt động cơ bản?","options":["Năm hoạt động cơ bản.","Bốn hoạt động cơ bản.","Hai hoạt động cơ bản.","Ba hoạt động cơ bản."],"correctIndex":1,"explanation":"Đáp án đúng: Bốn hoạt động cơ bản."},{"id":"7","topic":"OnTapCK1","lesson":"Bài 2","lessonNumber":2,"type":"mc","context":"","question":"Thiết bị nào sau đây là thiết bị vào của máy tính?","options":["Máy in.","Màn hình.","Loa ngoài.","Bàn phím."],"correctIndex":3,"explanation":"Đáp án đúng: Bàn phím."},{"id":"8","topic":"OnTapCK1","lesson":"Bài 2","lessonNumber":2,"type":"mc","context":"","question":"Vì sao việc nghe tiếng trống báo vào lớp thuộc hoạt động thu nhận thông tin?","options":["Vì tai tiếp nhận âm thanh từ bên ngoài.","Vì học sinh phân tích ý nghĩa của tiếng trống.","Vì học sinh kể lại tiếng trống cho người khác.","Vì não ghi nhớ âm thanh trong thời gian dài."],"correctIndex":0,"explanation":"Đáp án đúng: Vì tai tiếp nhận âm thanh từ bên ngoài."},{"id":"9","topic":"OnTapCK1","lesson":"Bài 2","lessonNumber":2,"type":"mc","context":"","question":"Vì sao việc ghi bài học vào vở thuộc hoạt động lưu trữ thông tin?","options":["Vì nội dung được giữ lại trên vật mang tin.","Vì học sinh phân tích nội dung của bài học.","Vì học sinh tiếp nhận chữ viết bằng mắt.","Vì bài học được truyền đến nhiều người khác."],"correctIndex":0,"explanation":"Đáp án đúng: Vì nội dung được giữ lại trên vật mang tin."},{"id":"10","topic":"OnTapCK1","lesson":"Bài 2","lessonNumber":2,"type":"mc","context":"","question":"Khoa muốn nhập một đoạn văn vào máy tính, lưu lại rồi in ra giấy. Các thiết bị cần dùng theo thứ tự là gì?","options":["Máy in, bàn phím, bộ nhớ.","Bàn phím, bộ nhớ, máy in.","Bộ nhớ, máy in, bàn phím.","Màn hình, bộ xử lí, máy quét."],"correctIndex":1,"explanation":"Đáp án đúng: Bàn phím, bộ nhớ, máy in."},{"id":"11","topic":"OnTapCK1","lesson":"Bài 3","lessonNumber":3,"type":"mc","context":"","question":"Máy tính thông dụng hiện nay sử dụng hai kí hiệu nào để biểu diễn thông tin?","options":["Kí hiệu 2 và 3.","Kí hiệu 1 và 2.","Kí hiệu 8 và 9.","Kí hiệu 0 và 1."],"correctIndex":3,"explanation":"Đáp án đúng: Kí hiệu 0 và 1."},{"id":"12","topic":"OnTapCK1","lesson":"Bài 3","lessonNumber":3,"type":"mc","context":"","question":"Một byte gồm bao nhiêu bit?","options":["4 bit.","2 bit.","8 bit.","16 bit."],"correctIndex":2,"explanation":"Đáp án đúng: 8 bit."},{"id":"13","topic":"OnTapCK1","lesson":"Bài 3","lessonNumber":3,"type":"mc","context":"","question":"Một kilobyte bằng bao nhiêu byte?","options":["1024 byte.","100 byte.","2048 byte.","512 byte."],"correctIndex":0,"explanation":"Đáp án đúng: 1024 byte."},{"id":"14","topic":"OnTapCK1","lesson":"Bài 3","lessonNumber":3,"type":"mc","context":"","question":"Một megabyte bằng bao nhiêu kilobyte?","options":["1024 KB.","1000 KB.","4096 KB.","2048 KB."],"correctIndex":0,"explanation":"Đáp án đúng: 1024 KB."},{"id":"15","topic":"OnTapCK1","lesson":"Bài 3","lessonNumber":3,"type":"mc","context":"","question":"Thứ tự nào sắp xếp các đơn vị đo dung lượng từ nhỏ đến lớn?","options":["B, KB, MB, GB, TB.","TB, GB, MB, KB, B.","KB, B, MB, TB, GB.","MB, KB, B, GB, TB."],"correctIndex":0,"explanation":"Đáp án đúng: B, KB, MB, GB, TB."},{"id":"16","topic":"OnTapCK1","lesson":"Bài 3","lessonNumber":3,"type":"mc","context":"","question":"Một tệp văn bản có dung lượng 2 KB. Tệp đó tương đương bao nhiêu byte?","options":["1024 byte.","2048 byte.","3072 byte.","4096 byte."],"correctIndex":1,"explanation":"Đáp án đúng: 2048 byte."},{"id":"17","topic":"OnTapCK1","lesson":"Bài 3","lessonNumber":3,"type":"mc","context":"","question":"Một thư mục có dung lượng 4 MB. Thư mục đó tương đương bao nhiêu kilobyte?","options":["2048 KB.","3072 KB.","4096 KB.","1024 KB."],"correctIndex":2,"explanation":"Đáp án đúng: 4096 KB."},{"id":"18","topic":"OnTapCK1","lesson":"Bài 3","lessonNumber":3,"type":"mc","context":"","question":"Điện thoại còn trống 8 GB. Mỗi bài hát dài 6 phút và mỗi phút chiếm khoảng 1 MB. Điện thoại lưu được nhiều nhất khoảng bao nhiêu bài hát?","options":["1365 bài.","1024 bài.","2048 bài.","682 bài."],"correctIndex":0,"explanation":"Đáp án đúng: 1365 bài."},{"id":"19","topic":"OnTapCK1","lesson":"Bài 4","lessonNumber":4,"type":"mc","context":"","question":"Mạng máy tính được tạo thành như thế nào?","options":["Hai hay nhiều máy tính và thiết bị được kết nối với nhau.","Nhiều máy tính sử dụng những phần mềm hoàn toàn khác nhau.","Nhiều thiết bị điện được cấp nguồn từ cùng một ổ cắm.","Hai hay nhiều máy tính hoạt động riêng biệt không trao đổi dữ liệu."],"correctIndex":0,"explanation":"Đáp án đúng: Hai hay nhiều máy tính và thiết bị được kết nối với nhau."},{"id":"20","topic":"OnTapCK1","lesson":"Bài 4","lessonNumber":4,"type":"mc","context":"","question":"Lợi ích nào sau đây thuộc về mạng máy tính?","options":["Cho phép người dùng trao đổi và chia sẻ dữ liệu.","Giúp các thiết bị tự sửa chữa khi xảy ra hỏng hóc.","Giúp máy tính hoạt động mà không cần nguồn điện.","Làm cho mọi máy tính có cấu hình hoàn toàn giống nhau."],"correctIndex":0,"explanation":"Đáp án đúng: Cho phép người dùng trao đổi và chia sẻ dữ liệu."},{"id":"21","topic":"OnTapCK1","lesson":"Bài 4","lessonNumber":4,"type":"mc","context":"","question":"Thành phần nào sau đây là thiết bị đầu cuối của mạng?","options":["Máy tính để bàn.","Bộ định tuyến.","Đường truyền dữ liệu.","Bộ chuyển mạch."],"correctIndex":0,"explanation":"Đáp án đúng: Máy tính để bàn."},{"id":"22","topic":"OnTapCK1","lesson":"Bài 4","lessonNumber":4,"type":"mc","context":"","question":"Thiết bị nào sau đây thuộc nhóm thiết bị kết nối mạng?","options":["Bộ chuyển mạch.","Điện thoại thông minh.","Máy tính xách tay.","Máy quét tài liệu."],"correctIndex":0,"explanation":"Đáp án đúng: Bộ chuyển mạch."},{"id":"23","topic":"OnTapCK1","lesson":"Bài 4","lessonNumber":4,"type":"mc","context":"","question":"Điểm khác nhau chính giữa thiết bị đầu cuối và thiết bị kết nối là gì?","options":["Thiết bị kết nối chỉ dùng để lưu trữ các tệp dữ liệu.","Thiết bị đầu cuối gửi nhận dữ liệu, thiết bị kết nối liên kết chúng.","Thiết bị đầu cuối luôn có kích thước lớn hơn thiết bị kết nối.","Thiết bị đầu cuối chỉ hoạt động trong mạng có dây cố định."],"correctIndex":1,"explanation":"Đáp án đúng: Thiết bị đầu cuối gửi nhận dữ liệu, thiết bị kết nối liên kết chúng."},{"id":"24","topic":"OnTapCK1","lesson":"Bài 4","lessonNumber":4,"type":"mc","context":"","question":"Vì sao kết nối không dây thuận tiện với máy tính xách tay và điện thoại?","options":["Vì thiết bị không cần phần mềm để truyền và nhận dữ liệu.","Vì thiết bị có thể di chuyển mà vẫn duy trì kết nối.","Vì thiết bị không cần dùng pin hoặc nguồn điện khi hoạt động.","Vì kết nối không dây luôn nhanh hơn mọi kết nối có dây."],"correctIndex":1,"explanation":"Đáp án đúng: Vì thiết bị có thể di chuyển mà vẫn duy trì kết nối."},{"id":"25","topic":"OnTapCK1","lesson":"Bài 4","lessonNumber":4,"type":"mc","context":"","question":"Vì sao việc lắp đặt mạng không dây thường dễ dàng hơn mạng có dây?","options":["Vì mạng không dây không cần bất kì thiết bị kết nối nào.","Vì mạng không dây không bao giờ gặp sự cố truyền dữ liệu.","Vì không phải đi dây và khoan đục tường.","Vì mạng không dây không cần thiết lập phần mềm điều khiển."],"correctIndex":2,"explanation":"Đáp án đúng: Vì không phải đi dây và khoan đục tường."},{"id":"26","topic":"OnTapCK1","lesson":"Bài 4","lessonNumber":4,"type":"mc","context":"","question":"Gia đình có hai điện thoại và một máy tính xách tay cùng truy cập Internet. Thiết bị kết nối phù hợp là gì?","options":["Bộ định tuyến không dây cung cấp kết nối Wi-Fi.","Máy in dùng chung nhưng không có đường truyền mạng.","Máy quét kết nối với từng thiết bị bằng cáp riêng.","Bộ chuyển mạch chỉ hỗ trợ kết nối bằng dây dẫn."],"correctIndex":0,"explanation":"Đáp án đúng: Bộ định tuyến không dây cung cấp kết nối Wi-Fi."},{"id":"27","topic":"OnTapCK1","lesson":"Bài 5","lessonNumber":5,"type":"mc","context":"","question":"Internet là gì?","options":["Mạng kết nối các máy tính trong một cơ quan.","Mạng kết nối các thiết bị trong một gia đình.","Mạng liên kết các mạng máy tính trên toàn thế giới.","Mạng kết nối các máy tính trong một phòng học."],"correctIndex":2,"explanation":"Đáp án đúng: Mạng liên kết các mạng máy tính trên toàn thế giới."},{"id":"28","topic":"OnTapCK1","lesson":"Bài 5","lessonNumber":5,"type":"mc","context":"","question":"Dịch vụ nào sau đây được cung cấp trên Internet?","options":["Sửa chữa bàn phím bị hỏng.","Bảo dưỡng phần cứng máy tính.","Thay thế màn hình máy tính.","Thư điện tử."],"correctIndex":3,"explanation":"Đáp án đúng: Thư điện tử."},{"id":"29","topic":"OnTapCK1","lesson":"Bài 5","lessonNumber":5,"type":"mc","context":"","question":"Đặc điểm nào cho thấy Internet được sử dụng ở hầu hết các quốc gia?","options":["Tính đa dạng.","Tính lưu trữ.","Tính cập nhật.","Tính toàn cầu."],"correctIndex":3,"explanation":"Đáp án đúng: Tính toàn cầu."},{"id":"30","topic":"OnTapCK1","lesson":"Bài 5","lessonNumber":5,"type":"mc","context":"","question":"Internet không thuộc quyền sở hữu riêng của tổ chức hoặc cá nhân nào thể hiện đặc điểm gì?","options":["Tính toàn cầu.","Tính không chủ sở hữu.","Tính dễ tiếp cận.","Tính tương tác."],"correctIndex":1,"explanation":"Đáp án đúng: Tính không chủ sở hữu."},{"id":"31","topic":"OnTapCK1","lesson":"Bài 5","lessonNumber":5,"type":"mc","context":"","question":"Tình huống nào thể hiện tính tương tác của Internet?","options":["Đọc một cuốn sách đã được in trên giấy.","Nghe chương trình phát thanh theo lịch cố định.","Xem một tấm áp phích treo trong lớp học.","Gửi tin nhắn và nhận phản hồi ngay sau đó."],"correctIndex":3,"explanation":"Đáp án đúng: Gửi tin nhắn và nhận phản hồi ngay sau đó."},{"id":"32","topic":"OnTapCK1","lesson":"Bài 5","lessonNumber":5,"type":"mc","context":"","question":"Việc các trang tin thường xuyên bổ sung nội dung mới thể hiện đặc điểm nào?","options":["Tính tương tác.","Tính ẩn danh.","Tính cập nhật.","Tính lưu trữ."],"correctIndex":2,"explanation":"Đáp án đúng: Tính cập nhật."},{"id":"33","topic":"OnTapCK1","lesson":"Bài 5","lessonNumber":5,"type":"mc","context":"","question":"Nhóm của Minh cần hoàn thành bài thuyết trình khi các thành viên ở xa nhau. Phương án nào hiệu quả nhất?","options":["Chờ đến khi mọi thành viên gặp trực tiếp.","Họp trực tuyến và chia sẻ tài liệu qua Internet.","Gửi bản viết tay qua đường bưu điện từng ngày.","Mỗi người làm riêng mà không trao đổi nội dung."],"correctIndex":1,"explanation":"Đáp án đúng: Họp trực tuyến và chia sẻ tài liệu qua Internet."},{"id":"34","topic":"OnTapCK1","lesson":"Bài 5","lessonNumber":5,"type":"mc","context":"","question":"Lan muốn tìm tài liệu về bảo vệ môi trường để làm bài tập. Lan nên thực hiện cách nào?","options":["Chỉ hỏi một người bạn rồi sử dụng ngay.","Tìm kiếm và lựa chọn tài liệu phù hợp trên Internet.","Chọn ngẫu nhiên một bài viết không rõ nội dung.","Sao chép toàn bộ tài liệu đầu tiên tìm thấy."],"correctIndex":1,"explanation":"Đáp án đúng: Tìm kiếm và lựa chọn tài liệu phù hợp trên Internet."},{"id":"35","topic":"OnTapCK1","lesson":"Bài 6","lessonNumber":6,"type":"mc","context":"","question":"World Wide Web còn được gọi là gì?","options":["Mạng máy tính gia đình.","Mạng thiết bị không dây.","Mạng thông tin toàn cầu.","Mạng lưu trữ dữ liệu."],"correctIndex":2,"explanation":"Đáp án đúng: Mạng thông tin toàn cầu."},{"id":"36","topic":"OnTapCK1","lesson":"Bài 6","lessonNumber":6,"type":"mc","context":"","question":"Trang siêu văn bản là trang văn bản có đặc điểm nào?","options":["Chỉ chứa văn bản và không có hình ảnh.","Chứa dữ liệu nhưng không có liên kết.","Chỉ chứa âm thanh và các đoạn video.","Chứa nhiều dạng dữ liệu và các liên kết."],"correctIndex":3,"explanation":"Đáp án đúng: Chứa nhiều dạng dữ liệu và các liên kết."},{"id":"37","topic":"OnTapCK1","lesson":"Bài 6","lessonNumber":6,"type":"mc","context":"","question":"Website là gì?","options":["Tập hợp các trang web có nội dung liên quan.","Một phần mềm được dùng để soạn văn bản.","Một trang văn bản được lưu trong máy tính.","Tập hợp các thiết bị được kết nối Internet."],"correctIndex":0,"explanation":"Đáp án đúng: Tập hợp các trang web có nội dung liên quan."},{"id":"38","topic":"OnTapCK1","lesson":"Bài 6","lessonNumber":6,"type":"mc","context":"","question":"Trang được mở ra đầu tiên khi truy cập một website gọi là gì?","options":["Trang tìm kiếm.","Trang liên kết.","Trang chủ.","Trang địa chỉ."],"correctIndex":2,"explanation":"Đáp án đúng: Trang chủ."},{"id":"39","topic":"OnTapCK1","lesson":"Bài 6","lessonNumber":6,"type":"mc","context":"","question":"Phần mềm giúp người dùng truy cập các trang web được gọi là gì?","options":["Trình quản lí tệp.","Trình duyệt.","Trình soạn thảo.","Trình chiếu."],"correctIndex":1,"explanation":"Đáp án đúng: Trình duyệt."},{"id":"40","topic":"OnTapCK1","lesson":"Bài 6","lessonNumber":6,"type":"mc","context":"","question":"Phần mềm nào sau đây là một trình duyệt web?","options":["Microsoft Word.","Microsoft Excel.","Google Chrome.","Microsoft Paint."],"correctIndex":2,"explanation":"Đáp án đúng: Google Chrome."},{"id":"41","topic":"OnTapCK1","lesson":"Bài 6","lessonNumber":6,"type":"mc","context":"","question":"Điểm khác nhau giữa trang web và website là gì?","options":["Trang web gồm nhiều trang, website chỉ có một trang.","Trang web là địa chỉ, website là thiết bị kết nối mạng.","Trang web là một trang, website gồm nhiều trang liên quan.","Trang web là trình duyệt, website là phần mềm soạn thảo."],"correctIndex":2,"explanation":"Đáp án đúng: Trang web là một trang, website gồm nhiều trang liên quan."},{"id":"42","topic":"OnTapCK1","lesson":"Bài 6","lessonNumber":6,"type":"mc","context":"","question":"Các liên kết trên trang web có chức năng gì?","options":["Chỉ dẫn đến nội dung hoặc trang web khác.","Ngăn người dùng chuyển sang các trang web khác.","Lưu toàn bộ nội dung trang web vào máy tính.","Thay đổi địa chỉ của website đang được truy cập."],"correctIndex":0,"explanation":"Đáp án đúng: Chỉ dẫn đến nội dung hoặc trang web khác."},{"id":"43","topic":"OnTapCK1","lesson":"Bài 6","lessonNumber":6,"type":"mc","context":"","question":"Muốn truy cập một trang web đã biết địa chỉ, em nên thực hiện thao tác nào?","options":["Mở trình duyệt, nhập từ khóa rồi tắt trình duyệt.","Mở phần mềm soạn thảo, nhập địa chỉ rồi lưu tệp.","Mở trình duyệt, nhập địa chỉ rồi nhấn Enter.","Mở thư mục máy tính, nhập địa chỉ rồi nhấn Delete."],"correctIndex":2,"explanation":"Đáp án đúng: Mở trình duyệt, nhập địa chỉ rồi nhấn Enter."},{"id":"44","topic":"OnTapCK1","lesson":"Bài 6","lessonNumber":6,"type":"mc","context":"","question":"Minh đang xem trang thời tiết và muốn đọc một bản tin chi tiết. Minh nên làm gì?","options":["Đóng trình duyệt rồi khởi động lại máy tính.","Nháy chuột vào liên kết của bản tin cần đọc.","Lưu trang chủ rồi ngắt kết nối Internet.","Nhập lại địa chỉ trang chủ vào ô tìm kiếm."],"correctIndex":1,"explanation":"Đáp án đúng: Nháy chuột vào liên kết của bản tin cần đọc."},{"id":"45","topic":"OnTapCK1","lesson":"Bài 6","lessonNumber":6,"type":"mc","context":"","question":"Lan thường xuyên truy cập một website học tập. Để mở lại nhanh chóng, Lan nên làm gì?","options":["Chụp ảnh màn hình của trang web mỗi lần xem.","Nhập lại địa chỉ bằng phần mềm soạn thảo.","Lưu địa chỉ trang web vào thanh Bookmark.","Ghi nhớ toàn bộ nội dung của trang web."],"correctIndex":2,"explanation":"Đáp án đúng: Lưu địa chỉ trang web vào thanh Bookmark."},{"id":"46","topic":"OnTapCK1","lesson":"Bài 7","lessonNumber":7,"type":"mc","context":"","question":"Máy tìm kiếm là gì?","options":["Phần mềm đặc biệt hỗ trợ soạn văn bản trên máy tính.","Thiết bị đặc biệt hỗ trợ lưu dữ liệu trong máy tính.","Mạng đặc biệt hỗ trợ kết nối các thiết bị trong nhà.","Website đặc biệt hỗ trợ tìm thông tin trên Internet."],"correctIndex":3,"explanation":"Đáp án đúng: Website đặc biệt hỗ trợ tìm thông tin trên Internet."},{"id":"47","topic":"OnTapCK1","lesson":"Bài 7","lessonNumber":7,"type":"mc","context":"","question":"Địa chỉ nào sau đây là địa chỉ của một máy tìm kiếm?","options":["www.google.com.","www.word.com.","www.paint.com.","www.excel.com."],"correctIndex":0,"explanation":"Đáp án đúng: www.google.com."},{"id":"48","topic":"OnTapCK1","lesson":"Bài 7","lessonNumber":7,"type":"mc","context":"","question":"Kết quả do máy tìm kiếm cung cấp thường là gì?","options":["Danh sách các thiết bị được kết nối vào Internet.","Danh sách các tệp được lưu trong bộ nhớ máy tính.","Danh sách các phần mềm đã cài đặt trên máy tính.","Danh sách liên kết đến các trang web chứa từ khóa."],"correctIndex":3,"explanation":"Đáp án đúng: Danh sách liên kết đến các trang web chứa từ khóa."},{"id":"49","topic":"OnTapCK1","lesson":"Bài 7","lessonNumber":7,"type":"mc","context":"","question":"Từ khóa tìm kiếm là gì?","options":["Một biểu tượng dùng để đóng cửa sổ trình duyệt.","Một mật khẩu dùng để đăng nhập vào một website.","Một từ hoặc cụm từ liên quan đến nội dung cần tìm.","Một địa chỉ dùng để mở trực tiếp một trang web."],"correctIndex":2,"explanation":"Đáp án đúng: Một từ hoặc cụm từ liên quan đến nội dung cần tìm."},{"id":"50","topic":"OnTapCK1","lesson":"Bài 7","lessonNumber":7,"type":"mc","context":"","question":"Muốn thu hẹp phạm vi tìm kiếm một cụm từ, em có thể đặt cụm từ đó trong dấu nào?","options":["Dấu ngoặc đơn.","Dấu ngoặc kép.","Dấu ngoặc vuông.","Dấu chấm phẩy."],"correctIndex":1,"explanation":"Đáp án đúng: Dấu ngoặc kép."},{"id":"51","topic":"OnTapCK1","lesson":"Bài 7","lessonNumber":7,"type":"mc","context":"","question":"Vì sao cần lựa chọn từ khóa phù hợp khi tìm kiếm?","options":["Để tìm thông tin nhanh và chính xác hơn.","Để thay đổi toàn bộ nội dung của các trang web.","Để làm tăng số lượng trang web trên Internet.","Để máy tính tự lưu mọi kết quả vào bộ nhớ."],"correctIndex":0,"explanation":"Đáp án đúng: Để tìm thông tin nhanh và chính xác hơn."},{"id":"52","topic":"OnTapCK1","lesson":"Bài 7","lessonNumber":7,"type":"mc","context":"","question":"So với từ khóa vai trò của tầng ozon, từ khóa \"vai trò của tầng ozon\" thường cho kết quả như thế nào?","options":["Có kết quả giống hệt và không thay đổi gì.","Không có kết quả vì chứa dấu ngoặc kép.","Có nhiều kết quả hơn và phạm vi rộng hơn.","Có ít kết quả hơn và phạm vi hẹp hơn."],"correctIndex":3,"explanation":"Đáp án đúng: Có ít kết quả hơn và phạm vi hẹp hơn."},{"id":"53","topic":"OnTapCK1","lesson":"Bài 7","lessonNumber":7,"type":"mc","context":"","question":"Vì sao không nên sử dụng ngay mọi thông tin xuất hiện trong kết quả tìm kiếm?","options":["Vì máy tìm kiếm không hiển thị được hình ảnh và video.","Vì kết quả đầu tiên luôn không liên quan đến từ khóa.","Vì cần chọn thông tin chính xác và phù hợp với yêu cầu.","Vì các trang web chỉ cung cấp nội dung dạng văn bản."],"correctIndex":2,"explanation":"Đáp án đúng: Vì cần chọn thông tin chính xác và phù hợp với yêu cầu."},{"id":"54","topic":"OnTapCK1","lesson":"Bài 7","lessonNumber":7,"type":"mc","context":"","question":"Minh cần tìm thông tin đúng chủ đề về Văn Miếu – Quốc Tử Giám. Từ khóa nào phù hợp nhất?","options":["Địa điểm du lịch nổi tiếng ở Việt Nam.","Văn Miếu.","Quốc Tử.","\"Văn Miếu – Quốc Tử Giám\"."],"correctIndex":3,"explanation":"Đáp án đúng: \"Văn Miếu – Quốc Tử Giám\"."},{"id":"55","topic":"OnTapCK1","lesson":"Bài 7","lessonNumber":7,"type":"mc","context":"","question":"Gia đình Lan chuẩn bị du lịch Hạ Long và cần biết thời tiết trong tuần. Lan nên sử dụng từ khóa nào?","options":["Thời tiết Hạ Long tuần này.","Các thành phố ven biển Việt Nam.","Danh lam thắng cảnh nổi tiếng.","Du lịch Việt Nam."],"correctIndex":0,"explanation":"Đáp án đúng: Thời tiết Hạ Long tuần này."},{"id":"56","topic":"OnTapCK1","lesson":"Bài 7","lessonNumber":7,"type":"mc","context":"","question":"An muốn sao chép một đoạn thông tin từ trang web vào tệp văn bản. Trình tự nào phù hợp?","options":["Mở tệp, nhấn Ctrl + V, chọn nội dung và nhấn Ctrl + C.","Mở tệp, nhấn Ctrl + C, chọn nội dung và nhấn Ctrl + V.","Chọn nội dung, nhấn Ctrl + C, mở tệp và nhấn Ctrl + V.","Chọn nội dung, nhấn Ctrl + V, mở tệp và nhấn Ctrl + C."],"correctIndex":2,"explanation":"Đáp án đúng: Chọn nội dung, nhấn Ctrl + C, mở tệp và nhấn Ctrl + V."},{"id":"57a","topic":"OnTapCK1","lesson":"Bài 6","lessonNumber":6,"type":"tf","context":"Hà truy cập website của một bảo tàng để xem thông tin về các hiện vật.","question":"Trình duyệt là phần mềm giúp Hà truy cập các trang web.","options":["Đúng","Sai"],"correctIndex":0,"explanation":"Đáp án đúng: Đúng"},{"id":"57b","topic":"OnTapCK1","lesson":"Bài 6","lessonNumber":6,"type":"tf","context":"Hà truy cập website của một bảo tàng để xem thông tin về các hiện vật.","question":"Website của bảo tàng có thể gồm nhiều trang web có nội dung liên quan.","options":["Đúng","Sai"],"correctIndex":0,"explanation":"Đáp án đúng: Đúng"},{"id":"57c","topic":"OnTapCK1","lesson":"Bài 6","lessonNumber":6,"type":"tf","context":"Hà truy cập website của một bảo tàng để xem thông tin về các hiện vật.","question":"Các liên kết trên trang web chỉ dùng để trang trí, không dẫn đến nội dung khác.","options":["Đúng","Sai"],"correctIndex":1,"explanation":"Đáp án đúng: Sai"},{"id":"57d","topic":"OnTapCK1","lesson":"Bài 6","lessonNumber":6,"type":"tf","context":"Hà truy cập website của một bảo tàng để xem thông tin về các hiện vật.","question":"Để mở lại nhanh trang giới thiệu hiện vật, Hà nên xóa dấu trang đã lưu.","options":["Đúng","Sai"],"correctIndex":1,"explanation":"Đáp án đúng: Sai"},{"id":"58a","topic":"OnTapCK1","lesson":"Bài 6","lessonNumber":6,"type":"tf","context":"Tuấn biết địa chỉ một website học tiếng Anh và muốn tìm bài luyện nghe.","question":"Microsoft Word là một trình duyệt web.","options":["Đúng","Sai"],"correctIndex":1,"explanation":"Đáp án đúng: Sai"},{"id":"58b","topic":"OnTapCK1","lesson":"Bài 6","lessonNumber":6,"type":"tf","context":"Tuấn biết địa chỉ một website học tiếng Anh và muốn tìm bài luyện nghe.","question":"Các trang siêu văn bản có thể chứa nhiều dạng dữ liệu và liên kết.","options":["Đúng","Sai"],"correctIndex":0,"explanation":"Đáp án đúng: Đúng"},{"id":"58c","topic":"OnTapCK1","lesson":"Bài 6","lessonNumber":6,"type":"tf","context":"Tuấn biết địa chỉ một website học tiếng Anh và muốn tìm bài luyện nghe.","question":"WWW là một thiết bị dùng để kết nối Internet.","options":["Đúng","Sai"],"correctIndex":1,"explanation":"Đáp án đúng: Sai"},{"id":"58d","topic":"OnTapCK1","lesson":"Bài 6","lessonNumber":6,"type":"tf","context":"Tuấn biết địa chỉ một website học tiếng Anh và muốn tìm bài luyện nghe.","question":"Tuấn có thể mở trình duyệt, nhập địa chỉ website rồi nhấn Enter.","options":["Đúng","Sai"],"correctIndex":0,"explanation":"Đáp án đúng: Đúng"},{"id":"59a","topic":"OnTapCK1","lesson":"Bài 7","lessonNumber":7,"type":"tf","context":"Nhóm của Bình cần tìm thông tin về cách phân loại rác tại nhà để làm bài thuyết trình.","question":"Máy tìm kiếm là website hỗ trợ tìm thông tin trên Internet.","options":["Đúng","Sai"],"correctIndex":0,"explanation":"Đáp án đúng: Đúng"},{"id":"59b","topic":"OnTapCK1","lesson":"Bài 7","lessonNumber":7,"type":"tf","context":"Nhóm của Bình cần tìm thông tin về cách phân loại rác tại nhà để làm bài thuyết trình.","question":"Từ khóa không liên quan đến chủ đề vẫn giúp tìm chính xác nội dung cần thiết.","options":["Đúng","Sai"],"correctIndex":1,"explanation":"Đáp án đúng: Sai"},{"id":"59c","topic":"OnTapCK1","lesson":"Bài 7","lessonNumber":7,"type":"tf","context":"Nhóm của Bình cần tìm thông tin về cách phân loại rác tại nhà để làm bài thuyết trình.","question":"Nhóm cần đọc và lựa chọn thông tin phù hợp trước khi sử dụng.","options":["Đúng","Sai"],"correctIndex":0,"explanation":"Đáp án đúng: Đúng"},{"id":"59d","topic":"OnTapCK1","lesson":"Bài 7","lessonNumber":7,"type":"tf","context":"Nhóm của Bình cần tìm thông tin về cách phân loại rác tại nhà để làm bài thuyết trình.","question":"Từ khóa “các món ăn ngon” phù hợp nhất với nhiệm vụ của nhóm.","options":["Đúng","Sai"],"correctIndex":1,"explanation":"Đáp án đúng: Sai"},{"id":"60a","topic":"OnTapCK1","lesson":"Bài 7","lessonNumber":7,"type":"tf","context":"Linh cần tìm và lưu hình ảnh về các loài động vật quý hiếm để làm bài tập.","question":"Google là một máy tìm kiếm thông dụng.","options":["Đúng","Sai"],"correctIndex":0,"explanation":"Đáp án đúng: Đúng"},{"id":"60b","topic":"OnTapCK1","lesson":"Bài 7","lessonNumber":7,"type":"tf","context":"Linh cần tìm và lưu hình ảnh về các loài động vật quý hiếm để làm bài tập.","question":"Đặt một cụm từ trong dấu ngoặc kép thường làm phạm vi tìm kiếm rộng hơn.","options":["Đúng","Sai"],"correctIndex":1,"explanation":"Đáp án đúng: Sai"},{"id":"60c","topic":"OnTapCK1","lesson":"Bài 7","lessonNumber":7,"type":"tf","context":"Linh cần tìm và lưu hình ảnh về các loài động vật quý hiếm để làm bài tập.","question":"Chọn mục Hình ảnh giúp lọc kết quả theo dạng thông tin cần tìm.","options":["Đúng","Sai"],"correctIndex":0,"explanation":"Đáp án đúng: Đúng"},{"id":"60d","topic":"OnTapCK1","lesson":"Bài 7","lessonNumber":7,"type":"tf","context":"Linh cần tìm và lưu hình ảnh về các loài động vật quý hiếm để làm bài tập.","question":"Linh có thể nháy phải vào ảnh và chọn “Lưu hình ảnh thành...” để lưu ảnh.","options":["Đúng","Sai"],"correctIndex":0,"explanation":"Đáp án đúng: Đúng"}];
+const QUESTION_BANK = [{"id":"1","topic":"OnTapCK1","lesson":"Bài 1","lessonNumber":1,"type":"mc","context":"","question":"Thông tin được hiểu là gì?","options":["Những hiểu biết của con người về thế giới xung quanh và chính mình.","Những con số được con người ghi lại trong các bảng thống kê hằng ngày.","Những âm thanh được truyền từ thiết bị này sang một thiết bị khác.","Những hình ảnh được lưu trữ bằng các thiết bị điện tử trong máy tính."],"correctIndex":0,"explanation":"Thông tin là những hiểu biết giúp em nhận thức về sự vật và đưa ra quyết định.","difficulty":"NB"},{"id":"2","topic":"OnTapCK1","lesson":"Bài 1","lessonNumber":1,"type":"mc","context":"","question":"Dữ liệu là gì?","options":["Những kết luận con người rút ra sau khi quan sát sự vật.","Những quyết định được con người đưa ra trong các hoạt động hằng ngày.","Những gì con người tiếp nhận để có được thông tin.","Những hiểu biết đã được con người ghi nhớ trong thời gian dài."],"correctIndex":2,"explanation":"Dữ liệu là chữ, số, hình ảnh hoặc âm thanh mà em tiếp nhận để có được thông tin.","difficulty":"NB"},{"id":"3","topic":"OnTapCK1","lesson":"Bài 1","lessonNumber":1,"type":"mc","context":"","question":"Vật mang tin là gì?","options":["Phương tiện dùng để lưu trữ và truyền tải thông tin.","Phương tiện giúp con người trực tiếp đưa ra mọi quyết định.","Công cụ chỉ dùng để tạo ra âm thanh và hình ảnh.","Thiết bị chỉ dùng để thực hiện những phép tính phức tạp."],"correctIndex":0,"explanation":"Vật mang tin giữ hoặc truyền thông tin, chẳng hạn giấy, sách hay thẻ nhớ.","difficulty":"NB"},{"id":"4","topic":"OnTapCK1","lesson":"Bài 1","lessonNumber":1,"type":"mc","context":"","question":"Đối tượng nào sau đây là một vật mang tin?","options":["Một ý nghĩ vừa xuất hiện trong đầu của học sinh.","Một quyết định được đưa ra sau khi thảo luận nhóm.","Một tờ giấy có ghi nội dung thông báo của lớp.","Một hiểu biết được rút ra từ việc quan sát thời tiết."],"correctIndex":2,"explanation":"Tờ giấy mang nội dung thông báo nên là một vật mang tin.","difficulty":"NB"},{"id":"5","topic":"OnTapCK1","lesson":"Bài 1","lessonNumber":1,"type":"mc","context":"","question":"An nghe mẹ nói “Trời sắp mưa đấy nhé” rồi quay vào lấy ô. Điều này cho thấy gì?","options":["Mọi thông tin đều được con người tiếp nhận bằng thị giác.","Thông tin có thể làm thay đổi hành động của con người.","Vật mang tin luôn quyết định thay cho người tiếp nhận.","Dữ liệu chỉ có thể được truyền đạt bằng văn bản viết."],"correctIndex":1,"explanation":"An biết trời sắp mưa nên thay đổi hành động: lấy ô để tránh mưa.","difficulty":"TH"},{"id":"6","topic":"OnTapCK1","lesson":"Bài 2","lessonNumber":2,"type":"mc","context":"","question":"Quá trình xử lí thông tin gồm bao nhiêu hoạt động cơ bản?","options":["Năm hoạt động cơ bản.","Bốn hoạt động cơ bản.","Hai hoạt động cơ bản.","Ba hoạt động cơ bản."],"correctIndex":1,"explanation":"Bốn hoạt động là thu nhận, lưu trữ, xử lí và truyền thông tin.","difficulty":"NB"},{"id":"7","topic":"OnTapCK1","lesson":"Bài 2","lessonNumber":2,"type":"mc","context":"","question":"Thiết bị nào sau đây là thiết bị vào của máy tính?","options":["Máy in.","Màn hình.","Loa ngoài.","Bàn phím."],"correctIndex":3,"explanation":"Bàn phím đưa chữ, số và lệnh vào máy tính.","difficulty":"NB"},{"id":"8","topic":"OnTapCK1","lesson":"Bài 2","lessonNumber":2,"type":"mc","context":"","question":"Vì sao việc nghe tiếng trống báo vào lớp thuộc hoạt động thu nhận thông tin?","options":["Vì tai tiếp nhận âm thanh từ bên ngoài.","Vì học sinh phân tích ý nghĩa của tiếng trống.","Vì học sinh kể lại tiếng trống cho người khác.","Vì não ghi nhớ âm thanh trong thời gian dài."],"correctIndex":0,"explanation":"Tai thu nhận âm thanh tiếng trống từ môi trường bên ngoài.","difficulty":"TH"},{"id":"9","topic":"OnTapCK1","lesson":"Bài 2","lessonNumber":2,"type":"mc","context":"","question":"Vì sao việc ghi bài học vào vở thuộc hoạt động lưu trữ thông tin?","options":["Vì nội dung được giữ lại trên vật mang tin.","Vì học sinh phân tích nội dung của bài học.","Vì học sinh tiếp nhận chữ viết bằng mắt.","Vì bài học được truyền đến nhiều người khác."],"correctIndex":0,"explanation":"Vở giữ lại nội dung bài học để em có thể đọc lại.","difficulty":"TH"},{"id":"10","topic":"OnTapCK1","lesson":"Bài 2","lessonNumber":2,"type":"mc","context":"","question":"Khoa muốn nhập một đoạn văn vào máy tính, lưu lại rồi in ra giấy. Các thiết bị cần dùng theo thứ tự là gì?","options":["Máy in, bàn phím, bộ nhớ.","Bàn phím, bộ nhớ, máy in.","Bộ nhớ, máy in, bàn phím.","Màn hình, bộ xử lí, máy quét."],"correctIndex":1,"explanation":"Bàn phím nhập văn bản, bộ nhớ lưu văn bản, máy in đưa văn bản ra giấy.","difficulty":"VD"},{"id":"11","topic":"OnTapCK1","lesson":"Bài 3","lessonNumber":3,"type":"mc","context":"","question":"Máy tính thông dụng hiện nay sử dụng hai kí hiệu nào để biểu diễn thông tin?","options":["Kí hiệu 2 và 3.","Kí hiệu 1 và 2.","Kí hiệu 8 và 9.","Kí hiệu 0 và 1."],"correctIndex":3,"explanation":"Máy tính biểu diễn thông tin bằng hai kí hiệu nhị phân 0 và 1.","difficulty":"NB"},{"id":"12","topic":"OnTapCK1","lesson":"Bài 3","lessonNumber":3,"type":"mc","context":"","question":"Một byte gồm bao nhiêu bit?","options":["4 bit.","2 bit.","8 bit.","16 bit."],"correctIndex":2,"explanation":"Mỗi byte gồm 8 bit.","difficulty":"NB"},{"id":"13","topic":"OnTapCK1","lesson":"Bài 3","lessonNumber":3,"type":"mc","context":"","question":"Một kilobyte bằng bao nhiêu byte?","options":["1024 byte.","100 byte.","2048 byte.","512 byte."],"correctIndex":0,"explanation":"Theo quy ước dùng trong bài học, 1 KB = 1024 byte.","difficulty":"NB"},{"id":"14","topic":"OnTapCK1","lesson":"Bài 3","lessonNumber":3,"type":"mc","context":"","question":"Một megabyte bằng bao nhiêu kilobyte?","options":["1024 KB.","1000 KB.","4096 KB.","2048 KB."],"correctIndex":0,"explanation":"Theo quy ước dùng trong bài học, 1 MB = 1024 KB.","difficulty":"NB"},{"id":"15","topic":"OnTapCK1","lesson":"Bài 3","lessonNumber":3,"type":"mc","context":"","question":"Thứ tự nào sắp xếp các đơn vị đo dung lượng từ nhỏ đến lớn?","options":["B, KB, MB, GB, TB.","TB, GB, MB, KB, B.","KB, B, MB, TB, GB.","MB, KB, B, GB, TB."],"correctIndex":0,"explanation":"Thứ tự tăng dần là byte, kilobyte, megabyte, gigabyte, terabyte.","difficulty":"NB"},{"id":"16","topic":"OnTapCK1","lesson":"Bài 3","lessonNumber":3,"type":"mc","context":"","question":"Một tệp văn bản có dung lượng 2 KB. Tệp đó tương đương bao nhiêu byte?","options":["1024 byte.","2048 byte.","3072 byte.","4096 byte."],"correctIndex":1,"explanation":"2 KB = 2 × 1024 = 2048 byte theo quy ước của bài học.","difficulty":"VD"},{"id":"17","topic":"OnTapCK1","lesson":"Bài 3","lessonNumber":3,"type":"mc","context":"","question":"Một thư mục có dung lượng 4 MB. Thư mục đó tương đương bao nhiêu kilobyte?","options":["2048 KB.","3072 KB.","4096 KB.","1024 KB."],"correctIndex":2,"explanation":"4 MB = 4 × 1024 = 4096 KB theo quy ước của bài học.","difficulty":"VD"},{"id":"18","topic":"OnTapCK1","lesson":"Bài 3","lessonNumber":3,"type":"mc","context":"","question":"Điện thoại còn trống 8 GB. Mỗi bài hát dài 6 phút và mỗi phút chiếm khoảng 1 MB. Điện thoại lưu được nhiều nhất khoảng bao nhiêu bài hát?","options":["1365 bài.","1024 bài.","2048 bài.","682 bài."],"correctIndex":0,"explanation":"8 GB = 8192 MB. Mỗi bài hát cần 6 MB; 8192 chia 6 được 1365 bài trọn vẹn.","difficulty":"VD"},{"id":"19","topic":"OnTapCK1","lesson":"Bài 4","lessonNumber":4,"type":"mc","context":"","question":"Mạng máy tính được tạo thành như thế nào?","options":["Hai hay nhiều máy tính và thiết bị được kết nối với nhau.","Nhiều máy tính sử dụng những phần mềm hoàn toàn khác nhau.","Nhiều thiết bị điện được cấp nguồn từ cùng một ổ cắm.","Hai hay nhiều máy tính hoạt động riêng biệt không trao đổi dữ liệu."],"correctIndex":0,"explanation":"Mạng máy tính gồm các máy tính và thiết bị được kết nối để trao đổi dữ liệu.","difficulty":"NB"},{"id":"20","topic":"OnTapCK1","lesson":"Bài 4","lessonNumber":4,"type":"mc","context":"","question":"Lợi ích nào sau đây thuộc về mạng máy tính?","options":["Cho phép người dùng trao đổi và chia sẻ dữ liệu.","Giúp các thiết bị tự sửa chữa khi xảy ra hỏng hóc.","Giúp máy tính hoạt động mà không cần nguồn điện.","Làm cho mọi máy tính có cấu hình hoàn toàn giống nhau."],"correctIndex":0,"explanation":"Mạng giúp nhiều thiết bị trao đổi thông tin và dùng chung tài nguyên.","difficulty":"NB"},{"id":"21","topic":"OnTapCK1","lesson":"Bài 4","lessonNumber":4,"type":"mc","context":"","question":"Thành phần nào sau đây là thiết bị đầu cuối của mạng?","options":["Máy tính để bàn.","Bộ định tuyến.","Đường truyền dữ liệu.","Bộ chuyển mạch."],"correctIndex":0,"explanation":"Máy tính để bàn là thiết bị đầu cuối có thể gửi và nhận dữ liệu.","difficulty":"NB"},{"id":"22","topic":"OnTapCK1","lesson":"Bài 4","lessonNumber":4,"type":"mc","context":"","question":"Thiết bị nào sau đây thuộc nhóm thiết bị kết nối mạng?","options":["Bộ chuyển mạch.","Điện thoại thông minh.","Máy tính xách tay.","Máy quét tài liệu."],"correctIndex":0,"explanation":"Bộ chuyển mạch liên kết các thiết bị trong mạng.","difficulty":"NB"},{"id":"23","topic":"OnTapCK1","lesson":"Bài 4","lessonNumber":4,"type":"mc","context":"","question":"Điểm khác nhau chính giữa thiết bị đầu cuối và thiết bị kết nối là gì?","options":["Thiết bị kết nối chỉ dùng để lưu trữ các tệp dữ liệu.","Thiết bị đầu cuối gửi nhận dữ liệu, thiết bị kết nối liên kết chúng.","Thiết bị đầu cuối luôn có kích thước lớn hơn thiết bị kết nối.","Thiết bị đầu cuối chỉ hoạt động trong mạng có dây cố định."],"correctIndex":1,"explanation":"Thiết bị đầu cuối gửi nhận dữ liệu; thiết bị kết nối giúp chúng liên lạc.","difficulty":"TH"},{"id":"24","topic":"OnTapCK1","lesson":"Bài 4","lessonNumber":4,"type":"mc","context":"","question":"Vì sao kết nối không dây thuận tiện với máy tính xách tay và điện thoại?","options":["Vì thiết bị không cần phần mềm để truyền và nhận dữ liệu.","Vì thiết bị có thể di chuyển mà vẫn duy trì kết nối.","Vì thiết bị không cần dùng pin hoặc nguồn điện khi hoạt động.","Vì kết nối không dây luôn nhanh hơn mọi kết nối có dây."],"correctIndex":1,"explanation":"Wi-Fi cho phép thiết bị di chuyển trong vùng phủ sóng mà không cần cắm dây mạng.","difficulty":"TH"},{"id":"25","topic":"OnTapCK1","lesson":"Bài 4","lessonNumber":4,"type":"mc","context":"","question":"Vì sao việc lắp đặt mạng không dây thường dễ dàng hơn mạng có dây?","options":["Vì mạng không dây không cần bất kì thiết bị kết nối nào.","Vì mạng không dây không bao giờ gặp sự cố truyền dữ liệu.","Vì không phải đi dây và khoan đục tường.","Vì mạng không dây không cần thiết lập phần mềm điều khiển."],"correctIndex":2,"explanation":"Mạng không dây giảm nhu cầu kéo dây tới từng thiết bị.","difficulty":"TH"},{"id":"26","topic":"OnTapCK1","lesson":"Bài 4","lessonNumber":4,"type":"mc","context":"","question":"Gia đình có hai điện thoại và một máy tính xách tay cùng truy cập Internet. Thiết bị kết nối phù hợp là gì?","options":["Bộ định tuyến không dây cung cấp kết nối Wi-Fi.","Máy in dùng chung nhưng không có đường truyền mạng.","Máy quét kết nối với từng thiết bị bằng cáp riêng.","Bộ chuyển mạch chỉ hỗ trợ kết nối bằng dây dẫn."],"correctIndex":0,"explanation":"Bộ định tuyến Wi-Fi giúp nhiều thiết bị không dây cùng kết nối mạng.","difficulty":"VD"},{"id":"27","topic":"OnTapCK1","lesson":"Bài 5","lessonNumber":5,"type":"mc","context":"","question":"Internet là gì?","options":["Mạng kết nối các máy tính trong một cơ quan.","Mạng kết nối các thiết bị trong một gia đình.","Mạng liên kết các mạng máy tính trên toàn thế giới.","Mạng kết nối các máy tính trong một phòng học."],"correctIndex":2,"explanation":"Internet liên kết các mạng máy tính trên phạm vi toàn cầu.","difficulty":"NB"},{"id":"28","topic":"OnTapCK1","lesson":"Bài 5","lessonNumber":5,"type":"mc","context":"","question":"Dịch vụ nào sau đây được cung cấp trên Internet?","options":["Sửa chữa bàn phím bị hỏng.","Bảo dưỡng phần cứng máy tính.","Thay thế màn hình máy tính.","Thư điện tử."],"correctIndex":3,"explanation":"Thư điện tử cho phép gửi và nhận thư qua Internet.","difficulty":"NB"},{"id":"29","topic":"OnTapCK1","lesson":"Bài 5","lessonNumber":5,"type":"mc","context":"","question":"Đặc điểm nào cho thấy Internet được sử dụng ở hầu hết các quốc gia?","options":["Tính đa dạng.","Tính lưu trữ.","Tính cập nhật.","Tính toàn cầu."],"correctIndex":3,"explanation":"Internet kết nối nhiều quốc gia, thể hiện tính toàn cầu.","difficulty":"NB"},{"id":"30","topic":"OnTapCK1","lesson":"Bài 5","lessonNumber":5,"type":"mc","context":"","question":"Internet không thuộc quyền sở hữu riêng của tổ chức hoặc cá nhân nào thể hiện đặc điểm gì?","options":["Tính toàn cầu.","Tính không chủ sở hữu.","Tính dễ tiếp cận.","Tính tương tác."],"correctIndex":1,"explanation":"Không một cá nhân hay tổ chức duy nhất sở hữu toàn bộ Internet.","difficulty":"NB"},{"id":"31","topic":"OnTapCK1","lesson":"Bài 5","lessonNumber":5,"type":"mc","context":"","question":"Tình huống nào thể hiện tính tương tác của Internet?","options":["Đọc một cuốn sách đã được in trên giấy.","Nghe chương trình phát thanh theo lịch cố định.","Xem một tấm áp phích treo trong lớp học.","Gửi tin nhắn và nhận phản hồi ngay sau đó."],"correctIndex":3,"explanation":"Gửi tin nhắn và nhận phản hồi thể hiện sự trao đổi hai chiều.","difficulty":"TH"},{"id":"32","topic":"OnTapCK1","lesson":"Bài 5","lessonNumber":5,"type":"mc","context":"","question":"Việc các trang tin thường xuyên bổ sung nội dung mới thể hiện đặc điểm nào?","options":["Tính tương tác.","Tính ẩn danh.","Tính cập nhật.","Tính lưu trữ."],"correctIndex":2,"explanation":"Nội dung mới được bổ sung thường xuyên thể hiện tính cập nhật.","difficulty":"TH"},{"id":"33","topic":"OnTapCK1","lesson":"Bài 5","lessonNumber":5,"type":"mc","context":"","question":"Nhóm của Minh cần hoàn thành bài thuyết trình khi các thành viên ở xa nhau. Phương án nào hiệu quả nhất?","options":["Chờ đến khi mọi thành viên gặp trực tiếp.","Họp trực tuyến và chia sẻ tài liệu qua Internet.","Gửi bản viết tay qua đường bưu điện từng ngày.","Mỗi người làm riêng mà không trao đổi nội dung."],"correctIndex":1,"explanation":"Họp trực tuyến và chia sẻ tệp giúp các thành viên ở xa cùng làm việc.","difficulty":"VD"},{"id":"34","topic":"OnTapCK1","lesson":"Bài 5","lessonNumber":5,"type":"mc","context":"","question":"Lan muốn tìm tài liệu về bảo vệ môi trường để làm bài tập. Lan nên thực hiện cách nào?","options":["Chỉ hỏi một người bạn rồi sử dụng ngay.","Tìm kiếm và lựa chọn tài liệu phù hợp trên Internet.","Chọn ngẫu nhiên một bài viết không rõ nội dung.","Sao chép toàn bộ tài liệu đầu tiên tìm thấy."],"correctIndex":1,"explanation":"Tìm kiếm trên Internet rồi chọn tài liệu phù hợp giúp Lan chuẩn bị bài tập.","difficulty":"VD"},{"id":"35","topic":"OnTapCK1","lesson":"Bài 6","lessonNumber":6,"type":"mc","context":"","question":"World Wide Web còn được gọi là gì?","options":["Mạng máy tính gia đình.","Mạng thiết bị không dây.","Mạng thông tin toàn cầu.","Mạng lưu trữ dữ liệu."],"correctIndex":2,"explanation":"WWW là viết tắt của World Wide Web, tức mạng thông tin toàn cầu.","difficulty":"NB"},{"id":"36","topic":"OnTapCK1","lesson":"Bài 6","lessonNumber":6,"type":"mc","context":"","question":"Trang siêu văn bản là trang văn bản có đặc điểm nào?","options":["Chỉ chứa văn bản và không có hình ảnh.","Chứa dữ liệu nhưng không có liên kết.","Chỉ chứa âm thanh và các đoạn video.","Chứa nhiều dạng dữ liệu và các liên kết."],"correctIndex":3,"explanation":"Siêu văn bản có thể kết hợp chữ, hình ảnh, âm thanh và liên kết.","difficulty":"NB"},{"id":"37","topic":"OnTapCK1","lesson":"Bài 6","lessonNumber":6,"type":"mc","context":"","question":"Website là gì?","options":["Tập hợp các trang web có nội dung liên quan.","Một phần mềm được dùng để soạn văn bản.","Một trang văn bản được lưu trong máy tính.","Tập hợp các thiết bị được kết nối Internet."],"correctIndex":0,"explanation":"Website tập hợp nhiều trang web liên quan.","difficulty":"NB"},{"id":"38","topic":"OnTapCK1","lesson":"Bài 6","lessonNumber":6,"type":"mc","context":"","question":"Trang được mở ra đầu tiên khi truy cập một website gọi là gì?","options":["Trang tìm kiếm.","Trang liên kết.","Trang chủ.","Trang địa chỉ."],"correctIndex":2,"explanation":"Trang chủ là trang chính của website, thường được mở khi truy cập địa chỉ chính.","difficulty":"NB"},{"id":"39","topic":"OnTapCK1","lesson":"Bài 6","lessonNumber":6,"type":"mc","context":"","question":"Phần mềm giúp người dùng truy cập các trang web được gọi là gì?","options":["Trình quản lí tệp.","Trình duyệt.","Trình soạn thảo.","Trình chiếu."],"correctIndex":1,"explanation":"Trình duyệt là phần mềm mở và hiển thị các trang web.","difficulty":"NB"},{"id":"40","topic":"OnTapCK1","lesson":"Bài 6","lessonNumber":6,"type":"mc","context":"","question":"Phần mềm nào sau đây là một trình duyệt web?","options":["Microsoft Word.","Microsoft Excel.","Google Chrome.","Microsoft Paint."],"correctIndex":2,"explanation":"Google Chrome là trình duyệt web, không phải tên của hệ điều hành.","difficulty":"NB"},{"id":"41","topic":"OnTapCK1","lesson":"Bài 6","lessonNumber":6,"type":"mc","context":"","question":"Điểm khác nhau giữa trang web và website là gì?","options":["Trang web gồm nhiều trang, website chỉ có một trang.","Trang web là địa chỉ, website là thiết bị kết nối mạng.","Trang web là một trang, website gồm nhiều trang liên quan.","Trang web là trình duyệt, website là phần mềm soạn thảo."],"correctIndex":2,"explanation":"Một trang web là một trang; website là tập hợp các trang liên quan.","difficulty":"TH"},{"id":"42","topic":"OnTapCK1","lesson":"Bài 6","lessonNumber":6,"type":"mc","context":"","question":"Các liên kết trên trang web có chức năng gì?","options":["Chỉ dẫn đến nội dung hoặc trang web khác.","Ngăn người dùng chuyển sang các trang web khác.","Lưu toàn bộ nội dung trang web vào máy tính.","Thay đổi địa chỉ của website đang được truy cập."],"correctIndex":0,"explanation":"Liên kết đưa người dùng tới vị trí hoặc nội dung khác.","difficulty":"NB"},{"id":"43","topic":"OnTapCK1","lesson":"Bài 6","lessonNumber":6,"type":"mc","context":"","question":"Muốn truy cập một trang web đã biết địa chỉ, em nên thực hiện thao tác nào?","options":["Mở trình duyệt, nhập từ khóa rồi tắt trình duyệt.","Mở phần mềm soạn thảo, nhập địa chỉ rồi lưu tệp.","Mở trình duyệt, nhập địa chỉ rồi nhấn Enter.","Mở thư mục máy tính, nhập địa chỉ rồi nhấn Delete."],"correctIndex":2,"explanation":"Nhập địa chỉ vào thanh địa chỉ của trình duyệt rồi nhấn Enter để truy cập.","difficulty":"NB"},{"id":"44","topic":"OnTapCK1","lesson":"Bài 6","lessonNumber":6,"type":"mc","context":"","question":"Minh đang xem trang thời tiết và muốn đọc một bản tin chi tiết. Minh nên làm gì?","options":["Đóng trình duyệt rồi khởi động lại máy tính.","Nháy chuột vào liên kết của bản tin cần đọc.","Lưu trang chủ rồi ngắt kết nối Internet.","Nhập lại địa chỉ trang chủ vào ô tìm kiếm."],"correctIndex":1,"explanation":"Nháy vào liên kết bản tin để mở nội dung chi tiết.","difficulty":"VD"},{"id":"45","topic":"OnTapCK1","lesson":"Bài 6","lessonNumber":6,"type":"mc","context":"","question":"Lan thường xuyên truy cập một website học tập. Để mở lại nhanh chóng, Lan nên làm gì?","options":["Chụp ảnh màn hình của trang web mỗi lần xem.","Nhập lại địa chỉ bằng phần mềm soạn thảo.","Lưu địa chỉ trang web vào thanh Bookmark.","Ghi nhớ toàn bộ nội dung của trang web."],"correctIndex":2,"explanation":"Dấu trang lưu địa chỉ để em mở lại nhanh mà không cần gõ lại.","difficulty":"VD"},{"id":"46","topic":"OnTapCK1","lesson":"Bài 7","lessonNumber":7,"type":"mc","context":"","question":"Máy tìm kiếm là gì?","options":["Phần mềm đặc biệt hỗ trợ soạn văn bản trên máy tính.","Thiết bị đặc biệt hỗ trợ lưu dữ liệu trong máy tính.","Mạng đặc biệt hỗ trợ kết nối các thiết bị trong nhà.","Website đặc biệt hỗ trợ tìm thông tin trên Internet."],"correctIndex":3,"explanation":"Máy tìm kiếm giúp tìm thông tin trên Internet bằng từ khóa.","difficulty":"NB"},{"id":"47","topic":"OnTapCK1","lesson":"Bài 7","lessonNumber":7,"type":"mc","context":"","question":"Địa chỉ nào sau đây là địa chỉ của một máy tìm kiếm?","options":["www.google.com.","www.word.com.","www.paint.com.","www.excel.com."],"correctIndex":0,"explanation":"www.google.com là địa chỉ của dịch vụ tìm kiếm Google.","difficulty":"NB"},{"id":"48","topic":"OnTapCK1","lesson":"Bài 7","lessonNumber":7,"type":"mc","context":"","question":"Kết quả do máy tìm kiếm cung cấp thường là gì?","options":["Danh sách các thiết bị được kết nối vào Internet.","Danh sách các tệp được lưu trong bộ nhớ máy tính.","Danh sách các phần mềm đã cài đặt trên máy tính.","Danh sách liên kết đến các trang web chứa từ khóa."],"correctIndex":3,"explanation":"Kết quả tìm kiếm thường gồm các liên kết tới nội dung liên quan từ khóa.","difficulty":"NB"},{"id":"49","topic":"OnTapCK1","lesson":"Bài 7","lessonNumber":7,"type":"mc","context":"","question":"Từ khóa tìm kiếm là gì?","options":["Một biểu tượng dùng để đóng cửa sổ trình duyệt.","Một mật khẩu dùng để đăng nhập vào một website.","Một từ hoặc cụm từ liên quan đến nội dung cần tìm.","Một địa chỉ dùng để mở trực tiếp một trang web."],"correctIndex":2,"explanation":"Từ khóa là từ hoặc cụm từ mô tả thông tin em muốn tìm.","difficulty":"NB"},{"id":"50","topic":"OnTapCK1","lesson":"Bài 7","lessonNumber":7,"type":"mc","context":"","question":"Muốn thu hẹp phạm vi tìm kiếm một cụm từ, em có thể đặt cụm từ đó trong dấu nào?","options":["Dấu ngoặc đơn.","Dấu ngoặc kép.","Dấu ngoặc vuông.","Dấu chấm phẩy."],"correctIndex":1,"explanation":"Dấu ngoặc kép yêu cầu tìm cụm từ theo thứ tự gần hoặc đúng nguyên văn.","difficulty":"NB"},{"id":"51","topic":"OnTapCK1","lesson":"Bài 7","lessonNumber":7,"type":"mc","context":"","question":"Vì sao cần lựa chọn từ khóa phù hợp khi tìm kiếm?","options":["Để tìm thông tin nhanh và chính xác hơn.","Để thay đổi toàn bộ nội dung của các trang web.","Để làm tăng số lượng trang web trên Internet.","Để máy tính tự lưu mọi kết quả vào bộ nhớ."],"correctIndex":0,"explanation":"Từ khóa sát chủ đề giúp giảm kết quả không liên quan.","difficulty":"TH"},{"id":"52","topic":"OnTapCK1","lesson":"Bài 7","lessonNumber":7,"type":"mc","context":"","question":"So với từ khóa vai trò của tầng ozon, từ khóa \"vai trò của tầng ozon\" thường cho kết quả như thế nào?","options":["Có kết quả giống hệt và không thay đổi gì.","Không có kết quả vì chứa dấu ngoặc kép.","Có nhiều kết quả hơn và phạm vi rộng hơn.","Có ít kết quả hơn và phạm vi hẹp hơn."],"correctIndex":3,"explanation":"Dấu ngoặc kép thường giới hạn kết quả vào cụm từ chính xác hơn.","difficulty":"TH"},{"id":"53","topic":"OnTapCK1","lesson":"Bài 7","lessonNumber":7,"type":"mc","context":"","question":"Vì sao không nên sử dụng ngay mọi thông tin xuất hiện trong kết quả tìm kiếm?","options":["Vì máy tìm kiếm không hiển thị được hình ảnh và video.","Vì kết quả đầu tiên luôn không liên quan đến từ khóa.","Vì cần chọn thông tin chính xác và phù hợp với yêu cầu.","Vì các trang web chỉ cung cấp nội dung dạng văn bản."],"correctIndex":2,"explanation":"Không phải mọi kết quả đều đúng hoặc phù hợp; cần kiểm tra trước khi dùng.","difficulty":"TH"},{"id":"54","topic":"OnTapCK1","lesson":"Bài 7","lessonNumber":7,"type":"mc","context":"","question":"Minh cần tìm thông tin đúng chủ đề về Văn Miếu – Quốc Tử Giám. Từ khóa nào phù hợp nhất?","options":["Địa điểm du lịch nổi tiếng ở Việt Nam.","Văn Miếu.","Quốc Tử.","\"Văn Miếu – Quốc Tử Giám\"."],"correctIndex":3,"explanation":"Cụm từ trong ngoặc kép giúp tập trung vào tên Văn Miếu – Quốc Tử Giám.","difficulty":"VD"},{"id":"55","topic":"OnTapCK1","lesson":"Bài 7","lessonNumber":7,"type":"mc","context":"","question":"Gia đình Lan chuẩn bị du lịch Hạ Long và cần biết thời tiết trong tuần. Lan nên sử dụng từ khóa nào?","options":["Thời tiết Hạ Long tuần này.","Các thành phố ven biển Việt Nam.","Danh lam thắng cảnh nổi tiếng.","Du lịch Việt Nam."],"correctIndex":0,"explanation":"Từ khóa cần chứa địa điểm Hạ Long và khoảng thời gian cần tìm.","difficulty":"VD"},{"id":"56","topic":"OnTapCK1","lesson":"Bài 7","lessonNumber":7,"type":"mc","context":"","question":"An muốn sao chép một đoạn thông tin từ trang web vào tệp văn bản. Trình tự nào phù hợp?","options":["Mở tệp, nhấn Ctrl + V, chọn nội dung và nhấn Ctrl + C.","Mở tệp, nhấn Ctrl + C, chọn nội dung và nhấn Ctrl + V.","Chọn nội dung, nhấn Ctrl + C, mở tệp và nhấn Ctrl + V.","Chọn nội dung, nhấn Ctrl + V, mở tệp và nhấn Ctrl + C."],"correctIndex":2,"explanation":"Ctrl + C sao chép phần đã chọn, Ctrl + V dán vào tệp văn bản.","difficulty":"VD"},{"id":"57a","topic":"OnTapCK1","lesson":"Bài 6","lessonNumber":6,"type":"tf","context":"Hà truy cập website của một bảo tàng để xem thông tin về các hiện vật.","question":"Trình duyệt là phần mềm giúp Hà truy cập các trang web.","options":["Đúng","Sai"],"correctIndex":0,"explanation":"Trình duyệt giúp mở các trang web của bảo tàng.","difficulty":"NB"},{"id":"57b","topic":"OnTapCK1","lesson":"Bài 6","lessonNumber":6,"type":"tf","context":"Hà truy cập website của một bảo tàng để xem thông tin về các hiện vật.","question":"Website của bảo tàng có thể gồm nhiều trang web có nội dung liên quan.","options":["Đúng","Sai"],"correctIndex":0,"explanation":"Website có thể gồm các trang giới thiệu hiện vật, lịch mở cửa và nội dung khác.","difficulty":"NB"},{"id":"57c","topic":"OnTapCK1","lesson":"Bài 6","lessonNumber":6,"type":"tf","context":"Hà truy cập website của một bảo tàng để xem thông tin về các hiện vật.","question":"Các liên kết trên trang web chỉ dùng để trang trí, không dẫn đến nội dung khác.","options":["Đúng","Sai"],"correctIndex":1,"explanation":"Liên kết có chức năng dẫn tới nội dung khác, không chỉ để trang trí.","difficulty":"NB"},{"id":"57d","topic":"OnTapCK1","lesson":"Bài 6","lessonNumber":6,"type":"tf","context":"Hà truy cập website của một bảo tàng để xem thông tin về các hiện vật.","question":"Để mở lại nhanh trang giới thiệu hiện vật, Hà nên xóa dấu trang đã lưu.","options":["Đúng","Sai"],"correctIndex":1,"explanation":"Giữ hoặc thêm dấu trang mới giúp mở lại nhanh; xóa dấu trang không giúp việc đó.","difficulty":"VD"},{"id":"58a","topic":"OnTapCK1","lesson":"Bài 6","lessonNumber":6,"type":"tf","context":"Tuấn biết địa chỉ một website học tiếng Anh và muốn tìm bài luyện nghe.","question":"Microsoft Word là một trình duyệt web.","options":["Đúng","Sai"],"correctIndex":1,"explanation":"Word là phần mềm soạn thảo văn bản, không phải trình duyệt.","difficulty":"NB"},{"id":"58b","topic":"OnTapCK1","lesson":"Bài 6","lessonNumber":6,"type":"tf","context":"Tuấn biết địa chỉ một website học tiếng Anh và muốn tìm bài luyện nghe.","question":"Các trang siêu văn bản có thể chứa nhiều dạng dữ liệu và liên kết.","options":["Đúng","Sai"],"correctIndex":0,"explanation":"Siêu văn bản có thể chứa nhiều loại dữ liệu và liên kết.","difficulty":"NB"},{"id":"58c","topic":"OnTapCK1","lesson":"Bài 6","lessonNumber":6,"type":"tf","context":"Tuấn biết địa chỉ một website học tiếng Anh và muốn tìm bài luyện nghe.","question":"WWW là một thiết bị dùng để kết nối Internet.","options":["Đúng","Sai"],"correctIndex":1,"explanation":"WWW là hệ thống các trang web liên kết, không phải thiết bị mạng.","difficulty":"NB"},{"id":"58d","topic":"OnTapCK1","lesson":"Bài 6","lessonNumber":6,"type":"tf","context":"Tuấn biết địa chỉ một website học tiếng Anh và muốn tìm bài luyện nghe.","question":"Tuấn có thể mở trình duyệt, nhập địa chỉ website rồi nhấn Enter.","options":["Đúng","Sai"],"correctIndex":0,"explanation":"Nhập địa chỉ website vào trình duyệt rồi nhấn Enter là cách truy cập trực tiếp.","difficulty":"NB"},{"id":"59a","topic":"OnTapCK1","lesson":"Bài 7","lessonNumber":7,"type":"tf","context":"Nhóm của Bình cần tìm thông tin về cách phân loại rác tại nhà để làm bài thuyết trình.","question":"Máy tìm kiếm là website hỗ trợ tìm thông tin trên Internet.","options":["Đúng","Sai"],"correctIndex":0,"explanation":"Máy tìm kiếm giúp tìm thông tin trên Internet theo từ khóa.","difficulty":"NB"},{"id":"59b","topic":"OnTapCK1","lesson":"Bài 7","lessonNumber":7,"type":"tf","context":"Nhóm của Bình cần tìm thông tin về cách phân loại rác tại nhà để làm bài thuyết trình.","question":"Từ khóa không liên quan đến chủ đề vẫn giúp tìm chính xác nội dung cần thiết.","options":["Đúng","Sai"],"correctIndex":1,"explanation":"Từ khóa không liên quan thường cho kết quả không phù hợp.","difficulty":"TH"},{"id":"59c","topic":"OnTapCK1","lesson":"Bài 7","lessonNumber":7,"type":"tf","context":"Nhóm của Bình cần tìm thông tin về cách phân loại rác tại nhà để làm bài thuyết trình.","question":"Nhóm cần đọc và lựa chọn thông tin phù hợp trước khi sử dụng.","options":["Đúng","Sai"],"correctIndex":0,"explanation":"Cần đọc và kiểm tra kết quả để chọn thông tin phù hợp với bài thuyết trình.","difficulty":"TH"},{"id":"59d","topic":"OnTapCK1","lesson":"Bài 7","lessonNumber":7,"type":"tf","context":"Nhóm của Bình cần tìm thông tin về cách phân loại rác tại nhà để làm bài thuyết trình.","question":"Từ khóa “các món ăn ngon” phù hợp nhất với nhiệm vụ của nhóm.","options":["Đúng","Sai"],"correctIndex":1,"explanation":"Từ khóa về món ăn không phù hợp với chủ đề phân loại rác.","difficulty":"VD"},{"id":"60a","topic":"OnTapCK1","lesson":"Bài 7","lessonNumber":7,"type":"tf","context":"Linh cần tìm và lưu hình ảnh về các loài động vật quý hiếm để làm bài tập.","question":"Google là một máy tìm kiếm thông dụng.","options":["Đúng","Sai"],"correctIndex":0,"explanation":"Google cung cấp dịch vụ tìm kiếm thông tin trên Internet.","difficulty":"NB"},{"id":"60b","topic":"OnTapCK1","lesson":"Bài 7","lessonNumber":7,"type":"tf","context":"Linh cần tìm và lưu hình ảnh về các loài động vật quý hiếm để làm bài tập.","question":"Đặt một cụm từ trong dấu ngoặc kép thường làm phạm vi tìm kiếm rộng hơn.","options":["Đúng","Sai"],"correctIndex":1,"explanation":"Dấu ngoặc kép thường thu hẹp, không mở rộng phạm vi tìm kiếm.","difficulty":"TH"},{"id":"60c","topic":"OnTapCK1","lesson":"Bài 7","lessonNumber":7,"type":"tf","context":"Linh cần tìm và lưu hình ảnh về các loài động vật quý hiếm để làm bài tập.","question":"Chọn mục Hình ảnh giúp lọc kết quả theo dạng thông tin cần tìm.","options":["Đúng","Sai"],"correctIndex":0,"explanation":"Mục Hình ảnh giúp lọc kết quả tìm kiếm về dạng ảnh.","difficulty":"NB"},{"id":"60d","topic":"OnTapCK1","lesson":"Bài 7","lessonNumber":7,"type":"tf","context":"Linh cần tìm và lưu hình ảnh về các loài động vật quý hiếm để làm bài tập.","question":"Linh có thể nháy phải vào ảnh và chọn “Lưu hình ảnh thành...” để lưu ảnh.","options":["Đúng","Sai"],"correctIndex":0,"explanation":"Trên trình duyệt máy tính, có thể nháy phải ảnh rồi chọn lệnh lưu ảnh nếu được phép.","difficulty":"NB"}];
 
 const $ = id => document.getElementById(id);
 const shuffle = arr => {
@@ -1051,54 +1109,28 @@ function setNameFieldError(input, message){
 }
 
 /* Bộ nhớ ôn tập thích nghi */
-function readPracticeReview(){
-  try { const d = JSON.parse(localStorage.getItem(CONFIG.practiceReviewKey) || "{}"); return d && typeof d === "object" ? d : {}; }
-  catch (e) { return {}; }
-}
-function savePracticeReview(data){
-  try { localStorage.setItem(CONFIG.practiceReviewKey, JSON.stringify(data || {})); } catch (e) {}
-}
-function rememberPracticeWrong(id){
-  const data = readPracticeReview(), key = String(id);
-  const e = data[key] && typeof data[key] === "object" ? data[key] : { wrongCount:0, mastery:0, lastWrongAt:0, lastCorrectAt:0 };
-  e.wrongCount = Math.min(99, (Number(e.wrongCount) || 0) + 1);
-  e.mastery = 0;
-  e.lastWrongAt = Date.now();
-  data[key] = e;
-  savePracticeReview(data);
-}
-function rememberPracticeCorrect(id){
-  const data = readPracticeReview(), key = String(id);
-  if (!data[key]) return;
-  const e = data[key];
-  e.mastery = Math.min(3, (Number(e.mastery) || 0) + 1);
-  e.lastCorrectAt = Date.now();
-  if (e.mastery >= 2) e.wrongCount = Math.max(0, (Number(e.wrongCount) || 0) - 1);
-  if (e.wrongCount <= 0 && e.mastery >= 2) delete data[key];
-  else data[key] = e;
-  savePracticeReview(data);
-}
-function practiceReviewCount(){
-  const data = readPracticeReview();
-  return Object.keys(data).reduce((n, id) => n + (Number(data[id] && data[id].wrongCount) > 0 ? 1 : 0), 0);
-}
-function pickWrongOnly(){
-  const memory = readPracticeReview();
-  return QUESTION_BANK.filter(q => memory[q.id] && Number(memory[q.id].wrongCount) > 0)
-    .sort((a, b) => Number(memory[b.id].wrongCount) - Number(memory[a.id].wrongCount))
-    .slice(0, 20);
-}
-function adaptivePracticePick(count){
-  const memory=readPracticeReview(), quota=[0,1,1,2,2,2,3,3], picked=[];
-  function select(b,type,n){
-    const pool=shuffle(QUESTION_BANK.filter(q=>q.lessonNumber===b&&q.type===type));
-    const weak=pool.filter(q=>memory[q.id]&&Number(memory[q.id].wrongCount)>0);
-    weak.sort((a,b)=>Number(memory[b.id].wrongCount)-Number(memory[a.id].wrongCount));
-    const first=weak.slice(0,Math.ceil(n*0.65)), used=new Set(first.map(q=>q.id));
-    picked.push(...first,...pool.filter(q=>!used.has(q.id)).slice(0,n-first.length));
+function reviewKeyV4(){return CONFIG.practiceReviewKey+":"+(student?passIdentityV3(student):"none");}
+function readPracticeReview(){try{return student?JSON.parse(localStorage.getItem(reviewKeyV4())||"{}")||{}:{}}catch(e){return {};}}
+function rememberPracticeV4(id,ok){const data=readPracticeReview(),e=data[id]||{};e.seen=(Number(e.seen)||0)+1;e.lastSeen=Date.now();e.wrongCount=ok?Math.max(0,(Number(e.wrongCount)||0)-1):Math.min(99,(Number(e.wrongCount)||0)+1);data[id]=e;try{localStorage.setItem(reviewKeyV4(),JSON.stringify(data));}catch(e){}}
+function rememberPracticeWrong(id){rememberPracticeV4(id,false);}
+function rememberPracticeCorrect(id){rememberPracticeV4(id,true);}
+function practicePool(){return student&&student.mode==="basic"?QUESTION_BANK.filter(q=>q.type==="mc"&&q.difficulty==="NB"):QUESTION_BANK;}
+function pickWrongOnly(){const memory=readPracticeReview();return practicePool().filter(q=>memory[q.id]&&memory[q.id].wrongCount>0);}
+function adaptivePracticePick(count,prioritizeWrong){
+  const memory=readPracticeReview(),basic=student&&student.mode==="basic",pool=practicePool(),picked=[];
+  function take(list,n){
+    const a=shuffle(list),rec=q=>memory[q.id]||{},least=(x,y)=>(Number(rec(x).seen)||0)-(Number(rec(y).seen)||0)||(Number(rec(x).lastSeen)||0)-(Number(rec(y).lastSeen)||0);
+    const weak=a.filter(q=>Number(rec(q).wrongCount)>0).sort((x,y)=>(Number(rec(y).wrongCount)||0)-(Number(rec(x).wrongCount)||0)||least(x,y));
+    const min=Math.min.apply(null,a.map(q=>Number(rec(q).seen)||0));
+    const preferred=weak.filter(q=>(Number(rec(q).seen)||0)<=min+1);
+    const first=preferred.slice(0,n===1?(prioritizeWrong?1:0):Math.min(n-1,prioritizeWrong?Math.ceil(n/2):Math.floor(n/2)));
+    const used=new Set(first.map(q=>q.id));
+    return first.concat(a.filter(q=>!used.has(q.id)).sort(least).slice(0,n-first.length));
   }
-  for(let b=1;b<=7;b++)select(b,"mc",quota[b]);
-  select(6,"tf",3);select(7,"tf",3);
+  const quota=basic?[0,3,2,3,3,3,3,3]:[0,1,1,2,2,2,3,3];
+  for(let i=1;i<=7;i++)picked.push(...take(pool.filter(q=>q.type==="mc"&&q.lessonNumber===i),quota[i]));
+  if(!basic)[6,7].forEach(i=>picked.push(...take(pool.filter(q=>q.type==="tf"&&q.lessonNumber===i),3)));
+  if(picked.length!==20||new Set(picked.map(q=>q.id)).size!==20)throw Error("Ngân hàng không đủ câu");
   return shuffle(picked);
 }
 
@@ -1143,9 +1175,9 @@ function playTone(ok){
 }
 
 function showScreen(id){
-  ["loginScreen", "cloudGridScreen", "quizScreen"].forEach(s => $(s).classList.add("hidden"));
+  ["loginScreen", "cloudGridScreen", "quizScreen","teacherScreen"].forEach(s => $(s).classList.add("hidden"));
   $(id).classList.remove("hidden");
-  $("bottomControls").classList.toggle("hidden", id === "loginScreen");
+  $("bottomControls").classList.toggle("hidden", id === "loginScreen" || id==="teacherScreen");
 }
 
 function startSessionClock(){
@@ -1248,10 +1280,10 @@ function renderCloudGrid(){
     btn.disabled = slot.status !== "unopened";
     btn.setAttribute("aria-label", slot.status === "unopened" ? `Đám mây số ${slot.index + 1}` : `Đám mây số ${slot.index + 1} đã mở`);
 
-    const fillUrl = slot.status === "correct" ? "url(#cloudGradCorrect)" : slot.status === "wrong" ? "url(#cloudGradWrong)" : "url(#cloudGrad)";
+    const fillUrl = slot.status === "correct" ? "url(#cloudGradCorrect)" : slot.status === "wrong" ? "url(#cloudGradWrong)" : slot.question.type==="tf"?"url(#cloudGradTF)":"url(#cloudGrad)";
     let innerHtml = "";
     if (slot.status === "unopened") {
-      innerHtml = `<span class="cloud-num">${slot.index + 1}</span>`;
+      innerHtml = `<span class="cloud-num">${slot.index + 1}</span>${slot.question.type==="tf"?'<span class="tf-label">Đ/S</span>':""}`;
     } else if (slot.status === "correct") {
       innerHtml = `<span class="cloud-num">${slot.index + 1} ✓</span>`;
     } else {
@@ -1292,7 +1324,7 @@ function openCloudSlot(idx){
 
   const optGrid = $("optionsGrid");
   optGrid.innerHTML = "";
-  const letters = q.type==="tf" ? ["",""] : ["A","B","C","D"];
+  const letters = ["","","",""];
 
   optionOrder.forEach((opt, i) => {
     const b = document.createElement("button");
@@ -1357,11 +1389,11 @@ function handleQuestionAnswer(chosenOriginalIndex, clickedBtn){
   const fb = $("quizFeedbackBar");
   fb.className = "quiz-feedback-bar " + (ok ? "good" : "bad");
   $("fbHead").textContent = chosenOriginalIndex < 0 ? "Hết giờ" : (ok ? "Chính xác!" : "Chưa đúng");
-  $("fbReason").textContent = "";
+  $("fbReason").textContent = q.explanation || "";
 
   clearTimeout(autoReturnTimeout);
   saveSessionV2();
-  if (ok) autoReturnTimeout = setTimeout(function(){ if (!isPaused) returnToCloudGrid(); }, 1100);
+  $("btnBackToClouds").focus();
 }
 
 function returnToCloudGrid(){
@@ -1409,6 +1441,11 @@ async function finishCloudGame(){
   const seconds = (totalElapsedMs / 1000).toFixed(1);
 
   $("goTitle").textContent = "HOÀN THÀNH";
+  $("goStudentName").textContent=student.name;
+  $("goStudentMeta").textContent="Lớp "+student.cls.toUpperCase()+" · STT "+student.stt+" · "+(student.mode==="basic"?"Cơ bản":"Tổng hợp");
+  const pass=recordPassV3(student,sc10,sessionRequestV2);
+  $("goPassCount").textContent="Đạt từ 7 điểm: "+pass.count+" lần";
+  $("goPassNote").textContent=pass.saved?"Thống kê trên máy này":"Không lưu được thống kê";
   $("goScoreNum").textContent = correct;
   $("goScoreTotal").textContent = "/" + total;
   $("goTimeNum").textContent = seconds;
@@ -1417,6 +1454,7 @@ async function finishCloudGame(){
   $("resultModal").classList.remove("hidden");
 
   saveLocalLeaderboard({
+    requestId:sessionRequestV2,mode:student.mode,
     cls: student.cls,
     stt: student.stt,
     name: student.name,
@@ -1439,11 +1477,12 @@ async function finishCloudGame(){
       name: student.name,
       score: sc10,
       totalQuestions: total,
-      details: JSON.stringify(cloudSlots.map(s=>({id:s.question.id,lesson:s.question.lesson,type:s.question.type,question:(s.question.context?s.question.context+" — ":"")+s.question.question,selected:s.question.options[s.chosenIndex]||"",correct:s.question.options[s.question.correctIndex],ok:s.status==="correct"}))),
+      details: JSON.stringify(cloudSlots.map(s=>({id:s.question.id,lesson:s.question.lesson,type:s.question.type,level:s.question.difficulty,question:(s.question.context?s.question.context+" — ":"")+s.question.question,selected:s.question.options[s.chosenIndex]||"",correct:s.question.options[s.question.correctIndex],ok:s.status==="correct"}))),
       questionIds:cloudSlots.map(s=>s.question.id).join(","),
       correctCount:correct,
       timestamp:new Date().toISOString(),
-      modeName: "Cloud Box",
+      modeName: student.mode==="basic"?"Cloud Box - Cơ bản":"Cloud Box - Tổng hợp Đ/S",
+      bankVersion:CONFIG.bankVersion,
       requestId: sessionRequestV2
     });
     currentSaveId = payload.requestId;
@@ -1515,7 +1554,7 @@ async function sendResultToGoogleSheet(p){
   function confirmed(r){return r&&r.ok&&r.status==="saved"&&r.sheetName===CONFIG.sheetName;}
   try{const r=await cloudStatus(p.requestId,5000);if(confirmed(r))return {ok:true};if(r&&r.status==="deleted")return {ok:true,result:"DELETED"};}catch(e){}
   const formData=new URLSearchParams();
-  const data={sheetName:CONFIG.sheetName,requestId:p.requestId,topic:CONFIG.topic,userClass:formatClassName(p.cls),stt:p.stt,name:p.name,score:p.score,totalQuestions:p.totalQuestions,correctCount:p.correctCount,details:p.details,questionIds:p.questionIds,mode:p.modeName||"Cloud Box",bankVersion:CONFIG.bankVersion,timestamp:p.timestamp};
+  const data={sheetName:CONFIG.sheetName,requestId:p.requestId,topic:CONFIG.topic,userClass:formatClassName(p.cls),stt:p.stt,name:p.name,score:p.score,totalQuestions:p.totalQuestions,correctCount:p.correctCount,details:p.details,questionIds:p.questionIds,mode:p.modeName||"Cloud Box",bankVersion:p.bankVersion||CONFIG.bankVersion,timestamp:p.timestamp};
   Object.keys(data).forEach(k=>formData.set(k,String(data[k])));
   const c=new AbortController(),t=setTimeout(()=>c.abort(),18000);
   try{await fetch(CONFIG.googleSheetURL,{method:"POST",mode:"no-cors",body:formData,signal:c.signal});}catch(e){}finally{clearTimeout(t);}
@@ -1564,8 +1603,31 @@ function readLocalLeaderboard(){
   try { const v = JSON.parse(localStorage.getItem(LEADERBOARD_KEY) || "[]"); return Array.isArray(v) ? v : []; }
   catch (e) { return []; }
 }
+/* Independent pass ledger, not limited by top-25 leaderboard. */
+const PASS_KEY_V3="K6_CK1_BOX_PASS_LEDGER_V3";
+function passIdentityV3(p){
+  return JSON.stringify([String(p.cls||"").trim().toLowerCase(),String(Number(p.stt)),String(p.name||"").normalize("NFC").trim().replace(/\s+/g," ").toLowerCase()]);
+}
+function readPassV3(){
+  try{var raw=JSON.parse(localStorage.getItem(PASS_KEY_V3)||"null");if(raw&&raw.students&&raw.version===1)return raw;}catch(e){}
+  var ledger={version:1,students:{}};
+  readLocalLeaderboard().forEach(function(x){
+    if(Number(x.score10)<7||!Number.isFinite(Number(x.score10)))return;
+    var k=passIdentityV3(x), row=ledger.students[k]||(ledger.students[k]={legacy:0,ids:[]});
+    if(x.requestId){if(row.ids.indexOf(x.requestId)<0)row.ids.push(x.requestId);}else row.legacy++;
+  });
+  return ledger;
+}
+function recordPassV3(p,score,id){
+  var ledger=readPassV3(),k=passIdentityV3(p),row=ledger.students[k]||(ledger.students[k]={legacy:0,ids:[]});
+  if(Number(score)>=7&&id&&row.ids.indexOf(id)<0)row.ids.push(id);
+  var saved=true;
+  try{localStorage.setItem(PASS_KEY_V3,JSON.stringify(ledger));}catch(e){saved=false;}
+  return {count:row.legacy+row.ids.length,saved:saved};
+}
 function saveLocalLeaderboard(entry){
   const list = readLocalLeaderboard();
+  if(entry.requestId&&list.some(x=>x.requestId===entry.requestId))return;
   list.push(entry);
   list.sort((a, b) => b.score10 - a.score10 || a.seconds - b.seconds);
   try { localStorage.setItem(LEADERBOARD_KEY, JSON.stringify(list.slice(0, 25))); } catch (e) {}
@@ -1580,7 +1642,7 @@ function openLeaderboardModal(){
     body.innerHTML = list.map((x, idx) => `
       <div class="review-row ${idx === 0 ? "ok" : ""}">
         <b>#${idx + 1} · ${escapeHtml(x.name)} (Lớp ${escapeHtml(x.cls)} - STT ${escapeHtml(x.stt)})</b>
-        <div>Đúng <b>${x.correct}/${x.total}</b> (${Number(x.score10).toFixed(1)} điểm) · Thời gian: <b>${x.seconds}s</b></div>
+        <div>Đúng <b>${x.correct}/${x.total}</b> (${Number(x.score10).toFixed(1)} điểm) · ${x.mode==="basic"?"Cơ bản":"Tổng hợp"} · Thời gian: <b>${x.seconds}s</b></div>
         <small>${escapeHtml(x.time)}</small>
       </div>
     `).join("");
@@ -1602,6 +1664,7 @@ function openAnswersModal(){
         <b>Đám mây #${slot.index + 1} (${q.type==="tf"?"Đúng – Sai":"Bài "+q.lessonNumber}): ${escapeHtml((q.context?q.context+" — ":"")+q.question)}</b>
         <div>Em chọn: <strong>${escapeHtml(chosenText)}</strong> ${ok ? "✅" : "❌"}</div>
         ${ok ? "" : `<div>Đáp án đúng: <strong style="color:#15803d">${escapeHtml(correctText)}</strong></div>`}
+        <small>${escapeHtml(q.explanation)}</small>
 
       </div>
     `;
@@ -1622,7 +1685,7 @@ $("practiceForm").addEventListener("submit", e => {
   const count = 20;
   if (!isAllowedClass(cls) || !Number.isInteger(Number(stt)) || Number(stt)<1 || Number(stt)>50) { $("practiceStt").reportValidity(); return; }
 
-  student = { cls, stt, name: check.name, count };
+  student = { cls, stt, name: check.name, count, mode:$("practiceMode").value==="basic"?"basic":"all" };
   try { localStorage.setItem("K6_CK1_BOX_IDENTITY_V2",JSON.stringify(student)); } catch(e) {}
   beginCloudGame(adaptivePracticePick(count));
 });
@@ -1641,7 +1704,7 @@ $("btnResume").onclick = () => {
   sessionLastTick = Date.now();
   qLastTick = Date.now();
   $("pauseModal").classList.add("hidden");
-  if(activeSlotIndex >= 0 && questionAnswered && cloudSlots[activeSlotIndex].status === "correct") autoReturnTimeout=setTimeout(returnToCloudGrid, 500);
+  if(activeSlotIndex>=0&&questionAnswered)$("btnBackToClouds").focus();
   saveSessionV2();
 };
 $("btnPauseRestart").onclick = () => beginCloudGame(adaptivePracticePick(student.count));
@@ -1664,7 +1727,7 @@ $("btnCloseSubModal").onclick = () => $("subModal").classList.add("hidden");
 $("btnWrongOnly").onclick = () => {
   const pool = pickWrongOnly();
   if (!pool.length) return;
-  beginCloudGame(adaptivePracticePick(20));
+  beginCloudGame(adaptivePracticePick(20,true));
 };
 $("btnRestart").onclick = () => beginCloudGame(adaptivePracticePick(student.count));
 $("btnChangeStudent").onclick = () => {
@@ -1720,12 +1783,12 @@ function clearSessionV2(){try{localStorage.removeItem(SESSION_V2);}catch(e){}}
 function restoreSessionV2(){
   try {
     const identity=JSON.parse(localStorage.getItem("K6_CK1_BOX_IDENTITY_V2")||"null");
-    if(identity&&Number.isInteger(Number(identity.stt))&&Number(identity.stt)>=1&&Number(identity.stt)<=50){$("practiceClass").value=String(identity.cls).toLowerCase();$("practiceStt").value=identity.stt;$("practiceName").value=identity.name;$("practiceCount").value=20;}
+    if(identity&&Number.isInteger(Number(identity.stt))&&Number(identity.stt)>=1&&Number(identity.stt)<=50){$("practiceClass").value=String(identity.cls).toLowerCase();$("practiceStt").value=identity.stt;$("practiceName").value=identity.name;$("practiceCount").value=20;$("practiceMode").value=identity.mode==="basic"?"basic":"all";}
     const p=JSON.parse(localStorage.getItem(SESSION_V2)||"null");
     if(!p||p.bank!==CONFIG.bankVersion||!p.student||!Array.isArray(p.slots)||p.slots.length!==20||!isAllowedClass(p.student.cls)||!Number.isInteger(Number(p.student.stt))||Number(p.student.stt)<1||Number(p.student.stt)>50)return;
-    const restored=p.slots.map(function(x,i){const q=QUESTION_BANK.find(function(y){return String(y.id)===x.id;});if(!q||["unopened","correct","wrong"].indexOf(x.status)<0)throw Error("Invalid session");return {index:i,question:q,status:x.status,chosenIndex:x.chosenIndex};});
+    const restored=p.slots.map(function(x,i){const q=QUESTION_BANK.find(function(y){return String(y.id)===x.id;});if(!q||(p.student.mode==="basic"&&(q.type!=="mc"||q.difficulty!=="NB"))||["unopened","correct","wrong"].indexOf(x.status)<0)throw Error("Invalid session");return {index:i,question:q,status:x.status,chosenIndex:x.chosenIndex};});
     sessionRequestV2=p.requestId||("K6CK1BOX_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,10));
-    student=p.student;cloudSlots=restored;totalElapsedMs=Math.max(0,Number(p.elapsed)||0);isFinished=false;isPaused=false;
+    student=p.student;student.mode=student.mode==="basic"?"basic":"all";$("practiceMode").value=student.mode;cloudSlots=restored;totalElapsedMs=Math.max(0,Number(p.elapsed)||0);isFinished=false;isPaused=false;
     $("studentChip").textContent="Lớp "+student.cls+" · STT "+student.stt+" · "+student.name;
     renderCloudGrid();showScreen("cloudGridScreen");startSessionClock();
     if(restored.every(function(x){return x.status!=="unopened";})){finishCloudGame();return;}
@@ -1750,7 +1813,8 @@ document.addEventListener("keydown",function(e){
   const modal=Array.prototype.slice.call(document.querySelectorAll(".modal-backdrop:not(.hidden)")).pop();
   if(!modal&&!isPaused&&!isFinished&&!$("quizScreen").classList.contains("hidden")&&!questionAnswered){
     const k=String(e.key||"").toUpperCase(),i="ABCD".indexOf(k);
-    const idx=k.length===1&&i>=0?i: /^[1-4]$/.test(k)?Number(k)-1:-1;
+    const tf=cloudSlots[activeSlotIndex]&&cloudSlots[activeSlotIndex].question.type==="tf";
+    const idx=tf&&(k==="Đ"||k==="D"||k==="S")?(k==="S"?1:0):k.length===1&&i>=0?i: /^[1-4]$/.test(k)?Number(k)-1:-1;
     if(idx>=0){const b=$("optionsGrid").querySelectorAll("button")[idx];if(b&&!b.disabled)b.click();e.preventDefault();return;}
   }
   if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].indexOf(e.key)<0)return;
@@ -1769,6 +1833,39 @@ document.addEventListener("keydown",function(e){
     const cost=Math.abs(primary)+Math.abs(secondary)*3;if(cost<score){score=cost;best=b;}
   });if(best)best.focus();e.preventDefault();
 });
+/* Teacher workspace V3: use the existing secured Apps Script teacherUI.
+   Never pass a teacher password in the URL or store it in localStorage. */
+var teacherUIUrl = CONFIG.googleSheetURL + (CONFIG.googleSheetURL.indexOf("?") >= 0 ? "&" : "?") + "action=teacherUI";
+var teacherOpened = false;
+$("teacherNewTab").href = teacherUIUrl;
+function openTeacherWorkspace(){
+  stopSessionClock();
+  stopQuestionTimer();
+  clearTimeout(autoReturnTimeout);
+  $("pauseModal").classList.add("hidden");
+  $("resultModal").classList.add("hidden");
+  $("subModal").classList.add("hidden");
+  showScreen("teacherScreen");
+  if(!teacherOpened){
+    $("teacherFrame").src=teacherUIUrl;
+    $("teacherFrameStatus").textContent="Nếu bảng điểm không xuất hiện, chọn Mở bảng điểm riêng.";
+    teacherOpened=true;
+  }
+}
+$("teacherEntry").onclick=openTeacherWorkspace;
+$("teacherExit").onclick=function(){showScreen("loginScreen");};
+$("teacherReload").onclick=function(){
+  $("teacherFrameStatus").textContent="Đang yêu cầu tải lại bảng điểm…";
+  $("teacherFrame").src=teacherUIUrl+"&reload="+Date.now();
+};
+$("teacherHelpToggle").onclick=function(){var v=$("teacherHelp");v.hidden=!v.hidden;};
+$("teacherFullWidth").onclick=function(){
+  var f=$("teacherFrame");var expanded=f.getAttribute("data-expanded")==="1";
+  f.style.height=expanded?"calc(100vh - 280px)":"82vh";
+  f.setAttribute("data-expanded",expanded?"0":"1");
+  this.textContent=expanded?"Mở rộng vùng xem":"Thu gọn vùng xem";
+};
+
 updatePendingBanner();
 updateAdaptiveHint();
 restoreSessionV2();
