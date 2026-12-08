@@ -892,6 +892,7 @@ button:disabled{outline:none}
             <label for="practiceName">Họ và tên</label>
             <input id="practiceName" class="ctrl" maxlength="70" autocomplete="name" placeholder="Nhập họ và tên" required>
           </div>
+        <div class="field"><label for="practiceMode">Chế độ ôn tập</label><select id="practiceMode" class="ctrl"><option value="all">Ôn tập tổng hợp</option><option value="basic">Ôn tập cơ bản (Nhận biết)</option></select></div>
         <input type="hidden" id="practiceCount" value="20">
         <button class="btn-start" type="submit">BẮT ĐẦU</button>
       </form>
@@ -1140,16 +1141,19 @@ function practiceReviewCount(){
   const data = readPracticeReview();
   return Object.keys(data).reduce((n, id) => n + (Number(data[id] && data[id].wrongCount) > 0 ? 1 : 0), 0);
 }
+function practicePool(mode){
+  return mode === "basic" ? QUESTION_BANK.filter(q => q.difficulty === "NB") : QUESTION_BANK;
+}
 function pickWrongOnly(){
   const memory = readPracticeReview();
-  return QUESTION_BANK.filter(q => memory[q.id] && Number(memory[q.id].wrongCount) > 0)
+  return practicePool(student && student.mode).filter(q => memory[q.id] && Number(memory[q.id].wrongCount) > 0)
     .sort((a, b) => Number(memory[b.id].wrongCount) - Number(memory[a.id].wrongCount))
     .slice(0, 20);
 }
 function adaptivePracticePick(count){
   const memory=readPracticeReview(), quota=[0,3,3,3,3,3,2,3], picked=[];
   for(let b=1;b<=7;b++){
-    const pool=shuffle(QUESTION_BANK.filter(q=>q.lessonNumber===b));
+    const pool=shuffle(practicePool(student && student.mode).filter(q=>q.lessonNumber===b));
     const weak=pool.filter(q=>memory[q.id]&&Number(memory[q.id].wrongCount)>0);
     weak.sort((a,b)=>Number(memory[b.id].wrongCount)-Number(memory[a.id].wrongCount));
     const first=weak.slice(0,Math.ceil(quota[b]*0.65));
@@ -1503,7 +1507,7 @@ async function finishCloudGame(){
       questionIds:cloudSlots.map(s=>s.question.id).join(","),
       correctCount:correct,
       timestamp:new Date().toISOString(),
-      modeName: "Cloud Box",
+      modeName: student.mode === "basic" ? "Cloud Box - Cơ bản" : "Cloud Box",
       requestId: sessionRequestV2
     });
     currentSaveId = payload.requestId;
@@ -1707,7 +1711,7 @@ $("practiceForm").addEventListener("submit", e => {
   const count = 20;
   if (!isAllowedClass(cls) || !Number.isInteger(Number(stt)) || Number(stt)<1 || Number(stt)>50) { $("practiceStt").reportValidity(); return; }
 
-  student = { cls, stt, name: check.name, count };
+  student = { cls, stt, name: check.name, count, mode: $("practiceMode").value === "basic" ? "basic" : "all" };
   try { localStorage.setItem("K9_CK1_BOX_IDENTITY_V2",JSON.stringify(student)); } catch(e) {}
   beginCloudGame(adaptivePracticePick(count));
 });
@@ -1802,12 +1806,12 @@ function clearSessionV2(){try{localStorage.removeItem(SESSION_V2);}catch(e){}}
 function restoreSessionV2(){
   try {
     const identity=JSON.parse(localStorage.getItem("K9_CK1_BOX_IDENTITY_V2")||"null");
-    if(identity&&Number.isInteger(Number(identity.stt))&&Number(identity.stt)>=1&&Number(identity.stt)<=50){$("practiceClass").value=String(identity.cls).toLowerCase();$("practiceStt").value=identity.stt;$("practiceName").value=identity.name;$("practiceCount").value=20;}
+    if(identity&&Number.isInteger(Number(identity.stt))&&Number(identity.stt)>=1&&Number(identity.stt)<=50){$("practiceClass").value=String(identity.cls).toLowerCase();$("practiceStt").value=identity.stt;$("practiceName").value=identity.name;$("practiceCount").value=20;$("practiceMode").value=identity.mode==="basic"?"basic":"all";}
     const p=JSON.parse(localStorage.getItem(SESSION_V2)||"null");
     if(!p||p.bank!==CONFIG.bankVersion||!p.student||!Array.isArray(p.slots)||p.slots.length!==20||!isAllowedClass(p.student.cls)||!Number.isInteger(Number(p.student.stt))||Number(p.student.stt)<1||Number(p.student.stt)>50)return;
-    const restored=p.slots.map(function(x,i){const q=QUESTION_BANK.find(function(y){return String(y.id)===x.id;});if(!q||["unopened","correct","wrong"].indexOf(x.status)<0)throw Error("Invalid session");return {index:i,question:q,status:x.status,chosenIndex:x.chosenIndex};});
+    const restored=p.slots.map(function(x,i){const q=QUESTION_BANK.find(function(y){return String(y.id)===x.id;});if(!q||(p.student.mode==="basic"&&q.difficulty!=="NB")||["unopened","correct","wrong"].indexOf(x.status)<0)throw Error("Invalid session");return {index:i,question:q,status:x.status,chosenIndex:x.chosenIndex};});
     sessionRequestV2=p.requestId||("K9CK1BOX_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,10));
-    student=p.student;cloudSlots=restored;totalElapsedMs=Math.max(0,Number(p.elapsed)||0);isFinished=false;isPaused=false;
+    student=p.student;student.mode=student.mode==="basic"?"basic":"all";$("practiceMode").value=student.mode;cloudSlots=restored;totalElapsedMs=Math.max(0,Number(p.elapsed)||0);isFinished=false;isPaused=false;
     $("studentChip").textContent="Lớp "+student.cls+" · STT "+student.stt+" · "+student.name;
     renderCloudGrid();showScreen("cloudGridScreen");startSessionClock();
     if(restored.every(function(x){return x.status!=="unopened";})){finishCloudGame();return;}
