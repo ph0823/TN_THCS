@@ -2066,7 +2066,7 @@ document.addEventListener("keydown",function(e){
 });
 /* Teacher workspace V3: use the existing secured Apps Script teacherUI.
    Never pass a teacher password in the URL or store it in localStorage. */
-var teacherUIUrl = CONFIG.googleSheetURL + (CONFIG.googleSheetURL.indexOf("?") >= 0 ? "&" : "?") + "action=teacherUI";
+var teacherUIUrl = CONFIG.googleSheetURL + (CONFIG.googleSheetURL.indexOf("?") >= 0 ? "&" : "?") + "action=teacherUI&view=ck1box6";
 var teacherOpened = false;
 $("teacherNewTab").href = teacherUIUrl;
 function openTeacherWorkspace(){
