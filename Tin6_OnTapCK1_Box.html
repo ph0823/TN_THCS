@@ -838,6 +838,11 @@ button:disabled{outline:none}
 .cloud-tile:focus,.opt-cloud:focus{outline:3px solid #f59e0b;outline-offset:2px}
 .go-student-name{font-size:24px;font-weight:800;overflow-wrap:break-word}
 .go-student-meta,#goPassNote{font-size:13px;color:#cbd5e1}
+.first-three-result{margin:8px auto;padding:9px 12px;border:1px solid rgba(255,255,255,.25);border-radius:12px;background:rgba(255,255,255,.08);color:#fff;text-align:center}
+#goFirstThreeScore{font-size:clamp(18px,3vw,25px);font-weight:800;font-size:22px}
+#goFirstThreeNote{font-size:15px;font-weight:700;margin:3px 0;color:#fcd34d}
+#goFirstThreeNote.complete{color:#86efac}
+#goFirstThreeScope{font-size:12px;color:#cbd5e1}
 .go-pass-count{color:#bbf7d0;font-weight:800;margin:6px 0}
 #resultModal .game-over-box{max-height:94vh;overflow:auto}
 </style>
@@ -993,6 +998,7 @@ button:disabled{outline:none}
   <div id="resultModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
     <div class="game-over-box">
       <div id="goTitle" class="go-title">HOÀN THÀNH</div><div id="goStudentName" class="go-student-name"></div><div id="goStudentMeta" class="go-student-meta"></div><div id="goPassCount" class="go-pass-count"></div><small id="goPassNote">Thống kê trên máy này</small>
+      <div class="first-three-result" aria-live="polite"><div id="goFirstThreeScore"></div><div id="goFirstThreeNote"></div><small id="goFirstThreeScope"></small></div>
       <div class="go-metrics">
         <div class="go-metric">
           <label>Trả lời đúng</label>
@@ -1475,6 +1481,7 @@ async function finishCloudGame(){
   const pass=recordPassV3(student,sc10,sessionRequestV2);
   $("goPassCount").textContent="Đạt từ 7 điểm: "+pass.count+" lần";
   $("goPassNote").textContent=pass.saved?"Thống kê trên máy này":"Không lưu được thống kê";
+  showFirstThreeV1(recordFirstThreeV1(student,sc10,sessionRequestV2));
   $("goScoreNum").textContent = correct;
   $("goScoreTotal").textContent = "/" + total;
   $("goTimeNum").textContent = seconds;
@@ -1655,6 +1662,40 @@ function recordPassV3(p,score,id){
   var saved=true;
   try{localStorage.setItem(PASS_KEY_V3,JSON.stringify(ledger));}catch(e){saved=false;}
   return {count:row.legacy+row.ids.length,saved:saved};
+}
+/* Independent chronological ledger: do not backfill from the truncated top-25 leaderboard. */
+const FIRST_THREE_KEY_V1="K6_CK1_BOX_FIRST_THREE_V1";
+let firstThreeMemoryV1={};
+function recordFirstThreeV1(p,score,id){
+  let ledger={};
+  let readable=true;
+  try {
+    const raw=JSON.parse(localStorage.getItem(FIRST_THREE_KEY_V1)||"{}");
+    if(raw&&typeof raw==="object"&&!Array.isArray(raw))ledger=raw;
+  } catch(e){readable=false;}
+  const k=passIdentityV3(p);
+  const stored=Array.isArray(ledger[k])?ledger[k]:[];
+  const memory=Array.isArray(firstThreeMemoryV1[k])?firstThreeMemoryV1[k]:[];
+  const rows=[];
+  stored.concat(memory).forEach(function(x){
+    if(x&&x.id&&Number.isFinite(x.score)&&x.score>=0&&x.score<=10&&!rows.some(function(y){return y.id===x.id;}))rows.push(x);
+  });
+  if(id&&Number.isFinite(score)&&score>=0&&score<=10&&!rows.some(function(x){return x.id===id;})&&rows.length<3)rows.push({id:id,score:score,at:Date.now()});
+  rows.sort(function(a,b){return a.at-b.at;});
+  ledger[k]=rows.slice(0,3);
+  firstThreeMemoryV1[k]=ledger[k];
+  let saved=readable;
+  try{localStorage.setItem(FIRST_THREE_KEY_V1,JSON.stringify(ledger));}catch(e){saved=false;}
+  const scores=ledger[k].map(function(x){return x.score;});
+  const best=scores.length?Math.max.apply(null,scores):null;
+  return {scores:scores,best:best,complete:best===10||scores.length>=3,saved:saved};
+}
+function showFirstThreeV1(info){
+  $("goFirstThreeScore").textContent="Điểm cao nhất 3 lượt đầu: "+(info.best===null?"—":info.best.toFixed(1)+"/10");
+  const note=$("goFirstThreeNote");
+  note.classList.toggle("complete",info.complete);
+  note.textContent=info.best===10?"Đạt 10 điểm – không cần làm thêm!":info.complete?"Đã đủ 3 lượt – hoàn thành!":"Em cần làm thêm "+(3-info.scores.length)+" lượt hoặc đạt 10 điểm.";
+  $("goFirstThreeScope").textContent=info.saved?"Tính từ bản cập nhật trên máy này ("+info.scores.length+"/3 lượt).":"Chỉ tính trong phiên này; chưa lưu được thống kê.";
 }
 function saveLocalLeaderboard(entry){
   const list = readLocalLeaderboard();
