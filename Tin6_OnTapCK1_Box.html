@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Ôn tập cuối kì I – Cloud Box V4 | Tin học 6</title>
+<title>Ôn tập cuối kì I – Cloud Box V5.1 | Tin học 6</title>
 <style>
 :root{
   --sky1:#3572b0;
@@ -845,6 +845,92 @@ button:disabled{outline:none}
 #goFirstThreeScope{font-size:12px;color:#cbd5e1}
 .go-pass-count{color:#bbf7d0;font-weight:800;margin:6px 0}
 #resultModal .game-over-box{max-height:94vh;overflow:auto}
+
+/* V5.1 Mobile-first overrides: no fixed-height text boxes on touch screens.
+   Keep legacy desktop/TV layout and Chrome 75 CSS fallbacks. */
+@media (max-width:760px), (max-width:1024px) and (orientation:landscape) and (max-height:600px){
+  .sky-stage{min-height:100vh}
+  .screen{min-width:0}
+  #loginScreen{padding:12px;justify-content:center}
+  .login-card{width:100%;max-width:420px;padding:18px 16px}
+  .login-card .ctrl{height:48px;font-size:16px}
+  .login-card .btn-start{min-height:48px}
+  .login-extra .btn-mini{min-height:44px}
+  #pendingBanner{padding:6px 10px;font-size:13px}
+  #pendingBanner button{min-height:40px}
+  #cloudGridScreen,#quizScreen{padding:10px 10px 84px;min-height:0;justify-content:flex-start}
+  .hud-top{gap:8px;margin-bottom:14px;align-items:center}
+  .student-chip{min-width:0;border-radius:14px;font-size:13px;line-height:1.35;overflow-wrap:break-word;padding:8px 10px}
+  .hud-score{flex-shrink:0;font-size:24px}
+  .hud-score .tick{font-size:21px}
+  .cloud-grid,.cloud-grid.count-10{width:100%;max-width:640px;margin:0 auto;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .cloud-tile,.cloud-grid.count-10 .cloud-tile{height:70px;min-height:64px;max-width:none}
+  .cloud-num{font-size:25px}
+  .tf-label{font-size:12px}
+  .quiz-hud{position:sticky;top:0;z-index:12;grid-template-columns:52px minmax(0,1fr) 62px;gap:8px;margin:0 0 10px;padding:8px 4px;background:#326798;border-radius:10px}
+  .quiz-clock,.quiz-score-right{font-size:21px;white-space:nowrap}
+  .quiz-progress-track{height:10px;min-height:10px;border-radius:6px}
+  .quiz-arena{width:100%;max-width:720px;margin:0 auto;grid-template-columns:minmax(0,1fr);gap:10px;align-items:start}
+  .big-question-cloud{height:auto;min-height:112px;padding:24px 24px}
+  .big-question-body{max-height:none!important;overflow:visible;width:100%}
+  .big-question-body h2{font-size:19px!important;line-height:1.4;overflow-wrap:break-word}
+  .options-cloud-grid{grid-template-columns:minmax(0,1fr);gap:8px}
+  .opt-cloud{width:100%;height:auto;min-height:66px;padding:18px 22px;touch-action:manipulation}
+  .opt-cloud-inner{max-height:none!important;overflow:visible}
+  .opt-text{font-size:16px!important;line-height:1.4;overflow-wrap:break-word}
+  #optionsGrid.tf-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto}
+  #optionsGrid.tf-grid .opt-cloud{height:auto;min-height:88px;padding:14px 10px}
+  #optionsGrid.tf-grid .opt-text{font-size:21px!important}
+  .quiz-feedback-bar{position:relative;bottom:auto;left:auto;transform:none;width:100%;max-width:720px;max-height:none;overflow:visible;margin:10px auto 0;padding:10px;gap:8px;flex-wrap:wrap}
+  .quiz-feedback-bar .fb-copy{flex:1 1 180px;max-height:none;overflow:visible}
+  .quiz-feedback-bar .btn-back-grid{min-height:44px}
+  .bottom-controls{left:0;right:0;bottom:0;padding:6px 10px 8px;padding-bottom:calc(8px + env(safe-area-inset-bottom));background:rgba(30,64,105,.97);pointer-events:auto;gap:8px}
+  .ctrl-group{gap:6px;min-width:0}
+  .circle-hud-btn,.icon-hud-btn{width:44px;height:44px;min-width:44px}
+  .change-student-hud{min-height:44px;padding:8px 11px;font-size:13px;white-space:nowrap}
+  .modal-backdrop{padding:10px;overflow-y:auto;align-items:center}
+  .game-over-box,#resultModal .game-over-box{max-height:calc(100vh - 20px);overflow-y:auto;padding:14px 16px;border-radius:16px;-webkit-overflow-scrolling:touch}
+  .go-title{margin-bottom:6px;font-size:16px}
+  .go-student-name{font-size:21px}
+  .go-metric .val{font-size:28px}
+  .go-metrics{padding-bottom:8px}
+  .go-subscore{font-size:24px}
+  .go-menu{gap:5px}
+  .go-menu-btn,.go-retry-btn{min-height:44px}
+  #resultModal .go-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  #resultModal .go-menu-btn{background:rgba(255,255,255,.08);font-size:14px}
+  #goFirstThreeScore{font-size:19px}
+  .sub-modal-card{max-height:calc(100vh - 20px);padding:14px;min-width:0}
+  .sub-modal-body{min-height:0;-webkit-overflow-scrolling:touch}
+  .sub-modal-head .btn-mini{min-height:44px}
+  .bg-cloud{display:none}
+}
+@media(max-width:350px){
+  .cloud-grid,.cloud-grid.count-10{gap:5px}
+  .cloud-tile{height:62px;min-height:58px}
+  .cloud-num{font-size:22px}
+  .big-question-cloud{padding:20px 20px}
+  .big-question-body h2{font-size:18px!important}
+  .opt-cloud{padding:16px 18px}
+  .bottom-controls{padding-left:6px;padding-right:6px}
+  .ctrl-group{gap:3px}
+  .change-student-hud{padding:7px 8px}
+}
+@media(min-width:580px) and (max-width:1024px) and (orientation:landscape) and (max-height:600px){
+  .cloud-grid,.cloud-grid.count-10{max-width:900px;grid-template-columns:repeat(5,minmax(0,1fr))}
+  .cloud-tile,.cloud-grid.count-10 .cloud-tile{height:62px;min-height:58px}
+  .quiz-arena{max-width:960px;grid-template-columns:minmax(0, 42fr) minmax(0, 58fr);gap:12px}
+  .big-question-cloud{min-height:140px}
+  .options-cloud-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .opt-cloud{min-height:84px;padding:16px 18px}
+  .quiz-feedback-bar{max-width:960px}
+  #loginScreen{justify-content:flex-start}
+}
+@media (hover:none) and (pointer:coarse){
+  .cloud-tile:hover:not(:disabled),.opt-cloud:hover:not(:disabled),.btn-start:hover{transform:none;filter:none}
+  button:focus:not(:focus-visible){outline:none}
+}
+
 </style>
 </head>
 <body>
@@ -899,12 +985,12 @@ button:disabled{outline:none}
         </div>
 <div class="field">
             <label for="practiceStt">STT</label>
-            <input id="practiceStt" class="ctrl" type="number" min="1" max="50" step="1" placeholder="1–50" required>
+            <input id="practiceStt" class="ctrl" type="number" inputmode="numeric" min="1" max="50" step="1" placeholder="1–50" required>
           </div>
 </div>
 <div class="field">
             <label for="practiceName">Họ và tên</label>
-            <input id="practiceName" class="ctrl" maxlength="70" autocomplete="name" placeholder="Nhập họ và tên" required>
+            <input id="practiceName" class="ctrl" maxlength="70" autocomplete="name" autocapitalize="words" placeholder="Nhập họ và tên" required>
           </div>
         <div class="field"><label for="practiceMode">Chế độ ôn tập</label><select id="practiceMode" class="ctrl"><option value="all">Ôn tập tổng hợp</option><option value="basic">Ôn tập cơ bản (Nhận biết)</option></select></div>
         <input type="hidden" id="practiceCount" value="20">
@@ -1191,6 +1277,9 @@ function playTone(ok){
 function showScreen(id){
   ["loginScreen", "cloudGridScreen", "quizScreen","teacherScreen"].forEach(s => $(s).classList.add("hidden"));
   $(id).classList.remove("hidden");
+  if(window.matchMedia("(max-width:760px), (max-width:1024px) and (orientation:landscape) and (max-height:600px)").matches){
+    window.scrollTo(0,0);
+  }
   $("bottomControls").classList.toggle("hidden", id === "loginScreen" || id==="teacherScreen");
 }
 
@@ -1410,6 +1499,9 @@ function handleQuestionAnswer(chosenOriginalIndex, clickedBtn){
   fb.className = "quiz-feedback-bar " + (ok ? "good" : "bad");
   $("fbHead").textContent = chosenOriginalIndex < 0 ? "Hết giờ" : (ok ? "Chính xác!" : "Chưa đúng");
   $("fbReason").textContent = q.explanation || "";
+  if(window.matchMedia("(max-width:760px), (max-width:1024px) and (orientation:landscape) and (max-height:600px)").matches){
+    try{fb.scrollIntoView({block:"nearest",behavior:"auto"});}catch(e){}
+  }
 
   saveSessionV2();
 }
@@ -1429,7 +1521,7 @@ function scheduleCloudReturn(){
           !$("quizScreen").classList.contains("hidden")) returnToCloudGrid();
     }, slot.status === "correct" ? 1200 : (slot.chosenIndex < 0 ? 3500 : 4500));
   }
-  try { $("btnBackToClouds").focus(); } catch(e) {}
+  try { if(!window.matchMedia("(pointer:coarse)").matches) $("btnBackToClouds").focus(); } catch(e) {}
 }
 
 function returnToCloudGrid(){
@@ -1885,6 +1977,13 @@ let sessionRequestV2="";
 function fitQuizV2(){
   const arena=document.querySelector(".quiz-arena");
   if(!arena || $("quizScreen").classList.contains("hidden")) return;
+  const mobile=window.matchMedia("(max-width:760px), (max-width:1024px) and (orientation:landscape) and (max-height:600px)").matches;
+  if(mobile){
+    $("questionText").style.fontSize="";
+    $("questionText").parentNode.style.maxHeight="";
+    document.querySelectorAll(".opt-cloud-inner").forEach(function(box){box.style.maxHeight="";const t=box.querySelector(".opt-text");if(t)t.style.fontSize="";});
+    return;
+  }
   const fit=function(node,box,max,min){
     if(!node||!box)return;
     let size=max; node.style.fontSize=size+"px";
