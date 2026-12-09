@@ -792,7 +792,12 @@ button:disabled{outline:none}
 .login-extra{margin-top:5px}
 #fbReason:empty{display:none}
 .quiz-feedback-bar{width:auto;max-width:90%;left:50%;transform:translateX(-50%);gap:16px;padding:8px 12px}
-.quiz-feedback-bar.good .btn-back-grid{display:none}
+.quiz-feedback-bar.good .btn-back-grid{display:inline-flex}
+.quiz-feedback-bar .btn-back-grid{flex-shrink:0;min-height:44px}
+@media (max-height:600px){
+  .quiz-feedback-bar{bottom:58px;max-height:32vh;overflow:auto}
+  .quiz-feedback-bar .fb-copy{max-height:18vh;min-width:0}
+}
 .go-metrics{margin-bottom:4px}
 .go-subscore{font-size:27px;font-weight:800;color:#fff;margin:7px 0}
 .go-menu{gap:6px}
@@ -1306,8 +1311,11 @@ function renderCloudGrid(){
 /* Mở 1 đám mây để trả lời */
 function openCloudSlot(idx){
   const slot = cloudSlots[idx];
-  if (!slot || slot.status !== "unopened" || isPaused || isFinished) return;
+  if (!slot || slot.status !== "unopened" || isPaused || isFinished ||
+      $("cloudGridScreen").classList.contains("hidden")) return;
 
+  clearTimeout(autoReturnTimeout);
+  autoReturnTimeout = null;
   activeSlotIndex = idx;
   questionAnswered = false;
   const q = slot.question;
@@ -1390,14 +1398,33 @@ function handleQuestionAnswer(chosenOriginalIndex, clickedBtn){
   $("fbHead").textContent = chosenOriginalIndex < 0 ? "Hết giờ" : (ok ? "Chính xác!" : "Chưa đúng");
   $("fbReason").textContent = q.explanation || "";
 
-  clearTimeout(autoReturnTimeout);
   saveSessionV2();
+  scheduleCloudReturn();
+}
+
+function scheduleCloudReturn(){
+  clearTimeout(autoReturnTimeout);
+  autoReturnTimeout = null;
+  if (isPaused || isFinished || !questionAnswered || activeSlotIndex < 0) return;
+  const slot = cloudSlots[activeSlotIndex];
+  if (!slot || slot.status === "unopened") return;
+  if (slot.status === "correct") {
+    const answeredSlot = activeSlotIndex;
+    const request = sessionRequestV2;
+    autoReturnTimeout = setTimeout(function(){
+      if (sessionRequestV2 === request && activeSlotIndex === answeredSlot &&
+          !isPaused && !isFinished && questionAnswered &&
+          !$("quizScreen").classList.contains("hidden")) returnToCloudGrid();
+    }, 1200);
+  }
   $("btnBackToClouds").focus();
 }
 
 function returnToCloudGrid(){
-  if (isPaused || isFinished) return;
+  if (isPaused || isFinished || !questionAnswered || activeSlotIndex < 0 ||
+      $("quizScreen").classList.contains("hidden")) return;
   clearTimeout(autoReturnTimeout);
+  autoReturnTimeout = null;
   stopQuestionTimer();
   activeSlotIndex = -1;
   saveSessionV2();
@@ -1703,7 +1730,7 @@ $("btnResume").onclick = () => {
   sessionLastTick = Date.now();
   qLastTick = Date.now();
   $("pauseModal").classList.add("hidden");
-  if(activeSlotIndex>=0&&questionAnswered)$("btnBackToClouds").focus();
+  if(activeSlotIndex>=0&&questionAnswered)scheduleCloudReturn();
   saveSessionV2();
 };
 $("btnPauseRestart").onclick = () => beginCloudGame(adaptivePracticePick(student.count));
