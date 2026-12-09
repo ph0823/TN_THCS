@@ -1060,6 +1060,7 @@ const CONFIG = {
   practiceReviewKey:"tin6CK1Box_practice_review_v4"
 };
 const QUESTION_TIME = 30;
+/* V5.0 Stable Cloud Review – client-side stability */
 const LEADERBOARD_KEY = "tin6CK1Box_cloud_leaderboard_v1";
 const PENDING_KEY = "K6_CK1_BOX_PENDING_V1";
 
@@ -1099,7 +1100,7 @@ function nameSafetyCheck(raw){
   const rejectedWords = ["dit","du","deo","lon","cac","buoi","fuck","fuk","shit","bitch","duma","dume","dm","cl","vcl","vl","cc","lol","admin","administrator","qwerty","asdf","asdfgh","abc","abcd","xyz","test","testing","demo","fake","bot"];
   const rejectedPhrases = ["oc cho","con cho","do ngu","ngu si","mat day","mat dit","con di","do khon","me may","cha may","dit me","du ma","du me","may la","ngu nhu","hoc sinh","khong ten","no name","ten ao","ten gia"];
   const obfuscated = folded.replace(/[^a-z ]/g, "").replace(/\s+/g, " ").trim();
-  if (plainWords.some(w => rejectedWords.indexOf(w) !== -1) || rejectedPhrases.some(p => (" " + obfuscated + " ").indexOf(" " + p + " ") !== -1)) {
+  if (words.some((w,i) => /^[A-Za-z]+$/.test(w) && rejectedWords.indexOf(plainWords[i]) !== -1) || rejectedPhrases.some(p => (" " + obfuscated + " ").indexOf(" " + p + " ") !== -1)) {
     return { ok:false, message:"Tên không phù hợp. Vui lòng sử dụng họ và tên thật, lịch sự." };
   }
   if (plainWords.some(w => /^(?:abc|xyz|qwerty|asdf|hjkl|zxcv|aaaa|bbbb)/.test(w)) ||
@@ -1135,8 +1136,8 @@ function adaptivePracticePick(count,prioritizeWrong){
     const a=shuffle(list),rec=q=>memory[q.id]||{},least=(x,y)=>(Number(rec(x).seen)||0)-(Number(rec(y).seen)||0)||(Number(rec(x).lastSeen)||0)-(Number(rec(y).lastSeen)||0);
     const weak=a.filter(q=>Number(rec(q).wrongCount)>0).sort((x,y)=>(Number(rec(y).wrongCount)||0)-(Number(rec(x).wrongCount)||0)||least(x,y));
     const min=Math.min.apply(null,a.map(q=>Number(rec(q).seen)||0));
-    const preferred=weak.filter(q=>(Number(rec(q).seen)||0)<=min+1);
-    const first=preferred.slice(0,n===1?(prioritizeWrong?1:0):Math.min(n-1,prioritizeWrong?Math.ceil(n/2):Math.floor(n/2)));
+    const preferred=prioritizeWrong?weak:weak.filter(q=>(Number(rec(q).seen)||0)<=min+1);
+    const first=preferred.slice(0,n===1?1:Math.min(n-1,prioritizeWrong?Math.ceil(n/2):Math.floor(n/2)));
     const used=new Set(first.map(q=>q.id));
     return first.concat(a.filter(q=>!used.has(q.id)).sort(least).slice(0,n-first.length));
   }
@@ -1246,6 +1247,8 @@ function startQuestionTimer(remaining){
 
 /* Khởi tạo phiên chơi mới */
 function beginCloudGame(questions){
+  if (!canLeaveResultV5()) return;
+  clearSessionV2();
   currentSaveId = "";
   sessionRequestV2 = "K6CK1BOX_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2,10);
   clearTimeout(autoReturnTimeout);
@@ -1378,10 +1381,11 @@ function handleQuestionAnswer(chosenOriginalIndex, clickedBtn){
   slot.chosenIndex = chosenOriginalIndex;
   slot.status = ok ? "correct" : "wrong";
 
-  if (ok) rememberPracticeCorrect(q.id);
-  else rememberPracticeWrong(q.id);
+  try { if (ok) rememberPracticeCorrect(q.id); else rememberPracticeWrong(q.id); } catch(e) { console.warn("Review memory unavailable",e); }
 
-  playTone(ok);
+  try { playTone(ok); } catch(e) {}
+  saveSessionV2();
+  scheduleCloudReturn();
 
   // Tô màu đám mây đáp án
   const buttons = document.querySelectorAll("#optionsGrid .opt-cloud");
@@ -1408,7 +1412,6 @@ function handleQuestionAnswer(chosenOriginalIndex, clickedBtn){
   $("fbReason").textContent = q.explanation || "";
 
   saveSessionV2();
-  scheduleCloudReturn();
 }
 
 function scheduleCloudReturn(){
@@ -1417,16 +1420,16 @@ function scheduleCloudReturn(){
   if (isPaused || isFinished || !questionAnswered || activeSlotIndex < 0) return;
   const slot = cloudSlots[activeSlotIndex];
   if (!slot || slot.status === "unopened") return;
-  if (slot.status === "correct") {
+  {
     const answeredSlot = activeSlotIndex;
     const request = sessionRequestV2;
     autoReturnTimeout = setTimeout(function(){
       if (sessionRequestV2 === request && activeSlotIndex === answeredSlot &&
           !isPaused && !isFinished && questionAnswered &&
           !$("quizScreen").classList.contains("hidden")) returnToCloudGrid();
-    }, 1200);
+    }, slot.status === "correct" ? 1200 : (slot.chosenIndex < 0 ? 3500 : 4500));
   }
-  $("btnBackToClouds").focus();
+  try { $("btnBackToClouds").focus(); } catch(e) {}
 }
 
 function returnToCloudGrid(){
@@ -1523,10 +1526,10 @@ async function finishCloudGame(){
       requestId: sessionRequestV2
     });
     currentSaveId = payload.requestId;
-    if (!pendingMemoryV2) clearSessionV2();
+    saveSessionV2();
     const saved = await submitStored(payload);
     if(currentSaveId !== payload.requestId) return;
-    clearSessionV2();
+    saveSessionV2();
     const best = saved && saved.bestScore !== undefined ? Number(saved.bestScore).toFixed(1) : sc10.toFixed(1);
     stEl.className = "go-save-pill ok";
     stEl.textContent = saved && saved.result === "DELETED" ? "Bài đã được giáo viên xóa." : "Đã lưu điểm.";
@@ -1534,41 +1537,63 @@ async function finishCloudGame(){
     console.error(err);
     if (currentSaveId !== finishingRequest || !isFinished) return;
     stEl.className = "go-save-pill err";
-    stEl.textContent = pendingMemoryV2 ? "Chưa lưu được. Giữ trang mở và gửi lại." : "Đã lưu trên máy, chờ gửi.";
+    stEl.textContent = durablePendingV5(finishingRequest) ? "Đã lưu trên máy, chờ gửi." : "Chưa lưu được. Giữ trang mở và gửi lại.";
     $("btnRetrySave").classList.remove("hidden");
   }
 }
 
 /* Gửi dữ liệu Google Sheets & Hàng đợi chống mất điểm */
-let pendingMemoryV2 = null;
+let pendingMemoryV2 = Object.create(null);
+const PENDING_PREFIX_V5=PENDING_KEY+":";
+const savedInTabV5=Object.create(null);
 function readPending(){
-  if (pendingMemoryV2) return pendingMemoryV2.slice();
-  try { const v = JSON.parse(localStorage.getItem(PENDING_KEY) || "[]"); return Array.isArray(v) ? v : []; }
-  catch (e) { return []; }
-}
-function writePending(items){
+  const map=Object.create(null);
   try {
-    localStorage.setItem(PENDING_KEY, JSON.stringify(items));
-    pendingMemoryV2 = null;
-    updatePendingBanner();
-    return true;
-  } catch (e) { pendingMemoryV2 = items.slice(); return false; }
+    const legacy=JSON.parse(localStorage.getItem(PENDING_KEY)||"[]");
+    if(Array.isArray(legacy))legacy.forEach(function(p){
+      if(!p||!p.requestId)return;
+      try{localStorage.setItem(PENDING_PREFIX_V5+p.requestId,JSON.stringify(p));}catch(e){pendingMemoryV2[p.requestId]=p;}
+    });
+    if(Array.isArray(legacy)&&legacy.length&&legacy.every(function(p){return !p||!p.requestId||!!localStorage.getItem(PENDING_PREFIX_V5+p.requestId);}))localStorage.removeItem(PENDING_KEY);
+    for(let i=0;i<localStorage.length;i++){
+      const k=localStorage.key(i);
+      if(k&&k.indexOf(PENDING_PREFIX_V5)===0)try{const p=JSON.parse(localStorage.getItem(k));if(p&&p.requestId)map[p.requestId]=p;}catch(e){}
+    }
+  }catch(e){}
+  Object.keys(pendingMemoryV2).forEach(function(id){map[id]=pendingMemoryV2[id];});
+  return Object.keys(map).filter(function(id){return !savedInTabV5[id];}).map(function(id){return map[id];});
+}
+function durablePendingV5(id){
+  try{return !!localStorage.getItem(PENDING_PREFIX_V5+id);}catch(e){return false;}
+}
+function canLeaveResultV5(){
+  if(!isFinished||!currentSaveId||savedInTabV5[currentSaveId]||durablePendingV5(currentSaveId))return true;
+  $("goSaveStatus").textContent="Bài chưa được lưu an toàn. Em hãy gửi lại hoặc nhờ giáo viên.";
+  $("btnRetrySave").classList.remove("hidden");return false;
 }
 function updatePendingBanner(){
-  const n = readPending().length;
-  const box = $("pendingBanner");
-  box.classList.toggle("hidden", !n);
-  if (n) box.querySelector("span").textContent = "Có bài chưa gửi.";
+  const n=readPending().length,box=$("pendingBanner");
+  box.classList.toggle("hidden",!n);
+  if(n)box.querySelector("span").textContent="Có bài chưa gửi.";
 }
 function savePendingRecord(payload){
-  const queue = readPending();
-  if (!payload.requestId) payload.requestId = "K6CK1BOX_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
-  if (!queue.some(x => x.requestId === payload.requestId)) queue.push(payload);
-  if (!writePending(queue)) pendingMemoryV2 = queue.slice();
-  return payload;
+  if(!payload.requestId)throw Error("Thiếu mã lượt làm bài");
+  const old=readPending().find(function(p){return p.requestId===payload.requestId;});
+  if(old)return old;
+  try{localStorage.setItem(PENDING_PREFIX_V5+payload.requestId,JSON.stringify(payload));delete pendingMemoryV2[payload.requestId];}
+  catch(e){pendingMemoryV2[payload.requestId]=payload;}
+  updatePendingBanner();return payload;
 }
 function markSaved(requestId){
-  writePending(readPending().filter(x => x.requestId !== requestId));
+  savedInTabV5[requestId]=true;
+  delete pendingMemoryV2[requestId];
+  try{localStorage.removeItem(PENDING_PREFIX_V5+requestId);}catch(e){}
+  if(currentSaveId===requestId&&isFinished){
+    $("goSaveStatus").className="go-save-pill ok";
+    $("goSaveStatus").textContent="Đã lưu điểm.";
+    $("btnRetrySave").classList.add("hidden");
+  }
+  updatePendingBanner();
 }
 function parseSaveResponse(raw){
   const t = String(raw || "").trim();
@@ -1594,9 +1619,9 @@ async function sendResultToGoogleSheet(p){
   const formData=new URLSearchParams();
   const data={sheetName:CONFIG.sheetName,requestId:p.requestId,topic:CONFIG.topic,userClass:formatClassName(p.cls),stt:p.stt,name:p.name,score:p.score,totalQuestions:p.totalQuestions,correctCount:p.correctCount,details:p.details,questionIds:p.questionIds,mode:p.modeName||"Cloud Box",bankVersion:p.bankVersion||CONFIG.bankVersion,timestamp:p.timestamp};
   Object.keys(data).forEach(k=>formData.set(k,String(data[k])));
-  const c=new AbortController(),t=setTimeout(()=>c.abort(),18000);
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);
   try{await fetch(CONFIG.googleSheetURL,{method:"POST",mode:"no-cors",body:formData,signal:c.signal});}catch(e){}finally{clearTimeout(t);}
-  for(let i=0;i<4;i++){await new Promise(r=>setTimeout(r,900+i*750));try{const r=await cloudStatus(p.requestId,8000);if(confirmed(r))return {ok:true};if(r&&r.status==="deleted")return {ok:true,result:"DELETED"};}catch(e){}}
+  for(let i=0;i<3;i++){await new Promise(r=>setTimeout(r,700+i*500));try{const r=await cloudStatus(p.requestId,5000);if(confirmed(r))return {ok:true};if(r&&r.status==="deleted")return {ok:true,result:"DELETED"};}catch(e){}}
   throw Error("Chưa nhận được xác nhận lưu");
 }
 const sendingV2 = {};
@@ -1625,10 +1650,12 @@ $("btnRetrySave").onclick = async function(){
   $("goSaveStatus").textContent = "Đang gửi…";
   try {
     const saved = await submitStored(item);
+    if(currentSaveId!==item.requestId||!isFinished)return;
     $("goSaveStatus").className = "go-save-pill ok";
     $("goSaveStatus").textContent = saved.result==="DELETED" ? "Bài đã được giáo viên xóa." : "Đã lưu điểm.";
     this.classList.add("hidden");
   } catch (e) {
+    if(currentSaveId!==item.requestId||!isFinished)return;
     $("goSaveStatus").className = "go-save-pill err";
     $("goSaveStatus").textContent = "Chưa gửi được. Thử lại.";
   } finally {
@@ -1695,7 +1722,7 @@ function showFirstThreeV1(info){
   const note=$("goFirstThreeNote");
   note.classList.toggle("complete",info.complete);
   note.textContent=info.best===10?"Đạt 10 điểm – không cần làm thêm!":info.complete?"Đã đủ 3 lượt – hoàn thành!":"Em cần làm thêm "+(3-info.scores.length)+" lượt hoặc đạt 10 điểm.";
-  $("goFirstThreeScope").textContent=info.saved?"Tính từ bản cập nhật trên máy này ("+info.scores.length+"/3 lượt).":"Chỉ tính trong phiên này; chưa lưu được thống kê.";
+  $("goFirstThreeScope").textContent=info.saved?"Tạm tính trên trình duyệt này ("+info.scores.length+"/3 lượt).":"Chỉ tính trong phiên này; chưa lưu được thống kê.";
 }
 function saveLocalLeaderboard(entry){
   const list = readLocalLeaderboard();
@@ -1753,7 +1780,7 @@ $("practiceForm").addEventListener("submit", e => {
   $("practiceName").value = check.name;
 
   const cls = formatClassName($("practiceClass").value);
-  const stt = $("practiceStt").value.trim();
+  const stt = String(Number($("practiceStt").value.trim()));
   const count = 20;
   if (!isAllowedClass(cls) || !Number.isInteger(Number(stt)) || Number(stt)<1 || Number(stt)>50) { $("practiceStt").reportValidity(); return; }
 
@@ -1789,6 +1816,7 @@ $("btnResume").onclick = () => {
 };
 $("btnPauseRestart").onclick = () => beginCloudGame(adaptivePracticePick(student.count));
 function switchStudent(){
+  if(!canLeaveResultV5())return;
   stopSessionClock();
   stopQuestionTimer();
   clearTimeout(autoReturnTimeout);
@@ -1818,8 +1846,8 @@ function switchStudent(){
 }
 $("btnPauseExit").onclick = switchStudent;
 
-$("btnLeaderboard").onclick = openLeaderboardModal;
-$("openLeaderboardLogin").onclick = openLeaderboardModal;
+$("btnLeaderboard").style.display="none";
+$("openLeaderboardLogin").style.display="none";
 $("btnShowAnswers").onclick = openAnswersModal;
 $("btnCloseSubModal").onclick = () => $("subModal").classList.add("hidden");
 
@@ -1852,6 +1880,7 @@ function updateAdaptiveHint(){}
 
 /* V2: adaptive text, keyboard/remote, local session recovery */
 const SESSION_V2="K6_CK1_BOX_SESSION_V2";
+const SESSION_TAB_V5=SESSION_V2+":tab";
 let sessionRequestV2="";
 function fitQuizV2(){
   const arena=document.querySelector(".quiz-arena");
@@ -1871,21 +1900,26 @@ function fitQuizV2(){
   });
 }
 function saveSessionV2(){
-  if(!student || isFinished || !cloudSlots.length || !$("loginScreen").classList.contains("hidden")) return;
-  try { localStorage.setItem(SESSION_V2,JSON.stringify({bank:CONFIG.bankVersion,requestId:sessionRequestV2,student:student,slots:cloudSlots.map(function(x){return {id:String(x.question.id),status:x.status,chosenIndex:x.chosenIndex};}),active:activeSlotIndex,order:optionOrder.map(function(x){return x.originalIndex;}),remaining:Math.max(0,qRemainingMs),elapsed:totalElapsedMs})); } catch(e){}
+  if(!student||!cloudSlots.length||!$("loginScreen").classList.contains("hidden")||!$("teacherScreen").classList.contains("hidden"))return;
+  try {
+    const remaining=Math.max(0,qRemainingMs-(!isPaused&&!questionAnswered&&activeSlotIndex>=0&&qTimerId?Math.max(0,Date.now()-qLastTick):0));
+    const p={bank:CONFIG.bankVersion,requestId:sessionRequestV2,student:student,slots:cloudSlots.map(function(x){return {id:String(x.question.id),status:x.status,chosenIndex:x.chosenIndex};}),active:activeSlotIndex,order:optionOrder.map(function(x){return x.originalIndex;}),remaining:remaining,elapsed:totalElapsedMs,paused:isPaused,finished:isFinished,savedAt:Date.now()};
+    sessionStorage.setItem(SESSION_TAB_V5,JSON.stringify(p));
+  }catch(e){}
 }
-function clearSessionV2(){try{localStorage.removeItem(SESSION_V2);}catch(e){}}
+function clearSessionV2(){try{sessionStorage.removeItem(SESSION_TAB_V5);localStorage.removeItem(SESSION_V2);}catch(e){}}
 function restoreSessionV2(){
   try {
     const identity=JSON.parse(localStorage.getItem("K6_CK1_BOX_IDENTITY_V2")||"null");
     if(identity&&Number.isInteger(Number(identity.stt))&&Number(identity.stt)>=1&&Number(identity.stt)<=50){$("practiceClass").value=String(identity.cls).toLowerCase();$("practiceStt").value=identity.stt;$("practiceName").value=identity.name;$("practiceCount").value=20;$("practiceMode").value=identity.mode==="basic"?"basic":"all";}
-    const p=JSON.parse(localStorage.getItem(SESSION_V2)||"null");
+    const old=sessionStorage.getItem(SESSION_TAB_V5); const p=JSON.parse(old||localStorage.getItem(SESSION_V2)||"null");
     if(!p||p.bank!==CONFIG.bankVersion||!p.student||!Array.isArray(p.slots)||p.slots.length!==20||!isAllowedClass(p.student.cls)||!Number.isInteger(Number(p.student.stt))||Number(p.student.stt)<1||Number(p.student.stt)>50)return;
     const restored=p.slots.map(function(x,i){const q=QUESTION_BANK.find(function(y){return String(y.id)===x.id;});if(!q||(p.student.mode==="basic"&&(q.type!=="mc"||q.difficulty!=="NB"))||["unopened","correct","wrong"].indexOf(x.status)<0)throw Error("Invalid session");return {index:i,question:q,status:x.status,chosenIndex:x.chosenIndex};});
     sessionRequestV2=p.requestId||("K6CK1BOX_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,10));
     student=p.student;student.mode=student.mode==="basic"?"basic":"all";$("practiceMode").value=student.mode;cloudSlots=restored;totalElapsedMs=Math.max(0,Number(p.elapsed)||0);isFinished=false;isPaused=false;
     $("studentChip").textContent="Lớp "+student.cls+" · STT "+student.stt+" · "+student.name;
     renderCloudGrid();showScreen("cloudGridScreen");startSessionClock();
+    if(!old){try{localStorage.removeItem(SESSION_V2);}catch(e){}}
     if(restored.every(function(x){return x.status!=="unopened";})){finishCloudGame();return;}
     if(Number.isInteger(p.active)&&restored[p.active]&&restored[p.active].status==="unopened"){
       openCloudSlot(p.active);
@@ -1894,15 +1928,18 @@ function restoreSessionV2(){
         optionOrder=p.order.map(function(i){return {text:q.options[i],originalIndex:i};});
         document.querySelectorAll("#optionsGrid .opt-cloud").forEach(function(b,i){b.querySelector(".opt-text").textContent=optionOrder[i].text;b.onclick=function(){handleQuestionAnswer(optionOrder[i].originalIndex,b);};});
       }
-      startQuestionTimer(Math.max(0,Math.min(30000,Number(p.remaining)||0)));fitQuizV2();
+      const remaining=Math.max(0,Math.min(QUESTION_TIME*1000,Number(p.remaining)||0)-(p.paused?0:Math.max(0,Date.now()-(Number(p.savedAt)||Date.now()))));
+      startQuestionTimer(remaining);fitQuizV2();
     }
+    if(p.paused)openPauseForStudentSwitch(false);
     saveSessionV2();
   }catch(e){console.warn("Session recovery failed",e);}
 }
 window.addEventListener("resize",fitQuizV2);
 window.addEventListener("pagehide",saveSessionV2);
 document.addEventListener("visibilitychange",function(){if(document.hidden)saveSessionV2();});
-setInterval(saveSessionV2,500);
+setInterval(function(){if(!isFinished)saveSessionV2();},5000);
+window.addEventListener("storage",function(e){if(e.key&&(e.key===PENDING_KEY||e.key.indexOf(PENDING_PREFIX_V5)===0))updatePendingBanner();});
 document.addEventListener("keydown",function(e){
   if(/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)||e.repeat)return;
   const modal=Array.prototype.slice.call(document.querySelectorAll(".modal-backdrop:not(.hidden)")).pop();
@@ -1934,6 +1971,7 @@ var teacherUIUrl = CONFIG.googleSheetURL + (CONFIG.googleSheetURL.indexOf("?") >
 var teacherOpened = false;
 $("teacherNewTab").href = teacherUIUrl;
 function openTeacherWorkspace(){
+  if(!canLeaveResultV5())return;
   stopSessionClock();
   stopQuestionTimer();
   clearTimeout(autoReturnTimeout);
@@ -1948,7 +1986,7 @@ function openTeacherWorkspace(){
   }
 }
 $("teacherEntry").onclick=openTeacherWorkspace;
-$("teacherExit").onclick=function(){showScreen("loginScreen");};
+$("teacherExit").onclick=function(){$("teacherFrame").src="about:blank";teacherOpened=false;showScreen("loginScreen");};
 $("teacherReload").onclick=function(){
   $("teacherFrameStatus").textContent="Đang yêu cầu tải lại bảng điểm…";
   $("teacherFrame").src=teacherUIUrl+"&reload="+Date.now();
