@@ -564,6 +564,7 @@ button{cursor:pointer}
 }
 .icon-hud-btn:hover{background:rgba(255,255,255,.15)}
 
+.change-student-hud{border:0;border-radius:20px;background:#fff;color:#2b5d99;font-size:14px;font-weight:800;padding:8px 14px;min-height:42px;box-shadow:0 4px 12px rgba(0,0,0,.22)}
 /* HỘP THOẠI TỔNG KẾT CUỐI TRẬN (GIỐNG ẢNH 2) */
 .modal-backdrop{
   position:fixed;
@@ -980,6 +981,7 @@ button:disabled{outline:none}
   <div id="bottomControls" class="bottom-controls hidden">
     <div class="ctrl-group">
       <button id="btnPause" class="circle-hud-btn" type="button" title="Tạm dừng" aria-label="Tạm dừng">||</button>
+      <button id="btnSwitchStudent" class="change-student-hud" type="button">Đổi học sinh</button>
     </div>
     <div class="ctrl-group">
       <button id="btnSound" class="icon-hud-btn" type="button" title="Bật/Tắt âm thanh" aria-label="Âm thanh">🔇</button>
@@ -1019,12 +1021,13 @@ button:disabled{outline:none}
   <!-- HỘP THOẠI TẠM DỪNG -->
   <div id="pauseModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
     <div class="game-over-box">
-      <div class="go-title">ĐANG TẠM DỪNG</div>
+      <div class="go-title" id="pauseTitle">ĐANG TẠM DỪNG</div>
+      <p id="switchStudentNote" class="hidden">Bài đang làm sẽ kết thúc và không được tính điểm. Bài đã nộp vẫn được giữ.</p>
       
       <div class="go-menu">
         <button id="btnResume" class="go-menu-btn accent" type="button">Tiếp tục</button>
         <button id="btnPauseRestart" class="go-menu-btn" type="button">Làm lại</button>
-        <button id="btnPauseExit" class="go-menu-btn" type="button" style="font-size:16px;opacity:.85">Về trang đầu</button>
+        <button id="btnPauseExit" class="go-menu-btn" type="button" style="font-size:16px;opacity:.85">Đổi học sinh</button>
       </div>
     </div>
   </div>
@@ -1491,6 +1494,7 @@ async function finishCloudGame(){
     time: new Date().toLocaleString("vi-VN")
   });
 
+  const finishingRequest = sessionRequestV2;
   const stEl = $("goSaveStatus");
   stEl.className = "go-save-pill";
   stEl.textContent = "Đang lưu điểm…";
@@ -1521,6 +1525,7 @@ async function finishCloudGame(){
     stEl.textContent = saved && saved.result === "DELETED" ? "Bài đã được giáo viên xóa." : "Đã lưu điểm.";
   } catch (err) {
     console.error(err);
+    if (currentSaveId !== finishingRequest || !isFinished) return;
     stEl.className = "go-save-pill err";
     stEl.textContent = pendingMemoryV2 ? "Chưa lưu được. Giữ trang mở và gửi lại." : "Đã lưu trên máy, chờ gửi.";
     $("btnRetrySave").classList.remove("hidden");
@@ -1718,13 +1723,21 @@ $("practiceForm").addEventListener("submit", e => {
 
 $("practiceName").addEventListener("input", () => setNameFieldError($("practiceName"), ""));
 
-$("btnPause").onclick = () => {
-  if (isFinished) return;
+function openPauseForStudentSwitch(switching){
+  if (isFinished || isPaused || !student) return;
   isPaused = true;
   clearTimeout(autoReturnTimeout);
+  autoReturnTimeout = null;
+  $("pauseTitle").textContent = switching ? "ĐỔI HỌC SINH?" : "ĐANG TẠM DỪNG";
+  $("switchStudentNote").classList.toggle("hidden", !switching);
+  $("btnPauseRestart").classList.toggle("hidden", switching);
+  $("btnResume").textContent = switching ? "Tiếp tục bài đang làm" : "Tiếp tục";
   saveSessionV2();
   $("pauseModal").classList.remove("hidden");
-};
+  $("btnResume").focus();
+}
+$("btnPause").onclick = function(){openPauseForStudentSwitch(false);};
+$("btnSwitchStudent").onclick = function(){openPauseForStudentSwitch(true);};
 $("btnResume").onclick = () => {
   isPaused = false;
   sessionLastTick = Date.now();
@@ -1734,16 +1747,35 @@ $("btnResume").onclick = () => {
   saveSessionV2();
 };
 $("btnPauseRestart").onclick = () => beginCloudGame(adaptivePracticePick(student.count));
-$("btnPauseExit").onclick = () => {
-  isPaused = false;
+function switchStudent(){
   stopSessionClock();
   stopQuestionTimer();
   clearTimeout(autoReturnTimeout);
-  $("pauseModal").classList.add("hidden");
+  autoReturnTimeout = null;
+  currentSaveId = "";
+  sessionRequestV2 = "";
+  isPaused = false;
+  isFinished = false;
+  questionAnswered = false;
+  activeSlotIndex = -1;
+  cloudSlots = [];
+  optionOrder = [];
+  student = null;
   clearSessionV2();
-  updateAdaptiveHint();
+  try { localStorage.removeItem("K6_CK1_BOX_IDENTITY_V2"); } catch(e) {}
+  $("pauseModal").classList.add("hidden");
+  $("resultModal").classList.add("hidden");
+  $("subModal").classList.add("hidden");
+  $("practiceStt").value = "";
+  $("practiceName").value = "";
+  $("practiceMode").value = "all";
+  setNameFieldError($("practiceName"), "");
   showScreen("loginScreen");
-};
+  updateAdaptiveHint();
+  updatePendingBanner();
+  $("practiceStt").focus();
+}
+$("btnPauseExit").onclick = switchStudent;
 
 $("btnLeaderboard").onclick = openLeaderboardModal;
 $("openLeaderboardLogin").onclick = openLeaderboardModal;
@@ -1756,11 +1788,7 @@ $("btnWrongOnly").onclick = () => {
   beginCloudGame(adaptivePracticePick(20,true));
 };
 $("btnRestart").onclick = () => beginCloudGame(adaptivePracticePick(student.count));
-$("btnChangeStudent").onclick = () => {
-  $("resultModal").classList.add("hidden");
-  updateAdaptiveHint();
-  showScreen("loginScreen");
-};
+$("btnChangeStudent").onclick = switchStudent;
 
 $("btnSound").onclick = function(){
   audioEnabled = !audioEnabled;
