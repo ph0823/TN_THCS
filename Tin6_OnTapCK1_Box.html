@@ -2084,6 +2084,18 @@ document.addEventListener("keydown",function(e){
    Never pass a teacher password in the URL or store it in localStorage. */
 var teacherUIUrl = CONFIG.googleSheetURL + (CONFIG.googleSheetURL.indexOf("?") >= 0 ? "&" : "?") + "action=teacherUI&view=ck1box6";
 var teacherOpened = false;
+/* UI preference only. No password or authorization token is stored here.
+   The embedded Apps Script still checks its own teacher session. */
+var TEACHER_VIEW_KEY = "K6_CK1_BOX_TEACHER_VIEW_V1";
+function rememberTeacherView(active){
+  try {
+    if(active)sessionStorage.setItem(TEACHER_VIEW_KEY,"1");
+    else sessionStorage.removeItem(TEACHER_VIEW_KEY);
+  }catch(e){}
+}
+function restoreTeacherView(){
+  try{return sessionStorage.getItem(TEACHER_VIEW_KEY)==="1";}catch(e){return false;}
+}
 $("teacherNewTab").href = teacherUIUrl;
 function openTeacherWorkspace(){
   if(!canLeaveResultV5())return;
@@ -2094,6 +2106,7 @@ function openTeacherWorkspace(){
   $("resultModal").classList.add("hidden");
   $("subModal").classList.add("hidden");
   showScreen("teacherScreen");
+  rememberTeacherView(true);
   if(!teacherOpened){
     $("teacherFrame").src=teacherUIUrl;
     $("teacherFrameStatus").textContent="";
@@ -2101,7 +2114,7 @@ function openTeacherWorkspace(){
   }
 }
 $("teacherEntry").onclick=openTeacherWorkspace;
-$("teacherExit").onclick=function(){$("teacherFrame").src="about:blank";teacherOpened=false;showScreen("loginScreen");};
+$("teacherExit").onclick=function(){rememberTeacherView(false);$("teacherFrame").src="about:blank";teacherOpened=false;showScreen("loginScreen");};
 $("teacherReload").onclick=function(){
   $("teacherFrameStatus").textContent="";
   $("teacherFrame").src=teacherUIUrl+"&reload="+Date.now();
@@ -2116,7 +2129,7 @@ $("teacherFullWidth").onclick=function(){
 
 updatePendingBanner();
 updateAdaptiveHint();
-restoreSessionV2();
+if(restoreTeacherView())openTeacherWorkspace();else restoreSessionV2();
 function retryCloudQueue(){if(navigator.onLine!==false&&readPending().length&&!$("retryPending").disabled)$("retryPending").click();}
 window.addEventListener("online",retryCloudQueue);setInterval(retryCloudQueue,45000);retryCloudQueue();
 </script>
