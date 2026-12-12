@@ -932,17 +932,19 @@ button:disabled{outline:none}
 }
 
 /* Teacher compact viewport: isolated from student screens */
-#teacherScreen{padding:4px!important;min-height:0;height:100vh;overflow:auto}
-#teacherScreen .teacher-shell{max-width:none;width:100%;height:100%;display:flex;flex-direction:column;gap:4px}
+#teacherScreen{padding:4px!important;flex:0 0 auto;min-height:100vh;height:auto;overflow:visible}
+#teacherScreen .teacher-shell{max-width:none;width:100%;height:auto;display:flex;flex-direction:column;gap:4px}
 #teacherScreen .teacher-head{gap:6px;flex-wrap:wrap}
 #teacherScreen .teacher-head h2{font-size:15px;line-height:1.2;margin-right:auto}
 #teacherScreen .teacher-toolbar{margin:0;gap:4px}
 #teacherScreen .teacher-toolbar button,#teacherScreen .teacher-toolbar a,#teacherExit{font-size:12px;padding:5px 8px;min-height:28px;border-radius:6px}
-#teacherScreen .teacher-pane{flex:1 1 auto;min-height:180px;display:flex;flex-direction:column;border-radius:6px}
-#teacherScreen .teacher-frame{display:block;flex:1 1 auto;width:100%;height:0;min-height:0}
+#teacherScreen .teacher-pane{flex:0 0 auto;min-height:0;display:block;border-radius:6px}
+#teacherScreen .teacher-frame{display:block;width:100%;height:calc(100vh - 44px);min-height:480px;border:0}
 #teacherScreen .teacher-footnote{font-size:11px;padding:3px 8px}
 #teacherScreen .teacher-hint{margin:0;padding:6px 8px;font-size:12px}
 #teacherScreen.teacher-focus .teacher-toolbar{display:none}
+#teacherScreen:not(.teacher-focus) .teacher-frame{height:calc(100vh - 90px)}
+#teacherScreen .teacher-hint:not([hidden]) ~ .teacher-pane .teacher-frame{height:calc(100vh - 140px)}
 #teacherScreen .teacher-footnote:empty{display:none}
 
 </style>
