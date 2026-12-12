@@ -931,6 +931,20 @@ button:disabled{outline:none}
   button:focus:not(:focus-visible){outline:none}
 }
 
+/* Teacher compact viewport: isolated from student screens */
+#teacherScreen{padding:4px!important;min-height:0;height:100vh;overflow:auto}
+#teacherScreen .teacher-shell{max-width:none;width:100%;height:100%;display:flex;flex-direction:column;gap:4px}
+#teacherScreen .teacher-head{gap:6px;flex-wrap:wrap}
+#teacherScreen .teacher-head h2{font-size:15px;line-height:1.2;margin-right:auto}
+#teacherScreen .teacher-toolbar{margin:0;gap:4px}
+#teacherScreen .teacher-toolbar button,#teacherScreen .teacher-toolbar a,#teacherExit{font-size:12px;padding:5px 8px;min-height:28px;border-radius:6px}
+#teacherScreen .teacher-pane{flex:1 1 auto;min-height:180px;display:flex;flex-direction:column;border-radius:6px}
+#teacherScreen .teacher-frame{display:block;flex:1 1 auto;width:100%;height:0;min-height:0}
+#teacherScreen .teacher-footnote{font-size:11px;padding:3px 8px}
+#teacherScreen .teacher-hint{margin:0;padding:6px 8px;font-size:12px}
+#teacherScreen.teacher-focus .teacher-toolbar{display:none}
+#teacherScreen .teacher-footnote:empty{display:none}
+
 </style>
 </head>
 <body>
@@ -1001,17 +1015,17 @@ button:disabled{outline:none}
   </section>
 
   <!-- BẢNG QUẢN LÍ GIÁO VIÊN -->
-  <section id="teacherScreen" class="screen hidden" aria-label="Quản lí điểm giáo viên">
+  <section id="teacherScreen" class="screen hidden teacher-focus" aria-label="Quản lí điểm giáo viên">
     <div class="teacher-shell">
       <div class="teacher-head">
-        <h2>Quản lí điểm · Tin học 6 Cloud Box</h2>
+        <h2>Tin 6 · Quản lí điểm</h2><button id="teacherFullWidth" class="btn-mini" type="button" aria-pressed="true">Hiện công cụ</button>
         <button id="teacherExit" class="btn-mini" type="button">Về trang học sinh</button>
       </div>
 
       <div class="teacher-toolbar">
         <button id="teacherReload" class="primary" type="button">Cập nhật bảng điểm</button>
         <a id="teacherNewTab" target="_blank" rel="noopener noreferrer">Mở bảng điểm riêng</a>
-        <button id="teacherFullWidth" type="button">Mở rộng vùng xem</button>
+        
         <button id="teacherHelpToggle" type="button">Hướng dẫn</button>
       </div>
       <div id="teacherHelp" class="teacher-hint" hidden>Trong bảng quản lí, chọn lớp cần xem. Các chức năng lọc, xem điểm cao nhất / gần nhất / tất cả, sửa thông tin, xoá điểm hoặc xuất dữ liệu phụ thuộc quyền và phiên bản Apps Script của bảng điểm. Nếu trình duyệt không hiển thị khung nhúng, chọn “Mở bảng điểm riêng”.</div>
@@ -2080,22 +2094,22 @@ function openTeacherWorkspace(){
   showScreen("teacherScreen");
   if(!teacherOpened){
     $("teacherFrame").src=teacherUIUrl;
-    $("teacherFrameStatus").textContent="Nếu bảng điểm không xuất hiện, chọn Mở bảng điểm riêng.";
+    $("teacherFrameStatus").textContent="";
     teacherOpened=true;
   }
 }
 $("teacherEntry").onclick=openTeacherWorkspace;
 $("teacherExit").onclick=function(){$("teacherFrame").src="about:blank";teacherOpened=false;showScreen("loginScreen");};
 $("teacherReload").onclick=function(){
-  $("teacherFrameStatus").textContent="Đang yêu cầu tải lại bảng điểm…";
+  $("teacherFrameStatus").textContent="";
   $("teacherFrame").src=teacherUIUrl+"&reload="+Date.now();
 };
 $("teacherHelpToggle").onclick=function(){var v=$("teacherHelp");v.hidden=!v.hidden;};
 $("teacherFullWidth").onclick=function(){
-  var f=$("teacherFrame");var expanded=f.getAttribute("data-expanded")==="1";
-  f.style.height=expanded?"calc(100vh - 280px)":"82vh";
-  f.setAttribute("data-expanded",expanded?"0":"1");
-  this.textContent=expanded?"Mở rộng vùng xem":"Thu gọn vùng xem";
+  var focused=$("teacherScreen").classList.toggle("teacher-focus");
+  this.setAttribute("aria-pressed",String(focused));
+  this.textContent=focused?"Hiện công cụ":"Ẩn công cụ";
+  if(focused)$("teacherHelp").hidden=true;
 };
 
 updatePendingBanner();
