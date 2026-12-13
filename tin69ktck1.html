@@ -1,0 +1,3637 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KIỂM TRA CUỐI KÌ I - TIN HỌC</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+        body { font-family: 'Inter', sans-serif; background: #f1f5f9; }
+        .glass { background: rgba(255, 255, 255, 0.98); backdrop-filter: blur(12px); border: 1px solid rgba(226, 232, 240, 0.8); }
+        .option-card { transition: all 0.2s ease; border: 2px solid #f1f5f9; }
+        .option-card:hover:not(.disabled) { transform: translateX(5px); border-color: #3b82f6; background-color: #eff6ff; }
+        .selected-exam { border-color: #3b82f6 !important; background-color: #eff6ff !important; box-shadow: 0 4px 6px -1px rgba(59, 130, 246, 0.1); }
+        .selected-exam .marker-circle { background-color: #3b82f6 !important; color: white !important; }
+        .question-dot { width: 35px; height: 35px; display: flex; align-items: center; justify-content: center; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.2s; border: 1px solid #e2e8f0; }
+        .dot-current { border-color: #3b82f6; color: #3b82f6; box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2); }
+        .dot-answered { background-color: #3b82f6; color: white; border-color: #3b82f6; }
+        .fade-in { animation: fadeIn 0.4s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .perfect-bg { background: linear-gradient(135deg, #fef3c7 0%, #fffbeb 100%); border: 4px solid #fbbf24; }
+        .timer-warning { color: #ef4444; animation: pulse-red 1s infinite; }
+        @keyframes pulse-red { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+        .tf-statement { border:1px solid #cbd5e1;border-radius:14px;padding:12px 14px;background:#fff;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center; }
+        .tf-statement-text {text-align:left;line-height:1.5;color:#1e293b;font-weight:600;}
+        .tf-choices {display:flex;gap:7px;}
+        .tf-choice {border:2px solid #cbd5e1;border-radius:9px;padding:9px 13px;background:#f8fafc;color:#334155;font-weight:800;min-width:60px;cursor:pointer;}
+        .tf-choice[aria-pressed="true"] {background:#1d4ed8;color:#fff;border-color:#1d4ed8;}
+        .tf-choice:focus-visible {outline:3px solid #f59e0b;outline-offset:2px;}
+        .tf-single-choices {justify-content:center;gap:14px;padding:12px 0;}
+        .tf-single-choices .tf-choice {min-width:145px;padding:16px 22px;font-size:18px;}
+        @media(max-width:550px){.tf-statement{grid-template-columns:1fr;gap:8px}.tf-choices{justify-content:flex-end}.tf-choice{min-width:78px}.tf-single-choices .tf-choice{min-width:110px}}
+        .grade-picks { display:grid;grid-template-columns:1fr 1fr;gap:12px; }
+        .grade-btn { border:2px solid #cbd5e1;background:white;color:#334155;padding:15px 8px;border-radius:13px;font-size:17px;font-weight:900;cursor:pointer; transition: all 0.2s; }
+        .grade-btn:hover { border-color: #93c5fd; background: #f8fafc; }
+        .grade-btn.grade-active { background:#1d4ed8;border-color:#1d4ed8;color:white;box-shadow:0 5px 12px rgba(29,78,216,.2); }
+        .result-identity { width:100%;max-width:760px;border:3px solid #93c5fd;border-radius:22px;background:linear-gradient(120deg,#eff6ff,#fff);padding:20px 18px; }
+        .result-student-name { font-size:clamp(29px,5.2vw,55px);line-height:1.17;overflow-wrap:anywhere;font-weight:900;letter-spacing:.015em;color:#1e3a8a;text-shadow:0 1px 0 #dbeafe; }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+    .grade-btn:disabled{opacity:.5;cursor:not-allowed}
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 lg:p-8 select-none">
+
+    <div id="app" class="max-w-6xl w-full glass rounded-3xl shadow-2xl overflow-hidden flex flex-col min-h-[650px] relative">
+        
+        <!-- MÀN HÌNH BẮT ĐẦU -->
+        <div id="start-screen" class="p-8 lg:p-16 flex-1 flex flex-col justify-center items-center text-center fade-in">
+            <div class="w-24 h-24 bg-blue-600 rounded-2xl flex items-center justify-center mb-8 rotate-3 shadow-xl shadow-blue-200">
+                <i class="fa-solid fa-graduation-cap text-4xl text-white"></i>
+            </div>
+            <h1 id="main-topic-title" class="text-3xl lg:text-4xl font-extrabold text-slate-800 mb-2">KIỂM TRA CUỐI KÌ I</h1>
+            <p id="sub-topic-title" class="text-lg text-slate-500 mb-10 font-medium"></p>
+            
+            <div class="w-full max-w-md bg-slate-50 p-6 rounded-2xl border border-slate-100">
+                <div class="text-left space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">1. Chọn khối học</label>
+                        <div class="grade-picks" role="group" aria-label="Chọn khối học">
+                            <button type="button" id="grade-6" class="grade-btn" onclick="chooseGrade('6')">KHỐI 6</button>
+                            <button type="button" id="grade-9" class="grade-btn" onclick="chooseGrade('9')">KHỐI 9</button>
+                        </div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 mt-4">2. Chọn lớp học</label>
+                        <select id="user-class" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500 outline-none bg-white">
+                            <option value="" disabled selected>Vui lòng chọn khối trước</option>
+                        </select>
+                    </div>
+                    <div><label class="block text-xs font-bold mb-2">Hình thức kiểm tra</label><select id="exam-mode" onchange="updateMode()" class="w-full p-3 rounded-xl border"><option value="normal">Đề chính thức</option><option value="hn">Đề riêng</option></select></div><div id="hn-box" class="hidden"><label class="block text-xs font-bold mb-2">Chọn học sinh</label><label class="block text-xs text-slate-500 mb-2">Giáo viên: nạp danh sách riêng trên máy này <input type="file" accept=".json,application/json" onchange="importLocalRoster(this)" class="block w-full mt-1"></label><select id="hn-student" class="w-full p-3 rounded-xl border"></select></div><div id="normal-info" class="flex gap-4">
+                        <div class="w-1/3">
+                            <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Số thứ tự</label>
+                            <input type="number" id="user-stt" placeholder="1-50" min="1" max="50" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500 outline-none">
+                        </div>
+                        <div class="w-2/3">
+                            <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Họ và tên</label>
+                            <input type="text" id="user-name" placeholder="Nhập đầy đủ" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-blue-500 outline-none">
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-amber-50 p-4 rounded-xl text-sm text-amber-700 text-left flex items-start gap-3 mt-6 border border-amber-100">
+                    <i class="fa-solid fa-circle-info mt-1"></i>
+                    <span>Thời gian: <strong id="time-display-limit"></strong> phút (<strong id="question-count-limit"></strong> câu). Đọc kỹ câu hỏi trước khi chọn.</span>
+                </div>
+                <div id="browser-note" class="hidden text-[11px] text-slate-400 text-left mt-2">Trình duyệt đã cũ, giao diện cơ bản đang được sử dụng.</div>
+                <button onclick="startQuiz()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-xl shadow-lg shadow-blue-200 transition-all active:scale-[0.98] mt-6 flex items-center justify-center gap-2">
+                    BẮT ĐẦU NGAY <i class="fa-solid fa-play text-sm"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- MÀN HÌNH LÀM BÀI -->
+        <div id="quiz-screen" class="hidden flex-1 flex flex-col fade-in">
+            <div class="px-6 py-4 bg-white flex justify-between items-center border-b sticky top-0 z-10">
+                <div class="flex items-center gap-4">
+                    <div class="bg-blue-100 text-blue-600 w-10 h-10 rounded-lg flex items-center justify-center font-bold">
+                        <i class="fa-solid fa-user"></i>
+                    </div>
+                    <div>
+                        <span id="display-info" class="text-sm font-bold text-slate-700 block leading-tight"></span>
+                        <span id="progress-text" class="text-xs text-slate-500 font-medium"></span>
+                    </div>
+                </div>
+                <div id="timer-box" class="flex items-center gap-3 bg-slate-900 px-5 py-2.5 rounded-2xl shadow-inner">
+                    <i class="fa-solid fa-clock text-blue-400 animate-pulse"></i>
+                    <span id="timer-text" class="font-mono font-bold text-xl text-white">00:00</span>
+                </div>
+            </div>
+
+            <div class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+                <div class="flex-1 p-6 lg:p-10 overflow-y-auto bg-white">
+                    <div class="max-w-3xl mx-auto">
+                        <div id="question-image-container" class="mb-8 hidden">
+                            <img id="question-image" src="" alt="Minh họa" class="max-h-72 rounded-2xl shadow-lg border-4 border-white mx-auto">
+                        </div>
+                        <div id="question-context" class="hidden p-4 mb-4 rounded-xl bg-blue-50 text-slate-700" style="white-space:pre-wrap"></div><h2 id="question-text" class="text-xl lg:text-2xl font-bold text-slate-800 mb-8 leading-snug"></h2>
+                        <div id="options-list" class="grid grid-cols-1 gap-4"></div>
+                    </div>
+                </div>
+
+                <div class="w-full lg:w-80 bg-slate-50 border-t lg:border-t-0 lg:border-l p-6 overflow-y-auto">
+                    <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4">Danh sách câu hỏi</h3>
+                    <div id="question-grid" class="grid grid-cols-5 gap-3 mb-8"></div>
+                    
+                    <div class="space-y-4">
+                        <div id="answer-progress" class="text-sm font-bold text-slate-600" role="status" aria-live="polite">Đã trả lời 0/10 câu</div>
+                        <button id="submit-btn" type="button" onclick="confirmSubmit()" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-4 rounded-xl shadow-lg transition-all flex items-center justify-center gap-2">NỘP BÀI <i class="fa-solid fa-paper-plane"></i></button>
+                        <button id="next-btn" onclick="goNext()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-xl shadow-lg transition-all flex items-center justify-center gap-2">
+                            CÂU TIẾP THEO <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                        <button id="prev-btn" onclick="goPrev()" class="w-full bg-white hover:bg-slate-100 text-slate-600 font-bold py-3 rounded-xl border border-slate-200 transition-all flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-arrow-left"></i> QUAY LẠI
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- HỘP THOẠI XÁC NHẬN NỘP BÀI -->
+        <div id="submit-confirm-overlay" class="hidden absolute inset-0 z-50 bg-slate-900 bg-opacity-70 p-4 flex items-center justify-center" role="dialog" aria-modal="true" aria-labelledby="submit-confirm-title">
+            <div class="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-md border-2 border-blue-200">
+                <h2 id="submit-confirm-title" class="text-xl font-extrabold text-slate-800 mb-3">XÁC NHẬN NỘP BÀI</h2>
+                <p id="submit-confirm-message" class="text-slate-700 mb-5 leading-relaxed"></p>
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <button id="cancel-submit-btn" type="button" onclick="cancelInlineSubmit()" class="flex-1 bg-slate-200 text-slate-800 font-bold p-3 rounded-xl">TIẾP TỤC LÀM</button>
+                    <button id="accept-submit-btn" type="button" onclick="acceptInlineSubmit()" class="flex-1 bg-green-600 text-white font-bold p-3 rounded-xl">XÁC NHẬN NỘP</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MÀN HÌNH KẾT QUẢ -->
+        <div id="result-screen" class="hidden p-8 lg:p-16 flex-1 flex flex-col justify-center items-center text-center fade-in">
+            <div id="result-icon" class="mb-8"></div>
+            <h1 id="result-title" class="text-4xl font-black text-slate-800 mb-2">KẾT QUẢ BÀI LÀM</h1>
+            <div class="result-identity mb-8" aria-live="polite">
+                <div class="text-xs font-extrabold uppercase tracking-widest text-blue-700 mb-2">HỌC SINH HOÀN THÀNH BÀI</div>
+                <div id="result-student-name" class="result-student-name"></div>
+                <div id="result-user" class="text-lg font-bold text-slate-600 mt-2"></div>
+            </div>
+            
+            <div id="result-stats-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-2xl mb-8">
+                <div class="bg-blue-600 rounded-3xl p-8 text-white shadow-xl shadow-blue-100">
+                    <div class="text-6xl font-black mb-1" id="final-score">0.0</div>
+                    <div class="text-xs uppercase font-bold tracking-widest opacity-80">Điểm số hệ 10</div>
+                </div>
+                <div id="correct-count-card" class="bg-white rounded-3xl p-8 border-2 border-slate-100 shadow-sm">
+                    <div class="text-5xl font-black text-slate-800 mb-1" id="correct-count">0/10</div>
+                    <div class="text-xs uppercase font-bold tracking-widest text-slate-400">Số câu trả lời đúng</div>
+                </div>
+            </div>
+
+            <div id="save-status" class="flex items-center gap-2 px-6 py-2 rounded-full text-sm font-bold bg-slate-100 text-slate-500 mb-6">
+                <i class="fa-solid fa-spinner fa-spin"></i> Đang đồng bộ kết quả...
+            </div>
+            <button id="retry-submit-btn" type="button" onclick="retryCurrentSubmission()" class="hidden mb-4 px-6 py-3 bg-blue-600 text-white font-bold rounded-xl">GỬI LẠI KẾT QUẢ</button>
+            <p id="result-message" class="text-slate-600 italic max-w-md"></p>
+            <button id="next-student-btn" onclick="resetForNextStudent()" class="mt-7 px-6 py-3 bg-white hover:bg-slate-50 text-blue-600 border-2 border-blue-100 rounded-xl font-bold shadow-sm">
+                HỌC SINH TIẾP THEO <i class="fa-solid fa-user-plus ml-2"></i>
+            </button>
+        </div>
+    </div>
+
+    <script>        
+        const APP_VERSION = "3.1_UNIFIED_FINAL_EXAM";
+
+        // =========================================================================
+        // PHẦN A: KHU VỰC CẤU HÌNH & NGÂN HÀNG CÂU HỎI (CHỈ CẦN CẬP NHẬT PHẦN NÀY)
+        // =========================================================================
+
+        // 1. Cấu hình chung của đợt kiểm tra
+        const QUIZ_CONFIG = {
+            quizId: "KTCK1_UNIFIED",
+            topic: "KTCK1",
+            title: "KIỂM TRA CUỐI KÌ I",
+            subtitle: "Tin học 6 & 9",
+            sheetName: "",
+            lessonLabel: "",
+
+            classes: [],
+            questionCount: 20,
+            timeLimitMinutes: 45,
+
+            // Tỷ lệ mặc định nếu không dùng lessonMatrix
+            difficulty: { NB: 6, TH: 2, VD: 2 },
+            lessonMatrix: null,
+
+            shuffleQuestions: true,
+            shuffleAnswers: true,
+            allowSharedComputer: true,
+            allowResume: true,
+            autoSaveLocal: true,
+            oldBrowserSupport: true,
+
+            // Chính sách điểm sàn khuyến khích học sinh
+            encouragementFloorEnabled: false,
+            encouragementFloorScore: 4.0,
+
+            googleSheetURL: "https://script.google.com/macros/s/AKfycbyN-3m_Z_-3Z6yaj_FO1NhGAlICmheLfCG-_LfPWgKOLYHixbvvJzlH2KN9vy97Z7oc/exec"
+        };
+
+        // 2. Cấu hình riêng cho từng Khối (Lớp, Tên Sheet, Ma trận bài học)
+        const GRADE_CONFIG = {
+  "6": {
+    "quizId": "K6_CK1_2627",
+    "bankKey": "6",
+    "bankVersion": "K6_CK1_2627_D1_D2_HN",
+    "questionCount": 20,
+    "timeLimitMinutes": 45,
+    "sheetName": "K6HK1_CK1",
+    "subtitle": "Tin học 6",
+    "lessonLabel": "Tin 6 - Cuối kì I",
+    "classes": [
+      "6a8",
+      "6a9",
+      "6a10",
+      "6a11",
+      "6a12",
+      "6a13",
+      "6a14",
+      "6a15",
+      "6a16"
+    ],
+    "enabled": true,
+    "studentsHN": []
+  },
+  "9": {
+    "quizId": "K9_CK1_2627",
+    "bankKey": "9",
+    "bankVersion": "K9_CK1_2627_D1_D2_HN",
+    "questionCount": 20,
+    "timeLimitMinutes": 45,
+    "sheetName": "K9HK1_CK1",
+    "subtitle": "Tin học 9 • Năm học 2026–2027",
+    "lessonLabel": "Tin 9 - Cuối kì I",
+    "classes": [
+      "9a1",
+      "9a2",
+      "9a3",
+      "9a4",
+      "9a5",
+      "9a6",
+      "9a7",
+      "9a8",
+      "9a9"
+    ],
+    "enabled": true,
+    "studentsHN": []
+  }
+};
+
+        // 3. Ngân hàng câu hỏi của 2 Khối 6 và 9 (Thay đổi nội dung câu hỏi tại đây mỗi đợt kiểm tra)
+        const QUESTION_BANKS = {
+  "6": [
+  {
+    "id": "K6CK1_D1_MC01",
+    "exam": 1,
+    "type": "mc",
+    "question": "Website là gì?",
+    "options": [
+      {
+        "text": "Tập hợp các thiết bị được kết nối Internet.",
+        "image": ""
+      },
+      {
+        "text": "Một phần mềm được dùng để soạn văn bản.",
+        "image": ""
+      },
+      {
+        "text": "Tập hợp các trang web có nội dung liên quan.",
+        "image": ""
+      },
+      {
+        "text": "Một trang văn bản được lưu trong máy tính.",
+        "image": ""
+      }
+    ],
+    "correctIndex": 2,
+    "lesson": "Bài 6",
+    "difficulty": "NB",
+    "image": ""
+  },
+  {
+    "id": "K6CK1_D1_MC02",
+    "exam": 1,
+    "type": "mc",
+    "question": "Trong giờ học, Bình nghe cô giáo đọc yêu cầu của bài tập. Vì sao đây là hoạt động thu nhận thông tin?",
+    "options": [
+      {
+        "text": "Vì tai Bình tiếp nhận lời nói của cô giáo.",
+        "image": ""
+      },
+      {
+        "text": "Vì Bình ghi lại yêu cầu vào vở.",
+        "image": ""
+      },
+      {
+        "text": "Vì Bình suy nghĩ cách giải bài tập.",
+        "image": ""
+      },
+      {
+        "text": "Vì Bình đọc lại yêu cầu cho bạn.",
+        "image": ""
+      }
+    ],
+    "correctIndex": 0,
+    "lesson": "Bài 2",
+    "difficulty": "TH",
+    "image": ""
+  },
+  {
+    "id": "K6CK1_D1_MC03",
+    "exam": 1,
+    "type": "mc",
+    "question": "Thành phần nào sau đây là thiết bị đầu cuối của mạng?",
+    "options": [
+      {
+        "text": "Đường truyền dữ liệu.",
+        "image": ""
+      },
+      {
+        "text": "Bộ định tuyến.",
+        "image": ""
+      },
+      {
+        "text": "Máy tính để bàn.",
+        "image": ""
+      },
+      {
+        "text": "Bộ chuyển mạch.",
+        "image": ""
+      }
+    ],
+    "correctIndex": 2,
+    "lesson": "Bài 4",
+    "difficulty": "NB",
+    "image": ""
+  },
+  {
+    "id": "K6CK1_D1_MC04",
+    "exam": 1,
+    "type": "mc",
+    "question": "Nam cần tìm tài liệu về lịch sử Địa đạo Củ Chi. Từ khóa nào phù hợp nhất?",
+    "options": [
+      {
+        "text": "Địa điểm tham quan Củ Chi",
+        "image": ""
+      },
+      {
+        "text": "Lịch sử Địa đạo Củ Chi",
+        "image": ""
+      },
+      {
+        "text": "Du lịch Thành phố Hồ Chí Minh",
+        "image": ""
+      },
+      {
+        "text": "Các di tích lịch sử Việt Nam",
+        "image": ""
+      }
+    ],
+    "correctIndex": 1,
+    "lesson": "Bài 7",
+    "difficulty": "VD",
+    "image": ""
+  },
+  {
+    "id": "K6CK1_D1_MC05",
+    "exam": 1,
+    "type": "mc",
+    "question": "Một kilobyte bằng bao nhiêu byte?",
+    "options": [
+      {
+        "text": "512 byte.",
+        "image": ""
+      },
+      {
+        "text": "1024 byte.",
+        "image": ""
+      },
+      {
+        "text": "2048 byte.",
+        "image": ""
+      },
+      {
+        "text": "100 byte.",
+        "image": ""
+      }
+    ],
+    "correctIndex": 1,
+    "lesson": "Bài 3",
+    "difficulty": "NB",
+    "image": ""
+  },
+  {
+    "id": "K6CK1_D1_MC06",
+    "exam": 1,
+    "type": "mc",
+    "question": "Trong một buổi học trực tuyến, học sinh đặt câu hỏi và giáo viên trả lời ngay. Hoạt động này thể hiện đặc điểm nào của Internet?",
+    "options": [
+      {
+        "text": "Tính toàn cầu.",
+        "image": ""
+      },
+      {
+        "text": "Tính cập nhật.",
+        "image": ""
+      },
+      {
+        "text": "Tính dễ tiếp cận.",
+        "image": ""
+      },
+      {
+        "text": "Tính tương tác.",
+        "image": ""
+      }
+    ],
+    "correctIndex": 3,
+    "lesson": "Bài 5",
+    "difficulty": "TH",
+    "image": ""
+  },
+  {
+    "id": "K6CK1_D1_MC07",
+    "exam": 1,
+    "type": "mc",
+    "question": "Vật mang tin là gì?",
+    "options": [
+      {
+        "text": "Thiết bị chỉ dùng để thực hiện những phép tính phức tạp.",
+        "image": ""
+      },
+      {
+        "text": "Công cụ chỉ dùng để tạo ra âm thanh và hình ảnh.",
+        "image": ""
+      },
+      {
+        "text": "Phương tiện giúp con người trực tiếp đưa ra mọi quyết định.",
+        "image": ""
+      },
+      {
+        "text": "Phương tiện dùng để lưu trữ và truyền tải thông tin.",
+        "image": ""
+      }
+    ],
+    "correctIndex": 3,
+    "lesson": "Bài 1",
+    "difficulty": "NB",
+    "image": ""
+  },
+  {
+    "id": "K6CK1_D1_MC08",
+    "exam": 1,
+    "type": "mc",
+    "question": "Hà được cung cấp địa chỉ một trang web học tập. Em nên làm gì để mở trực tiếp trang đó?",
+    "options": [
+      {
+        "text": "Nhập địa chỉ vào ô tìm kiếm của trang chủ.",
+        "image": ""
+      },
+      {
+        "text": "Lưu địa chỉ vào một tệp văn bản.",
+        "image": ""
+      },
+      {
+        "text": "Nhập địa chỉ vào thanh địa chỉ trình duyệt rồi nhấn Enter.",
+        "image": ""
+      },
+      {
+        "text": "Nhập địa chỉ vào tên một thư mục mới.",
+        "image": ""
+      }
+    ],
+    "correctIndex": 2,
+    "lesson": "Bài 6",
+    "difficulty": "VD",
+    "image": ""
+  },
+  {
+    "id": "K6CK1_D1_MC09",
+    "exam": 1,
+    "type": "mc",
+    "question": "Một học sinh mang máy tính xách tay từ bàn này sang bàn khác trong vùng phủ sóng Wi-Fi. Vì sao kết nối không dây phù hợp?",
+    "options": [
+      {
+        "text": "Thiết bị có thể kết nối mà không cần dây mạng gắn trực tiếp.",
+        "image": ""
+      },
+      {
+        "text": "Thiết bị có thể tăng dung lượng bộ nhớ khi di chuyển.",
+        "image": ""
+      },
+      {
+        "text": "Thiết bị có thể thay đổi nội dung tệp khi di chuyển.",
+        "image": ""
+      },
+      {
+        "text": "Thiết bị có thể tăng độ phân giải màn hình khi kết nối.",
+        "image": ""
+      }
+    ],
+    "correctIndex": 0,
+    "lesson": "Bài 4",
+    "difficulty": "TH",
+    "image": ""
+  },
+  {
+    "id": "K6CK1_D1_MC10",
+    "exam": 1,
+    "type": "mc",
+    "question": "Một tệp ảnh có dung lượng 3 KB. Tệp đó tương đương bao nhiêu byte? (Quy ước 1 KB = 1024 byte.)",
+    "options": [
+      {
+        "text": "1024 byte.",
+        "image": ""
+      },
+      {
+        "text": "3072 byte.",
+        "image": ""
+      },
+      {
+        "text": "2048 byte.",
+        "image": ""
+      },
+      {
+        "text": "4096 byte.",
+        "image": ""
+      }
+    ],
+    "correctIndex": 1,
+    "lesson": "Bài 3",
+    "difficulty": "VD",
+    "image": ""
+  },
+  {
+    "id": "K6CK1_D1_MC11",
+    "exam": 1,
+    "type": "mc",
+    "question": "Khi tìm tài liệu về cây xanh, An chọn từ khóa sát với nội dung cần tìm. Việc này có lợi ích gì?",
+    "options": [
+      {
+        "text": "Giúp tăng số lượng trang web được tạo mới.",
+        "image": ""
+      },
+      {
+        "text": "Giúp lưu các kết quả vào bộ nhớ máy tính.",
+        "image": ""
+      },
+      {
+        "text": "Giúp thay đổi cách trình bày của các trang web.",
+        "image": ""
+      },
+      {
+        "text": "Giúp tìm được thông tin phù hợp nhanh hơn.",
+        "image": ""
+      }
+    ],
+    "correctIndex": 3,
+    "lesson": "Bài 7",
+    "difficulty": "TH",
+    "image": ""
+  },
+  {
+    "id": "K6CK1_D1_MC12",
+    "exam": 1,
+    "type": "mc",
+    "question": "Các thành viên nhóm Lan ở nhà và cần cùng chuẩn bị bài giới thiệu về trường. Cách nào thuận tiện nhất?",
+    "options": [
+      {
+        "text": "Họp trực tuyến và chia sẻ tài liệu qua Internet.",
+        "image": ""
+      },
+      {
+        "text": "Gửi lần lượt từng bản viết tay qua bưu điện.",
+        "image": ""
+      },
+      {
+        "text": "Hẹn gặp trực tiếp vào một ngày khác.",
+        "image": ""
+      },
+      {
+        "text": "Làm riêng từng phần rồi chờ đến buổi học sau.",
+        "image": ""
+      }
+    ],
+    "correctIndex": 0,
+    "lesson": "Bài 5",
+    "difficulty": "VD",
+    "image": ""
+  },
+  {
+    "id": "K6CK1_D2_MC01",
+    "exam": 2,
+    "type": "mc",
+    "question": "Trang siêu văn bản là trang văn bản có đặc điểm nào?",
+    "options": [
+      {
+        "text": "Chỉ chứa âm thanh và các đoạn video.",
+        "image": ""
+      },
+      {
+        "text": "Chứa nhiều dạng dữ liệu và các liên kết.",
+        "image": ""
+      },
+      {
+        "text": "Chỉ chứa văn bản và không có hình ảnh.",
+        "image": ""
+      },
+      {
+        "text": "Chứa dữ liệu nhưng không có liên kết.",
+        "image": ""
+      }
+    ],
+    "correctIndex": 1,
+    "lesson": "Bài 6",
+    "difficulty": "NB",
+    "image": ""
+  },
+  {
+    "id": "K6CK1_D2_MC02",
+    "exam": 2,
+    "type": "mc",
+    "question": "Hoa chụp ảnh bảng ghi nhiệm vụ và lưu ảnh vào điện thoại. Vì sao việc lưu ảnh thuộc hoạt động lưu trữ thông tin?",
+    "options": [
+      {
+        "text": "Vì Hoa quan sát nội dung trên bảng.",
+        "image": ""
+      },
+      {
+        "text": "Vì Hoa phân tích yêu cầu của nhiệm vụ.",
+        "image": ""
+      },
+      {
+        "text": "Vì Hoa gửi nhiệm vụ cho các bạn.",
+        "image": ""
+      },
+      {
+        "text": "Vì nội dung được giữ lại trong bộ nhớ.",
+        "image": ""
+      }
+    ],
+    "correctIndex": 3,
+    "lesson": "Bài 2",
+    "difficulty": "TH",
+    "image": ""
+  },
+  {
+    "id": "K6CK1_D2_MC03",
+    "exam": 2,
+    "type": "mc",
+    "question": "Thiết bị nào sau đây thuộc nhóm thiết bị kết nối mạng?",
+    "options": [
+      {
+        "text": "Điện thoại thông minh.",
+        "image": ""
+      },
+      {
+        "text": "Máy quét tài liệu.",
+        "image": ""
+      },
+      {
+        "text": "Bộ chuyển mạch.",
+        "image": ""
+      },
+      {
+        "text": "Máy tính xách tay.",
+        "image": ""
+      }
+    ],
+    "correctIndex": 2,
+    "lesson": "Bài 4",
+    "difficulty": "NB",
+    "image": ""
+  },
+  {
+    "id": "K6CK1_D2_MC04",
+    "exam": 2,
+    "type": "mc",
+    "question": "Gia đình Minh chuẩn bị đi Đà Lạt và cần biết thời tiết vào cuối tuần. Từ khóa nào phù hợp nhất?",
+    "options": [
+      {
+        "text": "Thời tiết Đà Lạt cuối tuần",
+        "image": ""
+      },
+      {
+        "text": "Địa điểm du lịch Đà Lạt",
+        "image": ""
+      },
+      {
+        "text": "Thời tiết các tỉnh miền Trung",
+        "image": ""
+      },
+      {
+        "text": "Kinh nghiệm du lịch cuối tuần",
+        "image": ""
+      }
+    ],
+    "correctIndex": 0,
+    "lesson": "Bài 7",
+    "difficulty": "VD",
+    "image": ""
+  },
+  {
+    "id": "K6CK1_D2_MC05",
+    "exam": 2,
+    "type": "mc",
+    "question": "Một megabyte bằng bao nhiêu kilobyte?",
+    "options": [
+      {
+        "text": "4096 KB.",
+        "image": ""
+      },
+      {
+        "text": "1000 KB.",
+        "image": ""
+      },
+      {
+        "text": "1024 KB.",
+        "image": ""
+      },
+      {
+        "text": "2048 KB.",
+        "image": ""
+      }
+    ],
+    "correctIndex": 2,
+    "lesson": "Bài 3",
+    "difficulty": "NB",
+    "image": ""
+  },
+  {
+    "id": "K6CK1_D2_MC06",
+    "exam": 2,
+    "type": "mc",
+    "question": "Một website của trường bổ sung lịch hoạt động mới mỗi tuần. Việc này thể hiện đặc điểm nào của thông tin trên Internet?",
+    "options": [
+      {
+        "text": "Tính tương tác.",
+        "image": ""
+      },
+      {
+        "text": "Tính cập nhật.",
+        "image": ""
+      },
+      {
+        "text": "Tính toàn cầu.",
+        "image": ""
+      },
+      {
+        "text": "Tính dễ tiếp cận.",
+        "image": ""
+      }
+    ],
+    "correctIndex": 1,
+    "lesson": "Bài 5",
+    "difficulty": "TH",
+    "image": ""
+  },
+  {
+    "id": "K6CK1_D2_MC07",
+    "exam": 2,
+    "type": "mc",
+    "question": "Đối tượng nào sau đây là một vật mang tin?",
+    "options": [
+      {
+        "text": "Một quyết định được đưa ra sau khi thảo luận nhóm.",
+        "image": ""
+      },
+      {
+        "text": "Một tờ giấy có ghi nội dung thông báo của lớp.",
+        "image": ""
+      },
+      {
+        "text": "Một ý nghĩ vừa xuất hiện trong đầu của học sinh.",
+        "image": ""
+      },
+      {
+        "text": "Một hiểu biết được rút ra từ việc quan sát thời tiết.",
+        "image": ""
+      }
+    ],
+    "correctIndex": 1,
+    "lesson": "Bài 1",
+    "difficulty": "NB",
+    "image": ""
+  },
+  {
+    "id": "K6CK1_D2_MC08",
+    "exam": 2,
+    "type": "mc",
+    "question": "Hoa đang xem trang chủ website thư viện và muốn đọc bài giới thiệu một cuốn sách. Em nên làm gì?",
+    "options": [
+      {
+        "text": "Tải lại trang chủ.",
+        "image": ""
+      },
+      {
+        "text": "Đánh dấu địa chỉ trang chủ.",
+        "image": ""
+      },
+      {
+        "text": "Mở thêm một thẻ trình duyệt trống.",
+        "image": ""
+      },
+      {
+        "text": "Nháy vào liên kết giới thiệu cuốn sách.",
+        "image": ""
+      }
+    ],
+    "correctIndex": 3,
+    "lesson": "Bài 6",
+    "difficulty": "VD",
+    "image": ""
+  },
+  {
+    "id": "K6CK1_D2_MC09",
+    "exam": 2,
+    "type": "mc",
+    "question": "Nhà trường muốn kết nối các máy tính bảng trong phòng học mà không phải kéo dây đến từng bàn. Vì sao mạng không dây phù hợp?",
+    "options": [
+      {
+        "text": "Vì có thể tăng dung lượng bộ nhớ của máy tính bảng.",
+        "image": ""
+      },
+      {
+        "text": "Vì có thể thay đổi kích thước màn hình của thiết bị.",
+        "image": ""
+      },
+      {
+        "text": "Vì giảm việc lắp đặt dây mạng đến từng thiết bị.",
+        "image": ""
+      },
+      {
+        "text": "Vì có thể tăng dung lượng các tệp lưu trên thiết bị.",
+        "image": ""
+      }
+    ],
+    "correctIndex": 2,
+    "lesson": "Bài 4",
+    "difficulty": "TH",
+    "image": ""
+  },
+  {
+    "id": "K6CK1_D2_MC10",
+    "exam": 2,
+    "type": "mc",
+    "question": "Một thư mục chứa tài liệu có dung lượng 3 MB. Thư mục đó tương đương bao nhiêu kilobyte? (Quy ước 1 MB = 1024 KB.)",
+    "options": [
+      {
+        "text": "3072 KB.",
+        "image": ""
+      },
+      {
+        "text": "1024 KB.",
+        "image": ""
+      },
+      {
+        "text": "2048 KB.",
+        "image": ""
+      },
+      {
+        "text": "4096 KB.",
+        "image": ""
+      }
+    ],
+    "correctIndex": 0,
+    "lesson": "Bài 3",
+    "difficulty": "VD",
+    "image": ""
+  },
+  {
+    "id": "K6CK1_D2_MC11",
+    "exam": 2,
+    "type": "mc",
+    "question": "Máy tìm kiếm trả về nhiều bài viết về cùng một chủ đề. Vì sao em cần đọc và chọn lọc trước khi sử dụng?",
+    "options": [
+      {
+        "text": "Vì các bài viết có thể khác nhau về màu chữ.",
+        "image": ""
+      },
+      {
+        "text": "Vì các bài viết có thể có số lượng hình ảnh khác nhau.",
+        "image": ""
+      },
+      {
+        "text": "Vì các bài viết có thể được mở bằng các thẻ khác nhau.",
+        "image": ""
+      },
+      {
+        "text": "Vì nội dung các bài viết có thể khác nhau về độ chính xác và mức độ phù hợp.",
+        "image": ""
+      }
+    ],
+    "correctIndex": 3,
+    "lesson": "Bài 7",
+    "difficulty": "TH",
+    "image": ""
+  },
+  {
+    "id": "K6CK1_D2_MC12",
+    "exam": 2,
+    "type": "mc",
+    "question": "Hùng cần tìm tài liệu về cách chăm sóc cây xanh để làm bài tập. Em nên thực hiện cách nào?",
+    "options": [
+      {
+        "text": "Tìm kiếm trên Internet và chọn tài liệu phù hợp.",
+        "image": ""
+      },
+      {
+        "text": "Sử dụng bài viết xuất hiện ở vị trí đầu tiên.",
+        "image": ""
+      },
+      {
+        "text": "Sử dụng bài viết có nhiều hình ảnh nhất.",
+        "image": ""
+      },
+      {
+        "text": "Chọn bài viết có tiêu đề ngắn nhất.",
+        "image": ""
+      }
+    ],
+    "correctIndex": 0,
+    "lesson": "Bài 5",
+    "difficulty": "VD",
+    "image": ""
+  },
+  {
+    "id": "K6CK1_D1_TF13A",
+    "exam": 1,
+    "type": "tf",
+    "context": "Mai mở website của nhà trường bằng Google Chrome, xem trang lịch hoạt động và muốn mở lại trang này vào ngày hôm sau.",
+    "question": "Google Chrome là phần mềm trình duyệt web.",
+    "correctAnswer": true,
+    "lesson": "Bài 6",
+    "difficulty": "NB",
+    "image": ""
+  },
+  {
+    "id": "K6CK1_D1_TF13B",
+    "exam": 1,
+    "type": "tf",
+    "context": "Mai mở website của nhà trường bằng Google Chrome, xem trang lịch hoạt động và muốn mở lại trang này vào ngày hôm sau.",
+    "question": "Trang lịch hoạt động là một website riêng biệt với website của trường.",
+    "correctAnswer": false,
+    "lesson": "Bài 6",
+    "difficulty": "TH",
+    "image": ""
+  },
+  {
+    "id": "K6CK1_D1_TF13C",
+    "exam": 1,
+    "type": "tf",
+    "context": "Mai mở website của nhà trường bằng Google Chrome, xem trang lịch hoạt động và muốn mở lại trang này vào ngày hôm sau.",
+    "question": "Liên kết trên trang chủ có thể dẫn Mai đến trang lịch hoạt động.",
+    "correctAnswer": true,
+    "lesson": "Bài 6",
+    "difficulty": "TH",
+    "image": ""
+  },
+  {
+    "id": "K6CK1_D1_TF13D",
+    "exam": 1,
+    "type": "tf",
+    "context": "Mai mở website của nhà trường bằng Google Chrome, xem trang lịch hoạt động và muốn mở lại trang này vào ngày hôm sau.",
+    "question": "Mai nên lưu địa chỉ trang lịch hoạt động vào danh sách dấu trang.",
+    "correctAnswer": true,
+    "lesson": "Bài 6",
+    "difficulty": "VD",
+    "image": ""
+  },
+  {
+    "id": "K6CK1_D1_TF14A",
+    "exam": 1,
+    "type": "tf",
+    "context": "Nam cần tìm thông tin về cách tiết kiệm điện trong gia đình để chuẩn bị bài thuyết trình.",
+    "question": "Google là phần mềm soạn thảo văn bản.",
+    "correctAnswer": false,
+    "lesson": "Bài 7",
+    "difficulty": "NB",
+    "image": ""
+  },
+  {
+    "id": "K6CK1_D1_TF14B",
+    "exam": 1,
+    "type": "tf",
+    "context": "Nam cần tìm thông tin về cách tiết kiệm điện trong gia đình để chuẩn bị bài thuyết trình.",
+    "question": "Từ khóa “tiết kiệm điện trong gia đình” sát chủ đề hơn từ khóa “điện”.",
+    "correctAnswer": true,
+    "lesson": "Bài 7",
+    "difficulty": "TH",
+    "image": ""
+  },
+  {
+    "id": "K6CK1_D1_TF14C",
+    "exam": 1,
+    "type": "tf",
+    "context": "Nam cần tìm thông tin về cách tiết kiệm điện trong gia đình để chuẩn bị bài thuyết trình.",
+    "question": "Nam có thể đánh giá độ chính xác của bài viết dựa vào vị trí đầu tiên trong kết quả tìm kiếm.",
+    "correctAnswer": false,
+    "lesson": "Bài 7",
+    "difficulty": "TH",
+    "image": ""
+  },
+  {
+    "id": "K6CK1_D1_TF14D",
+    "exam": 1,
+    "type": "tf",
+    "context": "Nam cần tìm thông tin về cách tiết kiệm điện trong gia đình để chuẩn bị bài thuyết trình.",
+    "question": "Nam nên dùng từ khóa “cách tiết kiệm điện trong gia đình” để tìm tài liệu.",
+    "correctAnswer": true,
+    "lesson": "Bài 7",
+    "difficulty": "VD",
+    "image": ""
+  },
+  {
+    "id": "K6CK1_D2_TF13A",
+    "exam": 2,
+    "type": "tf",
+    "context": "An dùng Microsoft Edge để xem website của một bảo tàng, mở trang giới thiệu hiện vật và muốn truy cập lại trang đó.",
+    "question": "Microsoft Edge là một máy tìm kiếm.",
+    "correctAnswer": false,
+    "lesson": "Bài 6",
+    "difficulty": "NB",
+    "image": ""
+  },
+  {
+    "id": "K6CK1_D2_TF13B",
+    "exam": 2,
+    "type": "tf",
+    "context": "An dùng Microsoft Edge để xem website của một bảo tàng, mở trang giới thiệu hiện vật và muốn truy cập lại trang đó.",
+    "question": "Trang giới thiệu hiện vật có thể thuộc website của bảo tàng.",
+    "correctAnswer": true,
+    "lesson": "Bài 6",
+    "difficulty": "TH",
+    "image": ""
+  },
+  {
+    "id": "K6CK1_D2_TF13C",
+    "exam": 2,
+    "type": "tf",
+    "context": "An dùng Microsoft Edge để xem website của một bảo tàng, mở trang giới thiệu hiện vật và muốn truy cập lại trang đó.",
+    "question": "Khi nháy vào liên kết giới thiệu hiện vật, trình duyệt có thể mở trang tương ứng.",
+    "correctAnswer": true,
+    "lesson": "Bài 6",
+    "difficulty": "TH",
+    "image": ""
+  },
+  {
+    "id": "K6CK1_D2_TF13D",
+    "exam": 2,
+    "type": "tf",
+    "context": "An dùng Microsoft Edge để xem website của một bảo tàng, mở trang giới thiệu hiện vật và muốn truy cập lại trang đó.",
+    "question": "Để mở lại đúng trang hiện vật, An nên lưu dấu trang của trang chủ thay vì trang hiện vật.",
+    "correctAnswer": false,
+    "lesson": "Bài 6",
+    "difficulty": "VD",
+    "image": ""
+  },
+  {
+    "id": "K6CK1_D2_TF14A",
+    "exam": 2,
+    "type": "tf",
+    "context": "Lan cần tìm thông tin về cách phân loại rác sinh hoạt tại nhà để hoàn thành bài giới thiệu.",
+    "question": "Máy tìm kiếm là website hỗ trợ tìm thông tin trên Internet.",
+    "correctAnswer": true,
+    "lesson": "Bài 7",
+    "difficulty": "NB",
+    "image": ""
+  },
+  {
+    "id": "K6CK1_D2_TF14B",
+    "exam": 2,
+    "type": "tf",
+    "context": "Lan cần tìm thông tin về cách phân loại rác sinh hoạt tại nhà để hoàn thành bài giới thiệu.",
+    "question": "Từ khóa “rác” giúp thu hẹp phạm vi tìm kiếm hơn cụm từ “phân loại rác sinh hoạt”.",
+    "correctAnswer": false,
+    "lesson": "Bài 7",
+    "difficulty": "TH",
+    "image": ""
+  },
+  {
+    "id": "K6CK1_D2_TF14C",
+    "exam": 2,
+    "type": "tf",
+    "context": "Lan cần tìm thông tin về cách phân loại rác sinh hoạt tại nhà để hoàn thành bài giới thiệu.",
+    "question": "Lan nên đọc và so sánh nội dung các kết quả trước khi chọn tài liệu.",
+    "correctAnswer": true,
+    "lesson": "Bài 7",
+    "difficulty": "TH",
+    "image": ""
+  },
+  {
+    "id": "K6CK1_D2_TF14D",
+    "exam": 2,
+    "type": "tf",
+    "context": "Lan cần tìm thông tin về cách phân loại rác sinh hoạt tại nhà để hoàn thành bài giới thiệu.",
+    "question": "Từ khóa “thu gom rác ở trường” phù hợp hơn “phân loại rác sinh hoạt tại nhà” với nhiệm vụ của Lan.",
+    "correctAnswer": false,
+    "lesson": "Bài 7",
+    "difficulty": "VD",
+    "image": ""
+  },
+  {
+    "id": "K6CK1_D3_MC01",
+    "exam": 3,
+    "type": "mc",
+    "question": "Thông tin giúp con người có được điều gì?",
+    "options": [
+      {
+        "text": "Nguồn điện.",
+        "image": ""
+      },
+      {
+        "text": "Sự hiểu biết.",
+        "image": ""
+      },
+      {
+        "text": "Thiết bị máy tính.",
+        "image": ""
+      },
+      {
+        "text": "Dung lượng bộ nhớ.",
+        "image": ""
+      }
+    ],
+    "correctIndex": 1,
+    "lesson": "Bài 1",
+    "difficulty": "NB",
+    "image": ""
+  },
+  {
+    "id": "K6CK1_D3_MC02",
+    "exam": 3,
+    "type": "mc",
+    "question": "Đâu là một vật mang tin?",
+    "options": [
+      {
+        "text": "Một suy nghĩ.",
+        "image": ""
+      },
+      {
+        "text": "Một cảm xúc.",
+        "image": ""
+      },
+      {
+        "text": "Một ý tưởng.",
+        "image": ""
+      },
+      {
+        "text": "Một quyển sách.",
+        "image": ""
+      }
+    ],
+    "correctIndex": 3,
+    "lesson": "Bài 1",
+    "difficulty": "NB",
+    "image": ""
+  },
+  {
+    "id": "K6CK1_D3_MC03",
+    "exam": 3,
+    "type": "mc",
+    "question": "Quá trình xử lí thông tin gồm bao nhiêu hoạt động cơ bản?",
+    "options": [
+      {
+        "text": "Bốn hoạt động.",
+        "image": ""
+      },
+      {
+        "text": "Hai hoạt động.",
+        "image": ""
+      },
+      {
+        "text": "Ba hoạt động.",
+        "image": ""
+      },
+      {
+        "text": "Năm hoạt động.",
+        "image": ""
+      }
+    ],
+    "correctIndex": 0,
+    "lesson": "Bài 2",
+    "difficulty": "NB",
+    "image": ""
+  },
+  {
+    "id": "K6CK1_D3_MC04",
+    "exam": 3,
+    "type": "mc",
+    "question": "Thiết bị nào dùng để nhập chữ vào máy tính?",
+    "options": [
+      {
+        "text": "Màn hình.",
+        "image": ""
+      },
+      {
+        "text": "Máy in.",
+        "image": ""
+      },
+      {
+        "text": "Bàn phím.",
+        "image": ""
+      },
+      {
+        "text": "Loa.",
+        "image": ""
+      }
+    ],
+    "correctIndex": 2,
+    "lesson": "Bài 2",
+    "difficulty": "NB",
+    "image": ""
+  },
+  {
+    "id": "K6CK1_D3_MC05",
+    "exam": 3,
+    "type": "mc",
+    "question": "Máy tính sử dụng hai kí hiệu nào để biểu diễn thông tin?",
+    "options": [
+      {
+        "text": "1 và 2.",
+        "image": ""
+      },
+      {
+        "text": "0 và 1.",
+        "image": ""
+      },
+      {
+        "text": "2 và 3.",
+        "image": ""
+      },
+      {
+        "text": "8 và 9.",
+        "image": ""
+      }
+    ],
+    "correctIndex": 1,
+    "lesson": "Bài 3",
+    "difficulty": "NB",
+    "image": ""
+  },
+  {
+    "id": "K6CK1_D3_MC06",
+    "exam": 3,
+    "type": "mc",
+    "question": "Một byte bằng bao nhiêu bit?",
+    "options": [
+      {
+        "text": "2 bit.",
+        "image": ""
+      },
+      {
+        "text": "4 bit.",
+        "image": ""
+      },
+      {
+        "text": "8 bit.",
+        "image": ""
+      },
+      {
+        "text": "16 bit.",
+        "image": ""
+      }
+    ],
+    "correctIndex": 2,
+    "lesson": "Bài 3",
+    "difficulty": "NB",
+    "image": ""
+  },
+  {
+    "id": "K6CK1_D3_MC07",
+    "exam": 3,
+    "type": "mc",
+    "question": "Mạng máy tính được tạo thành khi nào?",
+    "options": [
+      {
+        "text": "Các máy tính hoạt động riêng lẻ.",
+        "image": ""
+      },
+      {
+        "text": "Các máy tính được tắt nguồn.",
+        "image": ""
+      },
+      {
+        "text": "Các máy tính được đặt cạnh nhau.",
+        "image": ""
+      },
+      {
+        "text": "Các máy tính được kết nối với nhau.",
+        "image": ""
+      }
+    ],
+    "correctIndex": 3,
+    "lesson": "Bài 4",
+    "difficulty": "NB",
+    "image": ""
+  },
+  {
+    "id": "K6CK1_D3_MC08",
+    "exam": 3,
+    "type": "mc",
+    "question": "Thiết bị nào sau đây là thiết bị đầu cuối của mạng?",
+    "options": [
+      {
+        "text": "Máy tính để bàn.",
+        "image": ""
+      },
+      {
+        "text": "Bộ chuyển mạch.",
+        "image": ""
+      },
+      {
+        "text": "Bộ định tuyến.",
+        "image": ""
+      },
+      {
+        "text": "Dây mạng.",
+        "image": ""
+      }
+    ],
+    "correctIndex": 0,
+    "lesson": "Bài 4",
+    "difficulty": "NB",
+    "image": ""
+  },
+  {
+    "id": "K6CK1_D3_MC09",
+    "exam": 3,
+    "type": "mc",
+    "question": "Internet là mạng máy tính có phạm vi như thế nào?",
+    "options": [
+      {
+        "text": "Trong một gia đình.",
+        "image": ""
+      },
+      {
+        "text": "Trong một lớp học.",
+        "image": ""
+      },
+      {
+        "text": "Trên toàn thế giới.",
+        "image": ""
+      },
+      {
+        "text": "Trong một phòng máy.",
+        "image": ""
+      }
+    ],
+    "correctIndex": 2,
+    "lesson": "Bài 5",
+    "difficulty": "NB",
+    "image": ""
+  },
+  {
+    "id": "K6CK1_D3_MC10",
+    "exam": 3,
+    "type": "mc",
+    "question": "Dịch vụ nào sau đây được cung cấp trên Internet?",
+    "options": [
+      {
+        "text": "Sửa bàn phím.",
+        "image": ""
+      },
+      {
+        "text": "Thư điện tử.",
+        "image": ""
+      },
+      {
+        "text": "Thay màn hình.",
+        "image": ""
+      },
+      {
+        "text": "Lắp bộ nhớ.",
+        "image": ""
+      }
+    ],
+    "correctIndex": 1,
+    "lesson": "Bài 5",
+    "difficulty": "NB",
+    "image": ""
+  },
+  {
+    "id": "K6CK1_D3_MC11",
+    "exam": 3,
+    "type": "mc",
+    "question": "Website là gì?",
+    "options": [
+      {
+        "text": "Một thiết bị máy tính.",
+        "image": ""
+      },
+      {
+        "text": "Một phần mềm vẽ hình.",
+        "image": ""
+      },
+      {
+        "text": "Một thiết bị kết nối mạng.",
+        "image": ""
+      },
+      {
+        "text": "Tập hợp các trang web có nội dung liên quan.",
+        "image": ""
+      }
+    ],
+    "correctIndex": 3,
+    "lesson": "Bài 6",
+    "difficulty": "NB",
+    "image": ""
+  },
+  {
+    "id": "K6CK1_D3_MC12",
+    "exam": 3,
+    "type": "mc",
+    "question": "Trang được mở đầu tiên khi truy cập một website thường gọi là gì?",
+    "options": [
+      {
+        "text": "Trang chủ.",
+        "image": ""
+      },
+      {
+        "text": "Trang cuối.",
+        "image": ""
+      },
+      {
+        "text": "Trang in.",
+        "image": ""
+      },
+      {
+        "text": "Trang lưu trữ.",
+        "image": ""
+      }
+    ],
+    "correctIndex": 0,
+    "lesson": "Bài 6",
+    "difficulty": "NB",
+    "image": ""
+  },
+  {
+    "id": "K6CK1_D3_MC13",
+    "exam": 3,
+    "type": "mc",
+    "question": "Phần mềm nào sau đây là trình duyệt web?",
+    "options": [
+      {
+        "text": "Microsoft Word.",
+        "image": ""
+      },
+      {
+        "text": "Google Chrome.",
+        "image": ""
+      },
+      {
+        "text": "Microsoft Excel.",
+        "image": ""
+      },
+      {
+        "text": "Microsoft Paint.",
+        "image": ""
+      }
+    ],
+    "correctIndex": 1,
+    "lesson": "Bài 6",
+    "difficulty": "NB",
+    "image": ""
+  },
+  {
+    "id": "K6CK1_D3_MC14",
+    "exam": 3,
+    "type": "mc",
+    "question": "Máy tìm kiếm có chức năng gì?",
+    "options": [
+      {
+        "text": "Vẽ hình ảnh.",
+        "image": ""
+      },
+      {
+        "text": "Soạn thảo văn bản.",
+        "image": ""
+      },
+      {
+        "text": "Tìm kiếm thông tin trên Internet.",
+        "image": ""
+      },
+      {
+        "text": "Thực hiện phép tính.",
+        "image": ""
+      }
+    ],
+    "correctIndex": 2,
+    "lesson": "Bài 7",
+    "difficulty": "NB",
+    "image": ""
+  },
+  {
+    "id": "K6CK1_D3_MC15",
+    "exam": 3,
+    "type": "mc",
+    "question": "Từ khóa tìm kiếm là gì?",
+    "options": [
+      {
+        "text": "Từ hoặc cụm từ liên quan đến nội dung cần tìm.",
+        "image": ""
+      },
+      {
+        "text": "Mật khẩu đăng nhập.",
+        "image": ""
+      },
+      {
+        "text": "Tên của máy tính.",
+        "image": ""
+      },
+      {
+        "text": "Tên của thiết bị mạng.",
+        "image": ""
+      }
+    ],
+    "correctIndex": 0,
+    "lesson": "Bài 7",
+    "difficulty": "NB",
+    "image": ""
+  },
+  {
+    "id": "K6CK1_D3_MC16",
+    "exam": 3,
+    "type": "mc",
+    "question": "Muốn tìm kiếm chính xác một cụm từ, em có thể đặt cụm từ đó trong dấu nào?",
+    "options": [
+      {
+        "text": "Dấu ngoặc đơn.",
+        "image": ""
+      },
+      {
+        "text": "Dấu ngoặc vuông.",
+        "image": ""
+      },
+      {
+        "text": "Dấu chấm phẩy.",
+        "image": ""
+      },
+      {
+        "text": "Dấu ngoặc kép.",
+        "image": ""
+      }
+    ],
+    "correctIndex": 3,
+    "lesson": "Bài 7",
+    "difficulty": "NB",
+    "image": ""
+  },
+  {
+    "id": "K6CK1_D3_TF17A",
+    "exam": 3,
+    "type": "tf",
+    "context": "Em hãy đánh dấu X vào ô Đúng hoặc Sai cho mỗi phát biểu sau.",
+    "question": "Google là một máy tìm kiếm thông dụng.",
+    "correctAnswer": true,
+    "lesson": "Bài 7",
+    "difficulty": "NB",
+    "image": ""
+  },
+  {
+    "id": "K6CK1_D3_TF17B",
+    "exam": 3,
+    "type": "tf",
+    "context": "Em hãy đánh dấu X vào ô Đúng hoặc Sai cho mỗi phát biểu sau.",
+    "question": "Từ khóa tìm kiếm là mật khẩu đăng nhập máy tính.",
+    "correctAnswer": false,
+    "lesson": "Bài 7",
+    "difficulty": "NB",
+    "image": ""
+  },
+  {
+    "id": "K6CK1_D3_TF17C",
+    "exam": 3,
+    "type": "tf",
+    "context": "Em hãy đánh dấu X vào ô Đúng hoặc Sai cho mỗi phát biểu sau.",
+    "question": "Máy tìm kiếm giúp em tìm thông tin trên Internet.",
+    "correctAnswer": true,
+    "lesson": "Bài 7",
+    "difficulty": "NB",
+    "image": ""
+  },
+  {
+    "id": "K6CK1_D3_TF17D",
+    "exam": 3,
+    "type": "tf",
+    "context": "Em hãy đánh dấu X vào ô Đúng hoặc Sai cho mỗi phát biểu sau.",
+    "question": "Microsoft Word là một máy tìm kiếm trên Internet.",
+    "correctAnswer": false,
+    "lesson": "Bài 7",
+    "difficulty": "NB",
+    "image": ""
+  }
+],
+  "9": [
+    {
+      "id": "K9CK1_D1_MC01",
+      "exam": 1,
+      "type": "mc",
+      "question": "Môi trường được hình thành từ sự hiện diện đa dạng của các thiết bị có gắn bộ xử lí thông tin được gọi là gì?",
+      "options": [
+        {
+          "text": "Mạng máy tính diện rộng.",
+          "image": ""
+        },
+        {
+          "text": "Thế giới kĩ thuật số.",
+          "image": ""
+        },
+        {
+          "text": "Hệ điều hành thông minh.",
+          "image": ""
+        },
+        {
+          "text": "Không gian ảo gia đình.",
+          "image": ""
+        }
+      ],
+      "correctIndex": 1,
+      "image": ""
+    },
+    {
+      "id": "K9CK1_D1_MC02",
+      "exam": 1,
+      "type": "mc",
+      "question": "Điểm chung của ô tô tự lái, máy chụp cắt lớp và rô-bốt lắp ráp là gì?",
+      "options": [
+        {
+          "text": "Đều chỉ dùng để giải trí trong gia đình.",
+          "image": ""
+        },
+        {
+          "text": "Đều không cần tiếp nhận hoặc xử lí dữ liệu.",
+          "image": ""
+        },
+        {
+          "text": "Đều chỉ hoạt động như thiết bị lưu trữ thụ động.",
+          "image": ""
+        },
+        {
+          "text": "Đều có bộ xử lí để tự động hóa một phần hoạt động.",
+          "image": ""
+        }
+      ],
+      "correctIndex": 3,
+      "image": ""
+    },
+    {
+      "id": "K9CK1_D1_MC03",
+      "exam": 1,
+      "type": "mc",
+      "question": "Một học sinh thường xuyên thức khuya dùng mạng xã hội dẫn đến mệt mỏi khi lên lớp. Cách xử lí phù hợp nhất là gì?",
+      "options": [
+        {
+          "text": "Tiếp tục sử dụng vì mọi tác động của công nghệ đều tích cực.",
+          "image": ""
+        },
+        {
+          "text": "Dùng thêm nhiều thiết bị cùng lúc để tiết kiệm thời gian.",
+          "image": ""
+        },
+        {
+          "text": "Điều chỉnh thời gian sử dụng, ưu tiên sức khỏe và việc học tập.",
+          "image": ""
+        },
+        {
+          "text": "Bỏ qua các dấu hiệu mệt mỏi vì thiết bị không ảnh hưởng sức khỏe.",
+          "image": ""
+        }
+      ],
+      "correctIndex": 2,
+      "image": ""
+    },
+    {
+      "id": "K9CK1_D1_MC04",
+      "exam": 1,
+      "type": "mc",
+      "question": "Tiêu chí cho biết thông tin có được cập nhật gần nhất và còn phù hợp với thời điểm sử dụng hay không là tiêu chí nào?",
+      "options": [
+        {
+          "text": "Tính chính xác.",
+          "image": ""
+        },
+        {
+          "text": "Tính đầy đủ.",
+          "image": ""
+        },
+        {
+          "text": "Tính mới.",
+          "image": ""
+        },
+        {
+          "text": "Tính sử dụng được.",
+          "image": ""
+        }
+      ],
+      "correctIndex": 2,
+      "image": ""
+    },
+    {
+      "id": "K9CK1_D1_MC05",
+      "exam": 1,
+      "type": "mc",
+      "question": "Thông tin về một trường THPT chỉ nêu thành tích mà không có thông tin về học phí, khoảng cách và điều kiện xét tuyển thì thiếu tiêu chí nào?",
+      "options": [
+        {
+          "text": "Tính mới.",
+          "image": ""
+        },
+        {
+          "text": "Tính đầy đủ.",
+          "image": ""
+        },
+        {
+          "text": "Tính chính xác.",
+          "image": ""
+        },
+        {
+          "text": "Tính sử dụng được.",
+          "image": ""
+        }
+      ],
+      "correctIndex": 1,
+      "image": ""
+    },
+    {
+      "id": "K9CK1_D1_MC06",
+      "exam": 1,
+      "type": "mc",
+      "question": "Từ hoặc cụm từ đại diện cho nội dung cần tra cứu trên Internet được gọi là gì?",
+      "options": [
+        {
+          "text": "Từ khóa tìm kiếm.",
+          "image": ""
+        },
+        {
+          "text": "Địa chỉ IP.",
+          "image": ""
+        },
+        {
+          "text": "Tên miền quốc gia.",
+          "image": ""
+        },
+        {
+          "text": "Danh mục ưu tiên.",
+          "image": ""
+        }
+      ],
+      "correctIndex": 0,
+      "image": ""
+    },
+    {
+      "id": "K9CK1_D1_MC07",
+      "exam": 1,
+      "type": "mc",
+      "question": "Vì sao chúng ta cần phải xác định rõ mục đích trước khi tiến hành tìm kiếm thông tin trên mạng?",
+      "options": [
+        {
+          "text": "Để biết cần tìm nội dung nào và lựa chọn từ khóa phù hợp.",
+          "image": ""
+        },
+        {
+          "text": "Để mọi kết quả tìm kiếm đều được sử dụng mà không cần đánh giá.",
+          "image": ""
+        },
+        {
+          "text": "Để tăng số lượng trang web dù không liên quan đến nhiệm vụ.",
+          "image": ""
+        },
+        {
+          "text": "Để thay thế hoàn toàn việc kiểm tra nguồn và ngày cập nhật.",
+          "image": ""
+        }
+      ],
+      "correctIndex": 0,
+      "image": ""
+    },
+    {
+      "id": "K9CK1_D1_MC08",
+      "exam": 1,
+      "type": "mc",
+      "question": "Nếu một công cụ hội thoại thông minh (AI) đưa ra danh sách các trường THPT gần nhà nhưng không dẫn nguồn, cách xử lí đúng nhất là gì?",
+      "options": [
+        {
+          "text": "Đăng kí ngay theo danh sách gợi ý.",
+          "image": ""
+        },
+        {
+          "text": "Dùng danh sách làm gợi ý rồi kiểm chứng lại trên nguồn chính thức.",
+          "image": ""
+        },
+        {
+          "text": "Bỏ qua hoàn toàn vì AI luôn đưa ra thông tin sai.",
+          "image": ""
+        },
+        {
+          "text": "Chia sẻ ngay lên mạng xã hội cho bạn bè cùng biết.",
+          "image": ""
+        }
+      ],
+      "correctIndex": 1,
+      "image": ""
+    },
+    {
+      "id": "K9CK1_D1_MC09",
+      "exam": 1,
+      "type": "mc",
+      "question": "Văn bản pháp luật nào của Việt Nam được ban hành năm 2018 quy định hoạt động bảo vệ an ninh quốc gia và bảo đảm trật tự, an toàn xã hội trên không gian mạng?",
+      "options": [
+        {
+          "text": "Nghị định số 72/2013/NĐ-CP.",
+          "image": ""
+        },
+        {
+          "text": "Luật Công nghệ thông tin số 67/2006/QH11.",
+          "image": ""
+        },
+        {
+          "text": "Luật An ninh mạng.",
+          "image": ""
+        },
+        {
+          "text": "Quy tắc ứng xử trên mạng xã hội.",
+          "image": ""
+        }
+      ],
+      "correctIndex": 2,
+      "image": ""
+    },
+    {
+      "id": "K9CK1_D1_MC10",
+      "exam": 1,
+      "type": "mc",
+      "question": "Điểm chung của các hành vi: nhắn tin giả mạo ngân hàng, gửi liên kết trúng thưởng và gọi điện mạo danh cơ quan chức năng là gì?",
+      "options": [
+        {
+          "text": "Đều là thủ đoạn lừa đảo nhằm chiếm đoạt thông tin hoặc tài sản.",
+          "image": ""
+        },
+        {
+          "text": "Đều là dịch vụ chính thức đã được cơ quan nhà nước xác nhận.",
+          "image": ""
+        },
+        {
+          "text": "Đều bảo đảm người nhận sẽ được tặng quà miễn phí.",
+          "image": ""
+        },
+        {
+          "text": "Đều không gây rủi ro nếu người dùng chỉ cung cấp mật khẩu.",
+          "image": ""
+        }
+      ],
+      "correctIndex": 0,
+      "image": ""
+    },
+    {
+      "id": "K9CK1_D1_MC11",
+      "exam": 1,
+      "type": "mc",
+      "question": "Minh nhận được một liên kết lạ qua tin nhắn yêu cầu chia sẻ cho 5 người bạn để nhận thẻ cào miễn phí. Minh nên làm gì?",
+      "options": [
+        {
+          "text": "Mở liên kết rồi nhập mật khẩu tài khoản để nhận quà nhanh.",
+          "image": ""
+        },
+        {
+          "text": "Chuyển tiếp ngay cho bạn bè để đủ điều kiện nhận phần thưởng.",
+          "image": ""
+        },
+        {
+          "text": "Cung cấp thông tin cá nhân vì người gửi là tài khoản có ảnh đại diện đẹp.",
+          "image": ""
+        },
+        {
+          "text": "Không truy cập, không chia sẻ và báo cho người lớn hoặc thầy cô đáng tin cậy.",
+          "image": ""
+        }
+      ],
+      "correctIndex": 3,
+      "image": ""
+    },
+    {
+      "id": "K9CK1_D1_MC12",
+      "exam": 1,
+      "type": "mc",
+      "question": "Phần mềm thể hiện trực quan sự vận động của đối tượng và cho phép người dùng tương tác, thay đổi tham số để tìm hiểu được gọi là gì?",
+      "options": [
+        {
+          "text": "Phần mềm mô phỏng.",
+          "image": ""
+        },
+        {
+          "text": "Phần mềm trình chiếu.",
+          "image": ""
+        },
+        {
+          "text": "Phần mềm hệ thống.",
+          "image": ""
+        },
+        {
+          "text": "Phần mềm soạn thảo văn bản.",
+          "image": ""
+        }
+      ],
+      "correctIndex": 0,
+      "image": ""
+    },
+    {
+      "id": "K9CK1_D1_MC13",
+      "exam": 1,
+      "type": "mc",
+      "question": "Phần mềm mô phỏng khác với video minh họa thông thường ở điểm nào sau đây?",
+      "options": [
+        {
+          "text": "Mô phỏng luôn chỉ phát lại một nội dung cố định từ đầu đến cuối.",
+          "image": ""
+        },
+        {
+          "text": "Video thông thường luôn cho phép điều khiển mọi tham số khoa học.",
+          "image": ""
+        },
+        {
+          "text": "Người dùng có thể tương tác, thay đổi điều kiện để quan sát nhiều kết quả khác nhau.",
+          "image": ""
+        },
+        {
+          "text": "Hai loại này hoàn toàn giống nhau và không có điểm khác biệt.",
+          "image": ""
+        }
+      ],
+      "correctIndex": 2,
+      "image": ""
+    },
+    {
+      "id": "K9CK1_D1_MC14",
+      "exam": 1,
+      "type": "mc",
+      "question": "Trong phần mềm mô phỏng năng lượng PhET, các thiết bị như pin mặt trời hoặc máy phát điện đóng vai trò gì?",
+      "options": [
+        {
+          "text": "Thiết bị tiêu thụ điện.",
+          "image": ""
+        },
+        {
+          "text": "Thiết bị chuyển hóa thành điện năng.",
+          "image": ""
+        },
+        {
+          "text": "Dụng cụ đo cường độ dòng điện.",
+          "image": ""
+        },
+        {
+          "text": "Vật liệu cách điện.",
+          "image": ""
+        }
+      ],
+      "correctIndex": 1,
+      "image": ""
+    },
+    {
+      "id": "K9CK1_D1_MC15",
+      "exam": 1,
+      "type": "mc",
+      "question": "Khi thực hành trên phòng thí nghiệm mạch điện một chiều ảo (PhET), muốn đo cường độ dòng điện chạy qua bóng đèn, em cần đặt ampe kế như thế nào?",
+      "options": [
+        {
+          "text": "Mắc song song trực tiếp vào hai cực của nguồn điện.",
+          "image": ""
+        },
+        {
+          "text": "Mắc nối tiếp với đoạn mạch chứa bóng đèn.",
+          "image": ""
+        },
+        {
+          "text": "Đặt bên ngoài mạch và không nối bằng dây dẫn.",
+          "image": ""
+        },
+        {
+          "text": "Thay ampe kế bằng công cụ đo độ dài hình học.",
+          "image": ""
+        }
+      ],
+      "correctIndex": 1,
+      "image": ""
+    },
+    {
+      "id": "K9CK1_D1_MC16",
+      "exam": 1,
+      "type": "mc",
+      "question": "Công cụ trực quan nào giúp trình bày bức tranh tổng thể và thể hiện rõ mối liên hệ giữa các ý tưởng thông qua các nhánh?",
+      "options": [
+        {
+          "text": "Bảng tính điện tử.",
+          "image": ""
+        },
+        {
+          "text": "Văn bản thuần túy.",
+          "image": ""
+        },
+        {
+          "text": "Sơ đồ tư duy.",
+          "image": ""
+        },
+        {
+          "text": "Tệp âm thanh.",
+          "image": ""
+        }
+      ],
+      "correctIndex": 2,
+      "image": ""
+    },
+    {
+      "id": "K9CK1_D1_TF01",
+      "exam": 1,
+      "type": "tf",
+      "question": "Mọi thiết bị điện gia dụng trong gia đình (như bóng đèn dây tóc, ấm đun nước cơ học...) đều có gắn bộ xử lí thông tin.",
+      "context": "Xét các phát biểu sau về thiết bị số và đánh giá chất lượng thông tin:",
+      "correctAnswer": false,
+      "image": ""
+    },
+    {
+      "id": "K9CK1_D1_TF02",
+      "exam": 1,
+      "type": "tf",
+      "question": "Việc đối chiếu thông tin từ nhiều nguồn độc lập, có thẩm quyền giúp kiểm tra tính chính xác của thông tin.",
+      "context": "Xét các phát biểu sau về thiết bị số và đánh giá chất lượng thông tin:",
+      "correctAnswer": true,
+      "image": ""
+    },
+    {
+      "id": "K9CK1_D1_TF03",
+      "exam": 1,
+      "type": "tf",
+      "question": "Khi thấy một bài đăng xúc phạm, bôi nhọ bạn cùng lớp trên mạng xã hội, em nên chia sẻ rộng rãi lên nhóm lớp để mọi người cùng vào bình luận, tẩy chay.",
+      "context": "Xét các phát biểu sau về an toàn thông tin và hợp tác trong môi trường số:",
+      "correctAnswer": false,
+      "image": ""
+    },
+    {
+      "id": "K9CK1_D1_TF04",
+      "exam": 1,
+      "type": "tf",
+      "question": "Khi làm việc nhóm từ xa mà các thành viên không thể gặp mặt trực tiếp, việc chia sẻ tệp bài trình chiếu hoặc sơ đồ tư duy trực tuyến giúp các thành viên có thể tự xem và cập nhật nội dung thuận tiện.",
+      "context": "Xét các phát biểu sau về an toàn thông tin và hợp tác trong môi trường số:",
+      "correctAnswer": true,
+      "image": ""
+    },
+    {
+      "id": "K9CK1_D2_MC01",
+      "exam": 2,
+      "type": "mc",
+      "question": "Khả năng nào cho phép máy tính thực hiện hàng tỉ phép tính trong một giây với độ chính xác cao?",
+      "options": [
+        {
+          "text": "Lưu trữ dung lượng lớn.",
+          "image": ""
+        },
+        {
+          "text": "Kết nối toàn cầu tốc độ cao.",
+          "image": ""
+        },
+        {
+          "text": "Tính toán nhanh và chính xác.",
+          "image": ""
+        },
+        {
+          "text": "Giao tiếp số đa phương tiện.",
+          "image": ""
+        }
+      ],
+      "correctIndex": 2,
+      "image": ""
+    },
+    {
+      "id": "K9CK1_D2_MC02",
+      "exam": 2,
+      "type": "mc",
+      "question": "Vì sao công nghệ thông tin có tác động mạnh mẽ và tích cực đến lĩnh vực giáo dục?",
+      "options": [
+        {
+          "text": "Chỉ làm tăng số lượng máy móc mà không hỗ trợ việc học.",
+          "image": ""
+        },
+        {
+          "text": "Buộc mọi người học phải học cùng một nội dung vào cùng một thời điểm.",
+          "image": ""
+        },
+        {
+          "text": "Giúp chia sẻ tri thức rộng rãi và học tập ở nhiều nơi, nhiều thời điểm.",
+          "image": ""
+        },
+        {
+          "text": "Loại bỏ hoàn toàn vai trò hướng dẫn của giáo viên và gia đình.",
+          "image": ""
+        }
+      ],
+      "correctIndex": 2,
+      "image": ""
+    },
+    {
+      "id": "K9CK1_D2_MC03",
+      "exam": 2,
+      "type": "mc",
+      "question": "Một đồng hồ thông minh có chức năng đo nhịp tim liên tục và gửi cảnh báo khi phát hiện chỉ số bất thường. Bộ phận nào giúp thiết bị xử lí dữ liệu đó?",
+      "options": [
+        {
+          "text": "Bộ xử lí thông tin.",
+          "image": ""
+        },
+        {
+          "text": "Dây đeo trang trí bằng cao su.",
+          "image": ""
+        },
+        {
+          "text": "Mặt kính bảo vệ màn hình.",
+          "image": ""
+        },
+        {
+          "text": "Vỏ hộp đựng đồng hồ.",
+          "image": ""
+        }
+      ],
+      "correctIndex": 0,
+      "image": ""
+    },
+    {
+      "id": "K9CK1_D2_MC04",
+      "exam": 2,
+      "type": "mc",
+      "question": "Tiêu chí nào cho biết nội dung thông tin có đúng đắn, có thể xác minh và không chứa sai lệch?",
+      "options": [
+        {
+          "text": "Tính đầy đủ.",
+          "image": ""
+        },
+        {
+          "text": "Tính chính xác.",
+          "image": ""
+        },
+        {
+          "text": "Tính sử dụng được.",
+          "image": ""
+        },
+        {
+          "text": "Tính thẩm mĩ.",
+          "image": ""
+        }
+      ],
+      "correctIndex": 1,
+      "image": ""
+    },
+    {
+      "id": "K9CK1_D2_MC05",
+      "exam": 2,
+      "type": "mc",
+      "question": "Điểm chung của giả mạo ngân hàng, liên kết trúng thưởng và cuộc gọi mạo danh là gì?",
+      "options": [
+        {
+          "text": "Đều có thể là thủ đoạn lừa đảo để lấy thông tin hoặc tài sản.",
+          "image": ""
+        },
+        {
+          "text": "Đều là dịch vụ chính thức đã được cơ quan nhà nước xác nhận trong tình huống trên.",
+          "image": ""
+        },
+        {
+          "text": "Đều bảo đảm người nhận sẽ được tặng quà miễn phí trong tình huống trên.",
+          "image": ""
+        },
+        {
+          "text": "Đều không gây rủi ro nếu người dùng cung cấp mật khẩu trong tình huống trên.",
+          "image": ""
+        }
+      ],
+      "correctIndex": 0,
+      "image": ""
+    },
+    {
+      "id": "K9CK1_D2_MC06",
+      "exam": 2,
+      "type": "mc",
+      "question": "Tên miền nào dưới đây thường xuất hiện trên các trang thông tin điện tử chính thức của cơ sở giáo dục tại Việt Nam?",
+      "options": [
+        {
+          "text": ".com.vn",
+          "image": ""
+        },
+        {
+          "text": ".edu.vn",
+          "image": ""
+        },
+        {
+          "text": ".org.vn",
+          "image": ""
+        },
+        {
+          "text": ".net.vn",
+          "image": ""
+        }
+      ],
+      "correctIndex": 1,
+      "image": ""
+    },
+    {
+      "id": "K9CK1_D2_MC07",
+      "exam": 2,
+      "type": "mc",
+      "question": "Vì sao khi tìm kiếm thông tin về kì thi tuyển sinh vào lớp 10, học sinh nên ưu tiên tra cứu trên trang web của Sở Giáo dục và Đào tạo?",
+      "options": [
+        {
+          "text": "Vì trang web này luôn có nhiều hình ảnh minh họa đẹp nhất.",
+          "image": ""
+        },
+        {
+          "text": "Vì đây là nguồn có thẩm quyền và chịu trách nhiệm về hoạt động tuyển sinh địa phương.",
+          "image": ""
+        },
+        {
+          "text": "Vì tốc độ tải trang luôn nhanh hơn tất cả các trang web khác.",
+          "image": ""
+        },
+        {
+          "text": "Vì mọi bài viết trên trang này đều ngắn gọn chỉ vài dòng.",
+          "image": ""
+        }
+      ],
+      "correctIndex": 1,
+      "image": ""
+    },
+    {
+      "id": "K9CK1_D2_MC08",
+      "exam": 2,
+      "type": "mc",
+      "question": "Em cần tìm thông tin về điểm chuẩn ba năm gần nhất của Trường THPT Nguyễn Hữu Cầu để chuẩn bị đăng kí nguyện vọng. Từ khóa tìm kiếm nào sau đây là phù hợp nhất?",
+      "options": [
+        {
+          "text": "Hoạt động ngoại khóa thú vị trên Internet hiện nay.",
+          "image": ""
+        },
+        {
+          "text": "Hình ảnh đẹp về các trường trung học phổ thông trên thế giới.",
+          "image": ""
+        },
+        {
+          "text": "Điểm chuẩn lớp 10 THPT Nguyễn Hữu Cầu 3 năm gần nhất.",
+          "image": ""
+        },
+        {
+          "text": "Tin tức tuyển sinh chung không ghi tên trường hoặc năm học.",
+          "image": ""
+        }
+      ],
+      "correctIndex": 2,
+      "image": ""
+    },
+    {
+      "id": "K9CK1_D2_MC09",
+      "exam": 2,
+      "type": "mc",
+      "question": "Chất thải phát sinh từ các thiết bị công nghệ lỗi thời, hư hỏng (như pin, bo mạch, màn hình cũ) có thể gây ô nhiễm môi trường được gọi là gì?",
+      "options": [
+        {
+          "text": "Rác thải điện tử.",
+          "image": ""
+        },
+        {
+          "text": "Dữ liệu rác trên mạng.",
+          "image": ""
+        },
+        {
+          "text": "Phần mềm độc hại.",
+          "image": ""
+        },
+        {
+          "text": "Tín hiệu nhiễu số.",
+          "image": ""
+        }
+      ],
+      "correctIndex": 0,
+      "image": ""
+    },
+    {
+      "id": "K9CK1_D2_MC10",
+      "exam": 2,
+      "type": "mc",
+      "question": "Vì sao việc chia sẻ rộng rãi các thông tin chưa được kiểm chứng trên mạng xã hội có thể vi phạm pháp luật hoặc đạo đức?",
+      "options": [
+        {
+          "text": "Vì thông tin càng lan rộng thì luôn tự động trở nên chính xác.",
+          "image": ""
+        },
+        {
+          "text": "Vì có thể tiếp tay phát tán tin giả, gây thiệt hại cho cá nhân và tổ chức khác.",
+          "image": ""
+        },
+        {
+          "text": "Vì người chia sẻ lại thông tin không bao giờ phải chịu trách nhiệm pháp lí.",
+          "image": ""
+        },
+        {
+          "text": "Vì mọi bình luận cá nhân trên mạng đều được coi là thông báo chính thức.",
+          "image": ""
+        }
+      ],
+      "correctIndex": 1,
+      "image": ""
+    },
+    {
+      "id": "K9CK1_D2_MC11",
+      "exam": 2,
+      "type": "mc",
+      "question": "Một học sinh tải bức ảnh trên Internet về, xóa tên tác giả gốc rồi đăng lại và nhận là sản phẩm do mình tự chụp. Hành vi này vi phạm quy định nào?",
+      "options": [
+        {
+          "text": "Quyền tác giả.",
+          "image": ""
+        },
+        {
+          "text": "Quy tắc đặt mật khẩu mạnh.",
+          "image": ""
+        },
+        {
+          "text": "Quy định về thời lượng dùng thiết bị số.",
+          "image": ""
+        },
+        {
+          "text": "Nguyên tắc lựa chọn phần mềm mô phỏng.",
+          "image": ""
+        }
+      ],
+      "correctIndex": 0,
+      "image": ""
+    },
+    {
+      "id": "K9CK1_D2_MC12",
+      "exam": 2,
+      "type": "mc",
+      "question": "Nội dung nào phù hợp nhất với mô tả sau: Nền tảng được sử dụng trong bài để mô phỏng năng lượng và mạch điện một chiều.",
+      "options": [
+        {
+          "text": "Chuyển hóa năng lượng.",
+          "image": ""
+        },
+        {
+          "text": "PhET.",
+          "image": ""
+        },
+        {
+          "text": "Nguồn năng lượng.",
+          "image": ""
+        },
+        {
+          "text": "Thiết bị chuyển hóa thành điện năng.",
+          "image": ""
+        }
+      ],
+      "correctIndex": 1,
+      "image": ""
+    },
+    {
+      "id": "K9CK1_D2_MC13",
+      "exam": 2,
+      "type": "mc",
+      "question": "Vì sao việc sử dụng phần mềm mô phỏng pha màu trên máy tính giúp tiết kiệm vật liệu trong học tập và thiết kế?",
+      "options": [
+        {
+          "text": "Vì phần mềm chỉ hiển thị tên màu mà không cho phép thay đổi tỉ lệ.",
+          "image": ""
+        },
+        {
+          "text": "Vì mỗi lần thử nghiệm trên máy tính đều phải tốn thêm màu vẽ thật.",
+          "image": ""
+        },
+        {
+          "text": "Vì có thể thử nghiệm nhiều tỉ lệ pha màu trên màn hình trước khi pha màu thật.",
+          "image": ""
+        },
+        {
+          "text": "Vì phần mềm tự động in ra giấy mà không cần mực in.",
+          "image": ""
+        }
+      ],
+      "correctIndex": 2,
+      "image": ""
+    },
+    {
+      "id": "K9CK1_D2_MC14",
+      "exam": 2,
+      "type": "mc",
+      "question": "Trong phần mềm mô phỏng năng lượng PhET, các vật như bóng đèn sợi đốt, quạt điện và ấm đun nước thuộc nhóm nào?",
+      "options": [
+        {
+          "text": "Nguồn năng lượng sơ cấp.",
+          "image": ""
+        },
+        {
+          "text": "Thiết bị tiêu thụ điện.",
+          "image": ""
+        },
+        {
+          "text": "Dụng cụ đo hiệu điện thế.",
+          "image": ""
+        },
+        {
+          "text": "Thiết bị phát điện xoay chiều.",
+          "image": ""
+        }
+      ],
+      "correctIndex": 1,
+      "image": ""
+    },
+    {
+      "id": "K9CK1_D2_MC15",
+      "exam": 2,
+      "type": "mc",
+      "question": "Trong mô hình chuyển hóa năng lượng của PhET, khi ánh sáng mặt trời chiếu vào tấm pin mặt trời, quá trình biến đổi năng lượng nào đã diễn ra?",
+      "options": [
+        {
+          "text": "Chuyển hóa điện năng thành quang năng.",
+          "image": ""
+        },
+        {
+          "text": "Chuyển hóa quang năng (năng lượng ánh sáng) thành điện năng.",
+          "image": ""
+        },
+        {
+          "text": "Chuyển hóa cơ năng thành hóa năng.",
+          "image": ""
+        },
+        {
+          "text": "Chuyển hóa nhiệt năng thành năng lượng hạt nhân.",
+          "image": ""
+        }
+      ],
+      "correctIndex": 1,
+      "image": ""
+    },
+    {
+      "id": "K9CK1_D2_MC16",
+      "exam": 2,
+      "type": "mc",
+      "question": "Công cụ nào dưới đây cho phép trình bày thông tin thành từng trang (slide) kết hợp văn bản, hình ảnh, biểu đồ để phục vụ thuyết trình?",
+      "options": [
+        {
+          "text": "Sơ đồ tư duy.",
+          "image": ""
+        },
+        {
+          "text": "Bài trình chiếu.",
+          "image": ""
+        },
+        {
+          "text": "Bảng tính điện tử.",
+          "image": ""
+        },
+        {
+          "text": "Trình duyệt web.",
+          "image": ""
+        }
+      ],
+      "correctIndex": 1,
+      "image": ""
+    },
+    {
+      "id": "K9CK1_D2_TF01",
+      "exam": 2,
+      "type": "tf",
+      "question": "Siêu máy tính là loại máy tính có năng lực tính toán cực lớn, thường được dùng để giải quyết các bài toán phức tạp trong khoa học và kĩ thuật như dự báo thời tiết.",
+      "context": "Xét các phát biểu sau về khả năng của máy tính và chất lượng thông tin:",
+      "correctAnswer": true,
+      "image": ""
+    },
+    {
+      "id": "K9CK1_D2_TF02",
+      "exam": 2,
+      "type": "tf",
+      "question": "Một bài viết trên mạng có số lượng chữ rất dài và nhiều hình ảnh đẹp thì chắc chắn có chất lượng thông tin cao hơn một thông báo ngắn gọn của cơ quan nhà nước.",
+      "context": "Xét các phát biểu sau về khả năng của máy tính và chất lượng thông tin:",
+      "correctAnswer": false,
+      "image": ""
+    },
+    {
+      "id": "K9CK1_D2_TF03",
+      "exam": 2,
+      "type": "tf",
+      "question": "Việc cài đặt và sử dụng các phần mềm bẻ khóa (không có bản quyền) để tiết kiệm chi phí là hành vi hợp pháp và được khuyến khích.",
+      "context": "Xét các phát biểu sau về văn hóa ứng xử trên mạng và trình bày thông tin:",
+      "correctAnswer": false,
+      "image": ""
+    },
+    {
+      "id": "K9CK1_D2_TF04",
+      "exam": 2,
+      "type": "tf",
+      "question": "Khi cần diễn giải trực tiếp nội dung và trả lời ngay các câu hỏi thắc mắc của người nghe trước lớp, sử dụng bài trình chiếu kết hợp thuyết trình trực tiếp là hình thức phù hợp.",
+      "context": "Xét các phát biểu sau về văn hóa ứng xử trên mạng và trình bày thông tin:",
+      "correctAnswer": true,
+      "image": ""
+    },
+    {
+      "id": "K9CK1_D3_MC01",
+      "exam": 3,
+      "type": "mc",
+      "question": "Trong bệnh viện, bác sĩ dùng máy tính để làm gì?",
+      "options": [
+        {
+          "text": "Nấu ăn cho bệnh nhân.",
+          "image": ""
+        },
+        {
+          "text": "Chẩn đoán bệnh và lưu hồ sơ bệnh nhân.",
+          "image": ""
+        },
+        {
+          "text": "Sửa chữa xe máy.",
+          "image": ""
+        },
+        {
+          "text": "Trồng cây xanh.",
+          "image": ""
+        }
+      ],
+      "correctIndex": 1,
+      "image": ""
+    },
+    {
+      "id": "K9CK1_D3_MC02",
+      "exam": 3,
+      "type": "mc",
+      "question": "Để bảo vệ mắt và sức khỏe khi dùng điện thoại, máy tính, em nên làm gì?",
+      "options": [
+        {
+          "text": "Dùng liên tục cả đêm không nghỉ.",
+          "image": ""
+        },
+        {
+          "text": "Nhìn thật sát vào màn hình.",
+          "image": ""
+        },
+        {
+          "text": "Sử dụng đúng giờ quy định và nghỉ ngơi hợp lí.",
+          "image": ""
+        },
+        {
+          "text": "Tắt hết đèn trong phòng khi xem điện thoại.",
+          "image": ""
+        }
+      ],
+      "correctIndex": 2,
+      "image": ""
+    },
+    {
+      "id": "K9CK1_D3_MC03",
+      "exam": 3,
+      "type": "mc",
+      "question": "Thông tin như thế nào được gọi là thông tin có tính chính xác?",
+      "options": [
+        {
+          "text": "Thông tin sai sự thật.",
+          "image": ""
+        },
+        {
+          "text": "Thông tin đúng sự thật, đáng tin cậy.",
+          "image": ""
+        },
+        {
+          "text": "Thông tin bịa đặt cho vui.",
+          "image": ""
+        },
+        {
+          "text": "Thông tin không rõ nguồn gốc.",
+          "image": ""
+        }
+      ],
+      "correctIndex": 1,
+      "image": ""
+    },
+    {
+      "id": "K9CK1_D3_MC04",
+      "exam": 3,
+      "type": "mc",
+      "question": "Công cụ nào sau đây giúp em tìm kiếm thông tin trên mạng Internet?",
+      "options": [
+        {
+          "text": "Máy tìm kiếm Google.",
+          "image": ""
+        },
+        {
+          "text": "Phần mềm vẽ Paint.",
+          "image": ""
+        },
+        {
+          "text": "Máy tính bỏ túi.",
+          "image": ""
+        },
+        {
+          "text": "Phần mềm nghe nhạc.",
+          "image": ""
+        }
+      ],
+      "correctIndex": 0,
+      "image": ""
+    },
+    {
+      "id": "K9CK1_D3_MC05",
+      "exam": 3,
+      "type": "mc",
+      "question": "Hành vi nào sau đây thể hiện ứng xử có văn hóa trên mạng Internet?",
+      "options": [
+        {
+          "text": "Nói lời lịch sự, tôn trọng người khác.",
+          "image": ""
+        },
+        {
+          "text": "Chửi bới, xúc phạm bạn bè.",
+          "image": ""
+        },
+        {
+          "text": "Đăng tin giả làm mọi người lo lắng.",
+          "image": ""
+        },
+        {
+          "text": "Tự ý lấy ảnh của người khác để trêu chọc.",
+          "image": ""
+        }
+      ],
+      "correctIndex": 0,
+      "image": ""
+    },
+    {
+      "id": "K9CK1_D3_MC06",
+      "exam": 3,
+      "type": "mc",
+      "question": "Nếu dành quá nhiều thời gian chơi trò chơi điện tử trên mạng, điều gì sẽ xảy ra?",
+      "options": [
+        {
+          "text": "Giúp cơ thể khỏe mạnh hơn.",
+          "image": ""
+        },
+        {
+          "text": "Học tập tiến bộ nhanh hơn.",
+          "image": ""
+        },
+        {
+          "text": "Gây mệt mỏi, ảnh hưởng xấu đến sức khỏe và học tập.",
+          "image": ""
+        },
+        {
+          "text": "Có thêm nhiều thời gian ngủ nghỉ.",
+          "image": ""
+        }
+      ],
+      "correctIndex": 2,
+      "image": ""
+    },
+    {
+      "id": "K9CK1_D3_MC07",
+      "exam": 3,
+      "type": "mc",
+      "question": "Khi nhận được tin nhắn từ người lạ yêu cầu cung cấp mật khẩu tài khoản, em nên làm gì?",
+      "options": [
+        {
+          "text": "Gửi ngay mật khẩu cho người đó.",
+          "image": ""
+        },
+        {
+          "text": "Nhấn vào đường link lạ trong tin nhắn.",
+          "image": ""
+        },
+        {
+          "text": "Không trả lời, không nhấn link và báo cho cha mẹ, thầy cô.",
+          "image": ""
+        },
+        {
+          "text": "Chia sẻ tin nhắn đó cho tất cả bạn bè.",
+          "image": ""
+        }
+      ],
+      "correctIndex": 2,
+      "image": ""
+    },
+    {
+      "id": "K9CK1_D3_MC08",
+      "exam": 3,
+      "type": "mc",
+      "question": "Phần mềm mô phỏng giúp ích gì cho học sinh trong học tập?",
+      "options": [
+        {
+          "text": "Giúp quan sát trực quan các thí nghiệm, hiện tượng một cách sinh động.",
+          "image": ""
+        },
+        {
+          "text": "Chỉ dùng để nghe nhạc giải trí.",
+          "image": ""
+        },
+        {
+          "text": "Chỉ dùng để tính tiền bán hàng.",
+          "image": ""
+        },
+        {
+          "text": "Làm hỏng các thiết bị thí nghiệm thật.",
+          "image": ""
+        }
+      ],
+      "correctIndex": 0,
+      "image": ""
+    },
+    {
+      "id": "K9CK1_D3_MC09",
+      "exam": 3,
+      "type": "mc",
+      "question": "Trong phần mềm mô phỏng mạch điện, thiết bị nào dùng để chiếu sáng khi có dòng điện chạy qua?",
+      "options": [
+        {
+          "text": "Cái thước kẻ.",
+          "image": ""
+        },
+        {
+          "text": "Bóng đèn.",
+          "image": ""
+        },
+        {
+          "text": "Cục tẩy.",
+          "image": ""
+        },
+        {
+          "text": "Quyển vở.",
+          "image": ""
+        }
+      ],
+      "correctIndex": 1,
+      "image": ""
+    },
+    {
+      "id": "K9CK1_D3_MC10",
+      "exam": 3,
+      "type": "mc",
+      "question": "Công cụ nào giúp trình bày tóm tắt nội dung bài học bằng hình ảnh và các nhánh màu sắc dễ nhớ?",
+      "options": [
+        {
+          "text": "Sơ đồ tư duy.",
+          "image": ""
+        },
+        {
+          "text": "Tệp âm thanh.",
+          "image": ""
+        },
+        {
+          "text": "Bảng tính lương.",
+          "image": ""
+        },
+        {
+          "text": "Phần mềm diệt vi-rút.",
+          "image": ""
+        }
+      ],
+      "correctIndex": 0,
+      "image": ""
+    }
+  ]
+};
+
+        // =========================================================================
+        // PHẦN B: BỘ MÁY TRẮC NGHIỆM (KHUNG CHUNG - KHÔNG CẦN CHỈNH SỬA)
+        // =========================================================================
+
+        let ACTIVE_GRADE = '';
+        let BANK_VERSION = '';
+        let allQuestions = [];
+
+        // Trạng thái ứng dụng
+        const state = {
+            student: { className: "", stt: "", name: "" },
+            exam: {
+                attemptId: "",
+                questions: [],
+                answers: [],
+                currentIndex: 0,
+                startedAt: 0,
+                submittedAt: 0
+            },
+            timer: { timeLeft: QUIZ_CONFIG.timeLimitMinutes * 60, timerId: null },
+            status: { started: false, submitted: false, saving: false }
+        };
+
+        let isConfirming = false;
+        let currentPayload = null;
+        const inFlight = Object.create(null);
+        const SESSION_KEY = "quiz_session_KTCK1_2627_V30";
+        const PENDING_KEY = "quiz_pending_KTCK1_2627_V30";
+
+        // Khởi tạo khi tải trang
+        document.addEventListener("DOMContentLoaded", function () {
+            document.getElementById('main-topic-title').innerText = QUIZ_CONFIG.title;
+            document.getElementById('sub-topic-title').innerText = QUIZ_CONFIG.topic + " • " + QUIZ_CONFIG.subtitle;
+            document.getElementById('time-display-limit').innerText = QUIZ_CONFIG.timeLimitMinutes;
+            document.getElementById('question-count-limit').innerText = QUIZ_CONFIG.questionCount;
+            loadLocalRoster();
+            initializeGradeSelection();
+            migratePendingQueues();
+            detectOldBrowser();
+            retryPendingSubmission();
+            offerResumeIfNeeded();
+        });
+
+        window.addEventListener('online', retryPendingSubmission);
+
+        function initializeGradeSelection() {
+            ACTIVE_GRADE = '';
+            BANK_VERSION = '';
+            allQuestions = [];
+            QUIZ_CONFIG.classes = [];
+            document.getElementById('sub-topic-title').innerText = QUIZ_CONFIG.topic + ' • Tin học 6 & 9';
+            ['6','9'].forEach(function (grade) {
+                var button = document.getElementById('grade-' + grade);
+                if (button) {
+                    button.classList.remove('grade-active');
+                    button.setAttribute('aria-pressed', 'false');
+                }
+            });
+            buildClassOptions();
+            document.getElementById('user-class').value = '';
+            chooseGrade('9');
+        }
+
+        // Chức năng nạp ngân hàng câu hỏi tương ứng khi học sinh chọn Khối 6 hoặc Khối 9
+        function chooseGrade(grade) {
+            const next = GRADE_CONFIG[String(grade)];
+            if (!next || !next.enabled || state.status.started || state.status.submitted) return;
+            ACTIVE_GRADE = String(grade);
+            QUIZ_CONFIG.quizId = next.quizId;
+            QUIZ_CONFIG.sheetName = next.sheetName;
+            QUIZ_CONFIG.subtitle = next.subtitle;
+            QUIZ_CONFIG.lessonLabel = next.lessonLabel || ('Tin ' + ACTIVE_GRADE);
+            QUIZ_CONFIG.classes = next.classes.slice();
+            QUIZ_CONFIG.lessonMatrix = next.lessonMatrix || null;
+            QUIZ_CONFIG.examMatrix = next.examMatrix || null;
+            QUIZ_CONFIG.questionCount = next.questionCount || 10;
+            QUIZ_CONFIG.timeLimitMinutes = next.timeLimitMinutes || 5;
+            document.getElementById('time-display-limit').innerText = QUIZ_CONFIG.timeLimitMinutes;
+            document.getElementById('question-count-limit').innerText = QUIZ_CONFIG.questionCount;
+
+            BANK_VERSION = next.bankVersion;
+            allQuestions = QUESTION_BANKS[next.bankKey] || [];
+            updateMode();
+
+            document.getElementById('grade-6').classList.toggle('grade-active', ACTIVE_GRADE === '6');
+            document.getElementById('grade-9').classList.toggle('grade-active', ACTIVE_GRADE === '9');
+            document.getElementById('grade-6').setAttribute('aria-pressed', ACTIVE_GRADE === '6' ? 'true' : 'false');
+            document.getElementById('grade-9').setAttribute('aria-pressed', ACTIVE_GRADE === '9' ? 'true' : 'false');
+            document.getElementById('sub-topic-title').innerText = QUIZ_CONFIG.topic + ' • ' + QUIZ_CONFIG.subtitle;
+            buildClassOptions();
+            document.getElementById('user-class').value = '';
+        }
+
+        function loadLocalRoster() {try {const r=JSON.parse(localStorage.getItem('tin69ktck1_roster')||'{}'); ['6','9'].forEach(function(g){if(Array.isArray(r[g])) GRADE_CONFIG[g].studentsHN=r[g].filter(function(h){return h && typeof h.label==='string' && typeof h.name==='string' && GRADE_CONFIG[g].classes.indexOf(String(h.lop).replace('.','a'))>=0;});});}catch(e){}}
+        function importLocalRoster(input) {if(!input.files || !input.files[0]) return; const reader=new FileReader(); reader.onload=function(){try{const r=JSON.parse(reader.result); if(!['6','9'].every(function(g){return Array.isArray(r[g]) && r[g].every(function(h){return h && typeof h.label==='string' && typeof h.name==='string' && GRADE_CONFIG[g].classes.indexOf(String(h.lop).replace('.','a'))>=0;});})) throw Error('Danh sách không hợp lệ'); localStorage.setItem('tin69ktck1_roster',JSON.stringify(r));loadLocalRoster();updateMode();}catch(e){document.getElementById('browser-note').classList.remove('hidden');document.getElementById('browser-note').textContent='Không thể nhập danh sách: '+e.message;} input.value='';}; reader.readAsText(input.files[0]);}
+        function updateMode() {
+            const cfg = GRADE_CONFIG[ACTIVE_GRADE];
+            if (!cfg) return;
+            const hn = document.getElementById('exam-mode').value === 'hn';
+            document.getElementById('normal-info').classList.toggle('hidden', hn);
+            document.getElementById('user-class').parentElement.querySelector('label.mt-4').classList.toggle('hidden', hn);
+            document.getElementById('user-class').classList.toggle('hidden', hn);
+            document.getElementById('hn-box').classList.toggle('hidden', !hn);
+            const select = document.getElementById('hn-student');
+            select.innerHTML = '<option value="">Chọn đúng họ tên</option>';
+            cfg.studentsHN.forEach(function(h){const o=document.createElement('option');o.value=h.label;o.textContent=h.label;select.appendChild(o);});
+            QUIZ_CONFIG.questionCount = hn && ACTIVE_GRADE === "9" ? 10 : cfg.questionCount;
+            document.getElementById('question-count-limit').innerText = QUIZ_CONFIG.questionCount;
+        }
+
+        function buildClassOptions() {
+            const select = document.getElementById('user-class');
+            const oldValue = select.value;
+            if (!QUIZ_CONFIG.classes.length) {
+                select.innerHTML = '<option value="" disabled selected>Vui lòng chọn khối trước</option>';
+                return;
+            }
+            select.innerHTML = '<option value="" disabled selected>Chọn lớp</option>';
+            QUIZ_CONFIG.classes.forEach(function (c) {
+                const option = document.createElement('option');
+                option.value = c;
+                option.textContent = formatClassName(c);
+                select.appendChild(option);
+            });
+            if (oldValue && QUIZ_CONFIG.classes.indexOf(oldValue) >= 0) select.value = oldValue;
+        }
+
+        function formatClassName(c) {
+            const m = String(c).match(/^(\d+)[a-zA-Z]?(\d+)$/);
+            return m ? (m[1] + "." + m[2]) : String(c).toUpperCase();
+        }
+
+        function detectOldBrowser() {
+            if (!QUIZ_CONFIG.oldBrowserSupport) return;
+            const ua = navigator.userAgent || "";
+            const m = ua.match(/Chrome\/(\d+)/);
+            if (m && parseInt(m[1], 10) < 80) {
+                document.getElementById('browser-note').classList.remove('hidden');
+                document.body.classList.remove('select-none');
+            }
+        }
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                const tmp = array[i]; array[i] = array[j]; array[j] = tmp;
+            }
+            return array;
+        }
+
+        function deepClone(obj) {
+            return JSON.parse(JSON.stringify(obj));
+        }
+
+        function makeAttemptId() {
+            return QUIZ_CONFIG.quizId + "_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
+        }
+
+        function validateQuestionBank() {
+            const errors = [];
+            const ids = {};
+            if (!Array.isArray(allQuestions) || !allQuestions.length) {
+                return ["Ngân hàng câu hỏi của Khối " + ACTIVE_GRADE + " đang trống."];
+            }
+            allQuestions.forEach(function (q, i) {
+                const pos = i + 1;
+                if (q.id === undefined || q.id === null || q.id === "") errors.push("Câu " + pos + " thiếu id");
+                else if (ids[String(q.id)]) errors.push("Trùng id: " + q.id);
+                else ids[String(q.id)] = true;
+
+                if (!q.question || !String(q.question).trim()) errors.push("ID " + q.id + " thiếu nội dung");
+                if (isTrueFalse(q)) {
+                    if (typeof q.correctAnswer !== 'boolean') errors.push("ID " + q.id + " cần đáp án correctAnswer là true hoặc false");
+                } else {
+                    if (!Array.isArray(q.options) || q.options.length < 2) errors.push("ID " + q.id + " thiếu đáp án");
+                    if (!Number.isInteger(q.correctIndex) || !q.options || q.correctIndex < 0 || q.correctIndex >= q.options.length) errors.push("ID " + q.id + " sai correctIndex");
+                }
+            });
+
+            const active = allQuestions.filter(function (q) { return q.enabled !== false; });
+            [1,2,3].forEach(function(d){ const group=active.filter(q=>q.exam===d); const expected=ACTIVE_GRADE === "6" ? [8,8,4][d-1] : [4,4,0][d-1]; if(group.length!==(ACTIVE_GRADE === "9" && d===3?10:20)||group.filter(isTrueFalse).length!==expected) errors.push("Sai cấu trúc đề "+d); });
+            if (active.length < QUIZ_CONFIG.questionCount) {
+                errors.push("Ngân hàng Khối " + ACTIVE_GRADE + " chỉ có " + active.length + " câu đang bật, ít hơn cấu hình " + QUIZ_CONFIG.questionCount + " câu.");
+            }
+            // Kiểm tra đủ từng ô trong ma trận, không hạ chuẩn hoặc lấy bù tùy ý.
+            if (QUIZ_CONFIG.examMatrix) {
+                let expectedTotal = 0;
+                QUIZ_CONFIG.examMatrix.forEach(function (slot) {
+                    ['NB','TH','VD'].forEach(function (lv) {
+                        const need = Number(slot[lv] || 0);
+                        expectedTotal += need;
+                        const have = active.filter(function (q) {
+                            return q.lesson === slot.lesson &&
+                                (isTrueFalse(q) ? 'tf' : 'mc') === slot.type &&
+                                String(q.difficulty || '').toUpperCase() === lv;
+                        }).length;
+                        if (have < need) errors.push(slot.lesson + ' / ' + slot.type.toUpperCase() + ' / ' + lv + ': cần ' + need + ', có ' + have);
+                    });
+                });
+                if (expectedTotal !== QUIZ_CONFIG.questionCount) errors.push('Tổng ma trận ' + expectedTotal + ' khác số câu cấu hình ' + QUIZ_CONFIG.questionCount);
+            }
+            return errors;
+        }
+
+        function isTrueFalse(q) {
+            return !!q && (q.type === 'tf' || q.type === 'classify' || q.type === 'truefalse');
+        }
+
+        function isCompleteAnswer(q, a) {
+            if (isTrueFalse(q)) return typeof a === 'boolean';
+            return Number.isInteger(a) && a >= 0 && Array.isArray(q.options) && a < q.options.length;
+        }
+
+        function isCorrectAnswer(q, a) {
+            if (!isCompleteAnswer(q, a)) return false;
+            if (isTrueFalse(q)) return a === q.correctAnswer;
+            return a === q.correctIndex;
+        }
+
+        function generateExam() {
+            const activeQuestions = allQuestions.filter(function (q) { return q.enabled !== false; });
+            const paper = state.exam.paper;
+            let picked = activeQuestions.filter(function(q){return q.exam === paper;});
+            if (picked.length !== QUIZ_CONFIG.questionCount ||
+                new Set(picked.map(function(q){return q.id;})).size !== picked.length) {
+                throw new Error('Đề chưa đạt ma trận hoặc có câu trùng lặp.');
+            }
+
+            picked = deepClone(picked);
+            if (QUIZ_CONFIG.shuffleQuestions) shuffleArray(picked);
+
+            picked.forEach(function (q) {
+                if (isTrueFalse(q)) {
+                    // Mỗi câu Đúng/Sai gồm một nhận định và một đáp án boolean.
+                    q.type = 'tf';
+                    return;
+                }
+                if (!Array.isArray(q.options)) return;
+                q.options = q.options.map(function (o, idx) {
+                    const normalized = (typeof o === 'string') ? { text: o, image: '' } : Object.assign({}, o);
+                    normalized._originalIndex = idx;
+                    return normalized;
+                });
+                const correctOriginalIndex = q.correctIndex;
+                if (QUIZ_CONFIG.shuffleAnswers) shuffleArray(q.options);
+                q.correctIndex = q.options.findIndex(function (o) { return o._originalIndex === correctOriginalIndex; });
+            });
+            return picked;
+        }
+
+        function startQuiz() {
+            try {
+                const old = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+                if (old && !old.submitted && old.exam && old.exam.questions && old.exam.questions.length) {
+                    alert('Máy còn một bài kiểm tra chưa hoàn thành của ' + ((old.student && old.student.name) || 'học sinh trước') + '.\nHãy tải lại trang và chọn OK để tiếp tục bài cũ. Không tạo bài mới để tránh mất dữ liệu.');
+                    return;
+                }
+            } catch (e) { alert('Không đọc được bài đã lưu trên máy. Báo giáo viên để tránh ghi đè.'); return; }
+
+            const hn = document.getElementById('exam-mode').value === 'hn';
+            let uClass = document.getElementById('user-class').value;
+            let uStt = document.getElementById('user-stt').value;
+            let uName = document.getElementById('user-name').value.trim();
+            const cfg = GRADE_CONFIG[ACTIVE_GRADE];
+            if (!cfg || !cfg.enabled) {flashStartButton('CHƯA MỞ KIỂM TRA');return;}
+            if (hn) {
+                const hs=cfg.studentsHN.find(h=>h.label===document.getElementById('hn-student').value);
+                if(!hs){flashStartButton('VUI LÒNG CHỌN HỌ TÊN');return;}
+                uClass=hs.lop.replace('.', 'a'); uStt=''; uName=hs.name;
+            } else if(cfg.classes.indexOf(uClass)<0 || !uName || !/^\d+$/.test(uStt) || Number(uStt)<1 || Number(uStt)>50){flashStartButton('KIỂM TRA LỚP, STT VÀ HỌ TÊN');return;}
+            state.exam.paper = hn ? 3 : (Number(uStt)%2===1 ? 1 : 2);
+            QUIZ_CONFIG.questionCount = hn && ACTIVE_GRADE === "9" ? 10 : 20;
+
+            const errors = validateQuestionBank();
+            if (errors.length) {
+                alert("Chưa thể mở bài kiểm tra:\n- " + errors.slice(0, 8).join("\n- "));
+                return;
+            }
+
+            state.student = { className: uClass, stt: String(uStt), name: uName };
+            state.exam.attemptId = makeAttemptId();
+            try { state.exam.questions = generateExam(); }
+            catch (error) { alert('Không thể tạo đề đúng ma trận: ' + error.message); return; }
+            state.exam.answers = new Array(state.exam.questions.length).fill(null);
+            state.exam.currentIndex = 0;
+            state.exam.startedAt = Date.now();
+            state.exam.submittedAt = 0;
+            state.timer.timeLeft = QUIZ_CONFIG.timeLimitMinutes * 60;
+            state.status = { started: true, submitted: false, saving: false };
+
+            enterQuizScreen();
+            saveSession();
+        }
+
+        function flashStartButton(text) {
+            const btn = document.querySelector('button[onclick="startQuiz()"]');
+            if (!btn) return;
+            const oldText = btn.innerHTML;
+            btn.innerText = text;
+            btn.classList.remove('bg-blue-600');
+            btn.classList.add('bg-red-500');
+            setTimeout(function () {
+                btn.innerHTML = oldText;
+                btn.classList.remove('bg-red-500');
+                btn.classList.add('bg-blue-600');
+            }, 2500);
+        }
+
+        function enterQuizScreen() {
+            document.getElementById('display-info').innerText = state.student.name.toUpperCase() + " • LỚP " + formatClassName(state.student.className) + (state.student.stt ? " • STT: " + state.student.stt : "");
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            renderQuestionGrid();
+            startTimer();
+            loadQuestion();
+        }
+
+        function offerResumeIfNeeded() {
+            if (!QUIZ_CONFIG.allowResume) return;
+            try {
+                const raw = localStorage.getItem(SESSION_KEY);
+                if (!raw) return;
+                const saved = JSON.parse(raw);
+                if (!saved || !GRADE_CONFIG[saved.grade] || saved.quizId !== GRADE_CONFIG[saved.grade].quizId || saved.submitted || !saved.exam || !saved.exam.questions || !saved.exam.questions.length) return;
+                const who = saved.student ? (saved.student.name + " - Lớp " + formatClassName(saved.student.className) + " - STT " + saved.student.stt) : "bài đang làm";
+                restoreSession(saved);
+            } catch (e) {}
+        }
+
+        function restoreSession(saved) {
+            chooseGrade(saved.grade);
+            document.getElementById('exam-mode').value = saved.exam.paper === 3 ? 'hn' : 'normal';
+            updateMode();
+            QUIZ_CONFIG.questionCount = saved.exam.questions.length;
+            state.student = saved.student;
+            state.exam = saved.exam;
+            const savedLeft = Math.max(0, parseInt(saved.timeLeft || 0, 10));
+            const savedAt = parseInt(saved.savedAt || Date.now(), 10);
+            const elapsedWhileClosed = Math.max(0, Math.floor((Date.now() - savedAt) / 1000));
+            state.timer.timeLeft = Math.max(0, Math.ceil((state.exam.startedAt + QUIZ_CONFIG.timeLimitMinutes * 60000 - Date.now()) / 1000));
+            state.status = { started: true, submitted: false, saving: false };
+            document.getElementById('user-class').value = state.student.className;
+            document.getElementById('user-stt').value = state.student.stt;
+            document.getElementById('user-name').value = state.student.name;
+            enterQuizScreen();
+            if (state.timer.timeLeft <= 0) {
+                setTimeout(function () { showResult(true); }, 0);
+            }
+        }
+
+        function saveSession() {
+            if (!QUIZ_CONFIG.autoSaveLocal || !state.status.started || state.status.submitted) return;
+            try {
+                localStorage.setItem(SESSION_KEY, JSON.stringify({
+                    quizId: QUIZ_CONFIG.quizId,
+                    grade: ACTIVE_GRADE,
+                    version: APP_VERSION,
+                    student: state.student,
+                    exam: state.exam,
+                    timeLeft: state.timer.timeLeft,
+                    savedAt: Date.now(),
+                    submitted: false
+                }));
+            } catch (e) {}
+        }
+
+        function renderQuestionGrid() {
+            const grid = document.getElementById('question-grid');
+            grid.innerHTML = '';
+            for (let i = 0; i < state.exam.questions.length; i++) {
+                const dot = document.createElement('div');
+                dot.className = 'question-dot' + (i === state.exam.currentIndex ? ' dot-current' : '');
+                dot.innerText = i + 1;
+                dot.id = 'dot-' + i;
+                dot.onclick = (function(index) { return function() { jumpToQuestion(index); }; })(i);
+                grid.appendChild(dot);
+            }
+        }
+
+        function jumpToQuestion(index) {
+            state.exam.currentIndex = index;
+            loadQuestion();
+            saveSession();
+        }
+
+        function loadQuestion() {
+            const q = state.exam.questions[state.exam.currentIndex];
+            if (!q) return;
+            const context = document.getElementById('question-context'); context.textContent = q.context || ''; context.classList.toggle('hidden', !q.context);
+            document.getElementById('question-text').innerText = (isTrueFalse(q) ? 'ĐÚNG / SAI — ' : '') + q.question;
+
+            document.querySelectorAll('.question-dot').forEach(function (d, idx) {
+                d.classList.remove('dot-current');
+                d.classList.remove('dot-answered');
+                if (idx === state.exam.currentIndex) d.classList.add('dot-current');
+                if (isCompleteAnswer(state.exam.questions[idx], state.exam.answers[idx])) d.classList.add('dot-answered');
+            });
+
+            const imgContainer = document.getElementById('question-image-container');
+            const img = document.getElementById('question-image');
+            if (q.image && String(q.image).trim()) {
+                img.src = q.image;
+                imgContainer.classList.remove('hidden');
+            } else {
+                img.removeAttribute('src');
+                imgContainer.classList.add('hidden');
+            }
+
+            document.getElementById('progress-text').innerText = 'Câu hỏi ' + (state.exam.currentIndex + 1) + ' trên ' + state.exam.questions.length;
+
+            const list = document.getElementById('options-list');
+            list.innerHTML = '';
+            list.className = 'grid grid-cols-1 gap-4';
+            if (isTrueFalse(q)) {
+                list.className = 'grid grid-cols-1 gap-3';
+                const actions = document.createElement('div');
+                actions.className = 'tf-choices tf-single-choices';
+                [true, false].forEach(function(value) {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'tf-choice';
+                    btn.textContent = value ? 'Đúng' : 'Sai';
+                    btn.setAttribute('aria-pressed', state.exam.answers[state.exam.currentIndex] === value ? 'true' : 'false');
+                    btn.setAttribute('aria-label', 'Chọn ' + (value ? 'Đúng' : 'Sai'));
+                    btn.onclick = function(){ selectTrueFalse(value); };
+                    actions.appendChild(btn);
+                });
+                list.appendChild(actions);
+            } else q.options.forEach(function (opt, idx) {
+                const btn = document.createElement('div');
+                btn.className = 'option-card p-5 rounded-2xl flex items-center cursor-pointer bg-white' + (state.exam.answers[state.exam.currentIndex] === idx ? ' selected-exam' : '');
+                let media = '';
+                if (opt.image && String(opt.image).trim()) {
+                    media = '<img src="' + escapeHtml(opt.image) + '" alt="Đáp án" class="max-h-24 max-w-32 rounded-lg mr-4 object-contain">';
+                }
+                btn.innerHTML = '<div class="marker-circle w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center font-bold mr-4 shrink-0 transition-colors">' + String.fromCharCode(65 + idx) + '</div>' + media + '<span class="text-slate-700 font-medium">' + escapeHtml(opt.text || '') + '</span>';
+                btn.onclick = function () { selectOption(idx); };
+                list.appendChild(btn);
+            });
+
+            updateSubmissionControls();
+            document.getElementById('prev-btn').style.visibility = state.exam.currentIndex === 0 ? 'hidden' : 'visible';
+        }
+
+        function escapeHtml(value) {
+            return String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+        }
+
+        function selectOption(idx) {
+            if (!state.status.started || state.status.submitted || state.timer.timeLeft <= 0 || Date.now() >= state.exam.startedAt + QUIZ_CONFIG.timeLimitMinutes * 60000) return;
+            state.exam.answers[state.exam.currentIndex] = idx;
+            loadQuestion();
+            saveSession();
+        }
+
+        function selectTrueFalse(value) {
+            if (!state.status.started || state.status.submitted || state.timer.timeLeft <= 0 || Date.now() >= state.exam.startedAt + QUIZ_CONFIG.timeLimitMinutes * 60000) return;
+            const index = state.exam.currentIndex;
+            if (!isTrueFalse(state.exam.questions[index]) || typeof value !== 'boolean') return;
+            state.exam.answers[index] = value;
+            loadQuestion();
+            saveSession();
+        }
+
+        function unansweredIndices() {
+            return state.exam.questions.map(function (q, i) {
+                var a = state.exam.answers[i];
+                return isCompleteAnswer(q, a) ? -1 : i;
+            }).filter(function (i) { return i >= 0; });
+        }
+
+        function countAnswered() {
+            return state.exam.questions.length - unansweredIndices().length;
+        }
+
+        function focusFirstUnanswered() {
+            var missing = unansweredIndices();
+            if (!missing.length) return;
+            state.exam.currentIndex = missing[0];
+            loadQuestion();
+            saveSession();
+            var progress = document.getElementById('answer-progress');
+            progress.textContent = 'Chưa thể nộp: hoàn thành câu ' + missing.map(function(i){ return i + 1; }).join(', ') + ' (mỗi câu Đúng/Sai chọn một đáp án).';
+            progress.className = 'text-sm font-bold text-red-700';
+        }
+
+        function updateSubmissionControls() {
+            const total = state.exam.questions.length;
+            const answered = countAnswered();
+            const complete = total > 0 && answered === total;
+            const progress = document.getElementById('answer-progress');
+            progress.textContent = 'Đã trả lời ' + answered + '/' + total + ' câu' + (complete ? ' · Có thể nộp bài' : ' · Còn ' + (total - answered) + ' câu');
+            progress.className = 'text-sm font-bold ' + (complete ? 'text-green-700' : 'text-slate-600');
+            const submit = document.getElementById('submit-btn');
+            submit.classList.toggle('hidden', state.status.submitted);
+            submit.disabled = state.status.submitted || !state.status.started || !complete || state.timer.timeLeft <= 0;
+            submit.classList.toggle('opacity-50', submit.disabled);
+            submit.classList.toggle('cursor-not-allowed', submit.disabled);
+            submit.setAttribute('aria-disabled', submit.disabled ? 'true' : 'false');
+            submit.title = complete ? 'Đã trả lời đủ câu hỏi, có thể nộp bài' : 'Cần trả lời hết ' + (total - answered) + ' câu còn lại';
+            submit.innerHTML = complete ? 'NỘP BÀI <i class="fa-solid fa-paper-plane"></i>' : 'NỘP BÀI (' + answered + '/' + total + ') <i class="fa-solid fa-paper-plane"></i>';
+            const next = document.getElementById('next-btn');
+            next.className = 'w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-xl shadow-lg transition-all flex items-center justify-center gap-2';
+            if (state.exam.currentIndex === total - 1) {
+                next.innerHTML = complete ? 'XEM LẠI CÂU 1 <i class="fa-solid fa-rotate-left"></i>' : 'TÌM CÂU CHƯA LÀM <i class="fa-solid fa-magnifying-glass"></i>';
+            } else {
+                next.innerHTML = 'CÂU TIẾP THEO <i class="fa-solid fa-arrow-right"></i>';
+            }
+        }
+
+        function goNext() {
+            if (!state.status.started || state.status.submitted) return;
+            if (state.exam.currentIndex < state.exam.questions.length - 1) {
+                state.exam.currentIndex++;
+            } else {
+                const missing = unansweredIndices();
+                state.exam.currentIndex = missing.length ? missing[0] : 0;
+            }
+            loadQuestion();
+            saveSession();
+        }
+
+        function goPrev() {
+            if (state.exam.currentIndex > 0) {
+                state.exam.currentIndex--;
+                loadQuestion();
+                saveSession();
+            }
+        }
+
+        function closeInlineSubmit() {
+            var dialog = document.getElementById('submit-confirm-overlay');
+            if (dialog) dialog.classList.add('hidden');
+            isConfirming = false;
+        }
+
+        function confirmSubmit() {
+            if (!state.status.started || state.status.submitted || isConfirming) return;
+            if (state.timer.timeLeft <= 0) { showResult(true); return; }
+            var missing = unansweredIndices();
+            if (missing.length) { focusFirstUnanswered(); return; }
+            saveSession();
+            isConfirming = true;
+            document.getElementById('submit-confirm-message').textContent =
+                'Em đã trả lời đủ ' + state.exam.questions.length + ' câu. Em có chắc chắn muốn nộp bài ngay?';
+            document.getElementById('submit-confirm-overlay').classList.remove('hidden');
+            document.getElementById('accept-submit-btn').focus();
+        }
+
+        function cancelInlineSubmit() {
+            closeInlineSubmit();
+            var btn = document.getElementById('submit-btn');
+            if (btn) btn.focus();
+        }
+
+        function acceptInlineSubmit() {
+            if (!isConfirming || !state.status.started || state.status.submitted) return;
+            closeInlineSubmit();
+            if (state.timer.timeLeft <= 0) { showResult(true); return; }
+            if (unansweredIndices().length) { focusFirstUnanswered(); return; }
+            showResult(false);
+        }
+
+        function startTimer() {
+            if (state.timer.timerId) clearInterval(state.timer.timerId);
+            updateTimerDisplay();
+            state.timer.timerId = setInterval(function () {
+                state.timer.timeLeft = Math.max(0, Math.ceil((state.exam.startedAt + QUIZ_CONFIG.timeLimitMinutes * 60000 - Date.now()) / 1000));
+                updateTimerDisplay();
+                if (state.timer.timeLeft % 5 === 0) saveSession();
+                if (state.timer.timeLeft <= 0) {
+                    clearInterval(state.timer.timerId);
+                    state.timer.timerId = null;
+                    document.getElementById('progress-text').innerText = 'Đã hết giờ! Đang thu bài...';
+                    document.getElementById('progress-text').className = 'text-red-500 font-bold';
+                    showResult(true);
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const m = Math.floor(Math.max(0, state.timer.timeLeft) / 60);
+            const s = Math.max(0, state.timer.timeLeft) % 60;
+            const timerElem = document.getElementById('timer-text');
+            timerElem.innerText = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+            if (state.timer.timeLeft <= 60) timerElem.classList.add('timer-warning');
+            else timerElem.classList.remove('timer-warning');
+        }
+
+        function originalOptionIndex(q, chosen) {
+            if (chosen === null || chosen === undefined || chosen < 0) return -1;
+            const opt = q.options && q.options[chosen];
+            if (!opt) return -1;
+            if (Number.isInteger(opt._originalIndex)) return opt._originalIndex;
+            const source = (QUESTION_BANKS[ACTIVE_GRADE] || []).find(function (x) { return x.id === q.id; });
+            if (!source || !Array.isArray(source.options)) return -1;
+            const text = String(opt.text || '');
+            return source.options.findIndex(function (item) {
+                return (typeof item === 'string' ? item : String(item.text || '')) === text;
+            });
+        }
+
+        function compactAttemptDetails(questions, answers, needsSupport) {
+            const errors = [];
+            const tfErrors = [];
+            questions.forEach(function (q, i) {
+                const chosen = answers[i];
+                if (isCorrectAnswer(q, chosen)) return;
+                if (isTrueFalse(q)) {
+                    // Giữ định dạng Compact V3: -2 đánh dấu câu Đúng/Sai.
+                    // Trường t lưu từng nhận định độc lập theo [id, lựa chọn, đáp án].
+                    const selected = typeof chosen === 'boolean' ? (chosen ? 1 : 0) : null;
+                    const correct = q.correctAnswer ? 1 : 0;
+                    errors.push([String(q.id), -2, -2]);
+                    tfErrors.push([String(q.id), selected, correct]);
+                    return;
+                }
+                const selectedOriginal = originalOptionIndex(q, chosen);
+                const correctOriginal = originalOptionIndex(q, q.correctIndex);
+                errors.push([String(q.id), selectedOriginal, correctOriginal]);
+            });
+            return JSON.stringify({v:3,b:BANK_VERSION,p:state.exam.paper,q:questions.map(function(q){return String(q.id);}),w:errors,t:tfErrors,h:needsSupport?1:0});
+        }
+
+        function showResult(timeExpired) {
+            if (state.status.submitted || !state.status.started) return;
+            if (!timeExpired && state.timer.timeLeft <= 0) timeExpired = true;
+            if (!timeExpired && unansweredIndices().length) {
+                closeInlineSubmit();
+                focusFirstUnanswered();
+                return;
+            }
+            closeInlineSubmit();
+            state.status.submitted = true;
+            state.exam.submittedAt = Date.now();
+            if (state.timer.timerId) clearInterval(state.timer.timerId);
+            state.timer.timerId = null;
+
+            let correctCount = 0;
+            state.exam.questions.forEach(function (q, i) {
+                if (isCorrectAnswer(q, state.exam.answers[i])) {
+                    correctCount++;
+                }
+            });
+
+            const total = state.exam.questions.length;
+            const rawScore = total ? (correctCount / total * 10) : 0;
+            const needsSupport = QUIZ_CONFIG.encouragementFloorEnabled && rawScore < QUIZ_CONFIG.encouragementFloorScore;
+            const reportedScore = needsSupport ? QUIZ_CONFIG.encouragementFloorScore : rawScore;
+            const reportedCorrect = correctCount; // Không thay đổi số câu đúng thực tế khi áp dụng điểm sàn.
+
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            document.getElementById('final-score').innerText = reportedScore.toFixed(1);
+            document.getElementById('result-stats-grid').style.display = 'none';
+            // Chỉ ẩn số câu đúng ở giao diện nếu điểm THỰC TẾ dưới ngưỡng.
+            // Dữ liệu chấm thực, danh sách câu sai và cờ h=1 vẫn lưu trong details cho giáo viên.
+            const correctCard = document.getElementById('correct-count-card');
+            const statsGrid = document.getElementById('result-stats-grid');
+            document.getElementById('correct-count').innerText = needsSupport ? '' : (reportedCorrect + '/' + total);
+            correctCard.classList.toggle('hidden', needsSupport);
+            statsGrid.classList.toggle('md:grid-cols-2', !needsSupport);
+            statsGrid.classList.toggle('max-w-md', needsSupport);
+            statsGrid.classList.toggle('max-w-2xl', !needsSupport);
+            document.getElementById('result-student-name').innerText = state.student.name.toLocaleUpperCase('vi');
+            document.getElementById('result-user').innerText = 'KHỐI ' + ACTIVE_GRADE + '  •  LỚP ' + formatClassName(state.student.className) + (state.student.stt ? '  •  STT ' + state.student.stt : '');
+
+            const icon = document.getElementById('result-icon');
+            document.getElementById('app').classList.remove('perfect-bg');
+            icon.innerHTML = '<i class="fa-solid fa-circle-check text-7xl text-teal-600"></i>';
+            document.getElementById('result-message').innerText = 'Em đã hoàn thành bài kiểm tra.';
+
+            const details = compactAttemptDetails(state.exam.questions, state.exam.answers, needsSupport);
+
+            const payload = {
+                sheetName: QUIZ_CONFIG.sheetName,
+                topic: QUIZ_CONFIG.topic,
+                userClass: state.student.className,
+                stt: state.student.stt,
+                name: state.student.name,
+                score: reportedScore.toFixed(1),
+                totalQuestions: total,
+                details: details,
+                mode: state.exam.paper === 3 ? 'Kiểm tra - HN' : 'Kiểm tra - Đề ' + state.exam.paper,
+                lesson: QUIZ_CONFIG.lessonLabel || ('Tin ' + ACTIVE_GRADE),
+                attemptId: state.exam.attemptId
+            };
+
+            currentPayload = payload;
+            const queued = queuePending(payload);
+            if (queued) {
+                try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+            } else {
+                saveUnsentSessionFallback();
+            }
+            submitToSheet(payload);
+        }
+
+        function saveUnsentSessionFallback() {
+            try {
+                localStorage.setItem(SESSION_KEY, JSON.stringify({
+                    quizId: QUIZ_CONFIG.quizId, grade: ACTIVE_GRADE, version: APP_VERSION,
+                    student: state.student, exam: state.exam,
+                    timeLeft: 0, savedAt: Date.now(), submitted: false
+                }));
+            } catch (e) {}
+        }
+
+        function showSubmitStatus(kind, text) {
+            const status = document.getElementById('save-status');
+            if (!status) return;
+            const colors = kind === 'success' ? 'bg-green-100 text-green-700' :
+                kind === 'waiting' ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-600';
+            status.textContent = text;
+            status.className = 'flex items-center gap-2 px-6 py-2 rounded-xl text-sm font-bold mb-6 ' + colors;
+            document.getElementById('retry-submit-btn').classList.toggle('hidden', kind === 'success');
+        }
+
+        function sendPayload(payload) {
+            if (inFlight[payload.attemptId]) return inFlight[payload.attemptId];
+            const formData = new URLSearchParams();
+            Object.keys(payload).forEach(function (key) { formData.append(key, payload[key]); });
+            const request = fetch(QUIZ_CONFIG.googleSheetURL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: formData.toString()
+            }).then(function (r) {
+                if (!r.ok) throw new Error('HTTP ' + r.status);
+                return r.json();
+            }).then(function (result) {
+                if (!result || result.ok !== true) throw new Error((result && result.message) || 'Máy chủ chưa xác nhận');
+                return result;
+            });
+            inFlight[payload.attemptId] = request.then(function(r){delete inFlight[payload.attemptId];return r;},function(e){delete inFlight[payload.attemptId];throw e;});
+            return inFlight[payload.attemptId];
+        }
+
+        function submitToSheet(payload) {
+            if (state.status.saving) return;
+            state.status.saving = true;
+            showSubmitStatus('sending', 'Đang gửi bài lên Google Sheets...');
+            sendPayload(payload).then(function () {
+                state.status.saving = false;
+                clearPending(payload.attemptId);
+                try {
+                    const saved = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+                    if (saved && saved.exam && saved.exam.attemptId === payload.attemptId) localStorage.removeItem(SESSION_KEY);
+                } catch (e) {}
+                showSubmitStatus('success', 'Đã lưu kết quả thành công trên Google Sheets.');
+            }).catch(function () {
+                state.status.saving = false;
+                const saved = queuePending(payload);
+                if (!saved) saveUnsentSessionFallback();
+                showSubmitStatus('waiting', saved
+                    ? 'Chưa xác nhận lưu trên Google Sheets. Bài đang chờ gửi lại trên máy này; không xóa dữ liệu trình duyệt.'
+                    : 'Chưa gửi được và trình duyệt không cho lưu hàng đợi. Giữ nguyên trang này, báo giáo viên; không F5.');
+            });
+        }
+
+        function queuePending(payload) {
+            try {
+                const list = JSON.parse(localStorage.getItem(PENDING_KEY) || '[]');
+                if (!Array.isArray(list)) return false;
+                if (!list.some(function (x) { return x.attemptId === payload.attemptId; })) list.push(payload);
+                localStorage.setItem(PENDING_KEY, JSON.stringify(list));
+                return true;
+            } catch (e) { return false; }
+        }
+
+        function retryCurrentSubmission() {
+            if (state.status.saving) return;
+            let list = [];
+            try { list = JSON.parse(localStorage.getItem(PENDING_KEY) || '[]'); } catch (e) {}
+            const id = state.exam.attemptId;
+            const payload = list.find(function (x) { return x.attemptId === id; }) || currentPayload;
+            if (payload) submitToSheet(payload);
+            else showSubmitStatus('waiting', 'Không tìm thấy bản ghi hàng đợi. Giữ trang này và nhờ giáo viên hỗ trợ.');
+        }
+
+        function clearPending(attemptId) {
+            try {
+                const list = JSON.parse(localStorage.getItem(PENDING_KEY) || '[]').filter(function (x) { return x.attemptId !== attemptId; });
+                localStorage.setItem(PENDING_KEY, JSON.stringify(list));
+            } catch (e) {}
+        }
+
+        function migratePendingQueues() {
+            ['KTGK1_K6','KTGK1_K9','K6B6_K9GK1_BANK_V23'].forEach(function (oldId) {
+                const key = 'quiz_pending_' + oldId;
+                try {
+                    const oldItems = JSON.parse(localStorage.getItem(key) || '[]');
+                    const existing = JSON.parse(localStorage.getItem(PENDING_KEY) || '[]');
+                    if (!Array.isArray(oldItems) || !Array.isArray(existing)) return;
+                    oldItems.forEach(function (item) {
+                        if (item && item.attemptId && !existing.some(function(x){ return x.attemptId === item.attemptId; })) existing.push(item);
+                    });
+                    localStorage.setItem(PENDING_KEY, JSON.stringify(existing));
+                    localStorage.removeItem(key);
+                } catch(e) {}
+            });
+        }
+
+        function retryPendingSubmission() {
+            let list = [];
+            try { list = JSON.parse(localStorage.getItem(PENDING_KEY) || '[]'); } catch (e) { return; }
+            if (!list.length || !navigator.onLine) return;
+            list.slice().forEach(function (payload) {
+                sendPayload(payload).then(function (result) {
+                    if (result && result.ok === true) clearPending(payload.attemptId);
+                }).catch(function () {});
+            });
+        }
+
+        function resetForNextStudent() {
+            if (!QUIZ_CONFIG.allowSharedComputer) return location.reload();
+            if (state.status.saving) { alert('Đang gửi bài. Vui lòng chờ hệ thống xác nhận hoặc báo lỗi.'); return; }
+            try {
+                const old = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+                if (old && old.exam && old.exam.attemptId === state.exam.attemptId) {
+                    alert('Bài vẫn chưa được lưu an toàn trong hàng đợi. Không thể chuyển học sinh.');
+                    return;
+                }
+            } catch (e) { alert('Chưa kiểm tra được trạng thái lưu trên máy. Không thể chuyển học sinh.'); return; }
+            
+            currentPayload = null;
+            const keepClass = state.student.className;
+            const keepGrade = ACTIVE_GRADE;
+            if (state.timer.timerId) clearInterval(state.timer.timerId);
+            state.student = { className: keepClass, stt: '', name: '' };
+            state.exam = { attemptId: '', questions: [], answers: [], currentIndex: 0, startedAt: 0, submittedAt: 0 };
+            state.timer = { timeLeft: QUIZ_CONFIG.timeLimitMinutes * 60, timerId: null };
+            state.status = { started: false, submitted: false, saving: false };
+            closeInlineSubmit();
+
+            document.getElementById('app').classList.remove('perfect-bg');
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('start-screen').classList.remove('hidden');
+            document.getElementById('exam-mode').value = 'normal';
+            chooseGrade(keepGrade);
+            document.getElementById('user-class').value = keepClass;
+            document.getElementById('user-stt').value = '';
+            document.getElementById('user-name').value = '';
+            document.getElementById('user-stt').focus();
+            document.getElementById('save-status').className = 'flex items-center gap-2 px-6 py-2 rounded-full text-sm font-bold bg-slate-100 text-slate-500 mb-6';
+            document.getElementById('save-status').innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang đồng bộ kết quả...';
+        }
+
+
+    </script>
+</body>
+</html>
