@@ -42,7 +42,32 @@
         ::-webkit-scrollbar-track { background: #f1f5f9; }
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
     .grade-btn:disabled{opacity:.5;cursor:not-allowed}
-    </style>
+    /* Clean Exam UI V2: plain CSS, including Chrome 75 */
+        #question-context{padding:10px 14px;margin-bottom:14px;line-height:1.5;font-size:16px}
+        #question-text{line-height:1.5;font-weight:600;margin-bottom:20px}
+        .tf-single-choices{display:flex;justify-content:center;padding:8px 0;gap:0}
+        .tf-single-choices .tf-choice{flex:1;max-width:240px;min-width:0;min-height:80px;font-size:23px;padding:12px;margin:0 8px;border-radius:12px}
+        .tf-choice:focus{outline:2px solid #2563eb;outline-offset:2px}
+        .dot-current{outline:2px solid #2563eb;outline-offset:2px}
+        .exam-legend{display:flex;flex-wrap:wrap;font-size:12px;color:#475569;margin:0 0 18px}
+        .exam-legend span{margin:0 12px 7px 0;display:inline-flex;align-items:center}
+        .exam-legend i{width:12px;height:12px;border-radius:3px;border:1px solid #cbd5e1;margin-right:5px;background:white}
+        .exam-legend .answered{background:#3b82f6;border-color:#3b82f6}
+        .exam-legend .current{border:2px solid #2563eb}
+        #question-grid{margin-bottom:12px}
+        #submit-btn:disabled,#prev-btn:disabled,#next-student-btn:disabled{opacity:1;background:#e2e8f0;color:#64748b;box-shadow:none;cursor:not-allowed}
+        #result-screen{padding:28px 20px}
+        #result-icon{margin-bottom:14px}
+        #result-title{font-size:30px;line-height:1.2;margin-bottom:18px}
+        .result-identity{background:#f8fafc;border:1px solid #cbd5e1;border-radius:16px;padding:18px;margin-bottom:16px}
+        .result-student-name{font-size:34px;line-height:1.3;overflow-wrap:break-word;text-shadow:none;letter-spacing:0}
+        .result-summary{display:flex;justify-content:center;border-top:1px solid #e2e8f0;margin-top:14px;padding-top:14px}
+        .result-summary div{flex:1;font-size:14px;color:#475569}
+        .result-summary strong{display:block;font-size:23px;color:#1e293b}
+        #next-student-btn{background:#2563eb;color:white;width:100%;max-width:420px;margin-top:16px}
+        #save-status{margin-bottom:12px;max-width:100%}
+        @media(max-width:550px){#question-text{font-size:20px}.tf-single-choices .tf-choice{min-height:72px;font-size:21px;margin:0 5px}.result-student-name{font-size:27px}#result-title{font-size:25px}}
+        </style>
 </head>
 <body class="min-h-screen flex items-center justify-center p-4 lg:p-8 select-none">
 
@@ -122,17 +147,17 @@
 
                 <div class="w-full lg:w-80 bg-slate-50 border-t lg:border-t-0 lg:border-l p-6 overflow-y-auto">
                     <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4">Danh sách câu hỏi</h3>
-                    <div id="question-grid" class="grid grid-cols-5 gap-3 mb-8"></div>
+                    <div id="question-grid" class="grid grid-cols-5 gap-3 mb-8"></div><div class="exam-legend"><span><i class="answered"></i>Đã trả lời</span><span><i class="current"></i>Đang xem</span><span><i></i>Chưa trả lời</span></div>
                     
                     <div class="space-y-4">
                         <div id="answer-progress" class="text-sm font-bold text-slate-600" role="status" aria-live="polite">Đã trả lời 0/10 câu</div>
-                        <button id="submit-btn" type="button" onclick="confirmSubmit()" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-4 rounded-xl shadow-lg transition-all flex items-center justify-center gap-2">NỘP BÀI <i class="fa-solid fa-paper-plane"></i></button>
                         <button id="next-btn" onclick="goNext()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-xl shadow-lg transition-all flex items-center justify-center gap-2">
                             CÂU TIẾP THEO <i class="fa-solid fa-arrow-right"></i>
                         </button>
-                        <button id="prev-btn" onclick="goPrev()" class="w-full bg-white hover:bg-slate-100 text-slate-600 font-bold py-3 rounded-xl border border-slate-200 transition-all flex items-center justify-center gap-2">
-                            <i class="fa-solid fa-arrow-left"></i> QUAY LẠI
+<button id="prev-btn" onclick="goPrev()" class="w-full bg-white hover:bg-slate-100 text-slate-600 font-bold py-3 rounded-xl border border-slate-200 transition-all flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-arrow-left"></i> CÂU TRƯỚC
                         </button>
+<button id="submit-btn" type="button" onclick="confirmSubmit()" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-4 rounded-xl shadow-lg transition-all flex items-center justify-center gap-2">NỘP BÀI <i class="fa-solid fa-paper-plane"></i></button>
                     </div>
                 </div>
             </div>
@@ -153,11 +178,11 @@
         <!-- MÀN HÌNH KẾT QUẢ -->
         <div id="result-screen" class="hidden p-8 lg:p-16 flex-1 flex flex-col justify-center items-center text-center fade-in">
             <div id="result-icon" class="mb-8"></div>
-            <h1 id="result-title" class="text-4xl font-black text-slate-800 mb-2">KẾT QUẢ BÀI LÀM</h1>
+            <h1 id="result-title" class="text-4xl font-black text-slate-800 mb-2">ĐANG GỬI BÀI</h1>
             <div class="result-identity mb-8" aria-live="polite">
-                <div class="text-xs font-extrabold uppercase tracking-widest text-blue-700 mb-2">HỌC SINH HOÀN THÀNH BÀI</div>
+                
                 <div id="result-student-name" class="result-student-name"></div>
-                <div id="result-user" class="text-lg font-bold text-slate-600 mt-2"></div>
+                <div id="result-user" class="text-lg font-bold text-slate-600 mt-2"></div><div class="result-summary"><div>Số câu đã trả lời<strong id="result-answered"></strong></div><div>Thời gian làm bài<strong id="result-duration"></strong></div></div>
             </div>
             
             <div id="result-stats-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-2xl mb-8">
@@ -176,14 +201,14 @@
             </div>
             <button id="retry-submit-btn" type="button" onclick="retryCurrentSubmission()" class="hidden mb-4 px-6 py-3 bg-blue-600 text-white font-bold rounded-xl">GỬI LẠI KẾT QUẢ</button>
             <p id="result-message" class="text-slate-600 italic max-w-md"></p>
-            <button id="next-student-btn" onclick="resetForNextStudent()" class="mt-7 px-6 py-3 bg-white hover:bg-slate-50 text-blue-600 border-2 border-blue-100 rounded-xl font-bold shadow-sm">
+            <button id="next-student-btn" disabled onclick="resetForNextStudent()" class="mt-7 px-6 py-3 bg-white hover:bg-slate-50 text-blue-600 border-2 border-blue-100 rounded-xl font-bold shadow-sm">
                 HỌC SINH TIẾP THEO <i class="fa-solid fa-user-plus ml-2"></i>
             </button>
         </div>
     </div>
 
     <script>        
-        const APP_VERSION = "3.1_UNIFIED_FINAL_EXAM";
+        const APP_VERSION = "3.2_CLEAN_EXAM_UI_V2";
 
         // =========================================================================
         // PHẦN A: KHU VỰC CẤU HÌNH & NGÂN HÀNG CÂU HỎI (CHỈ CẦN CẬP NHẬT PHẦN NÀY)
@@ -2810,6 +2835,8 @@
         const inFlight = Object.create(null);
         const SESSION_KEY = "quiz_session_KTCK1_2627_V30";
         const PENDING_KEY = "quiz_pending_KTCK1_2627_V30";
+        const RESULT_KEY = 'quiz_result_KTCK1_2627_V32';
+        let submissionConfirmed = false;
 
         // Khởi tạo khi tải trang
         document.addEventListener("DOMContentLoaded", function () {
@@ -2821,11 +2848,11 @@
             initializeGradeSelection();
             migratePendingQueues();
             detectOldBrowser();
+            if (!restoreResult()) offerResumeIfNeeded();
             retryPendingSubmission();
-            offerResumeIfNeeded();
         });
 
-        window.addEventListener('online', retryPendingSubmission);
+        window.addEventListener('online', function(){if(state.status.submitted && !submissionConfirmed && currentPayload) submitToSheet(currentPayload); retryPendingSubmission();});
 
         function initializeGradeSelection() {
             ACTIVE_GRADE = '';
@@ -3153,7 +3180,7 @@
             const grid = document.getElementById('question-grid');
             grid.innerHTML = '';
             for (let i = 0; i < state.exam.questions.length; i++) {
-                const dot = document.createElement('div');
+                const dot = document.createElement('button'); dot.type = 'button';
                 dot.className = 'question-dot' + (i === state.exam.currentIndex ? ' dot-current' : '');
                 dot.innerText = i + 1;
                 dot.id = 'dot-' + i;
@@ -3172,13 +3199,14 @@
             const q = state.exam.questions[state.exam.currentIndex];
             if (!q) return;
             const context = document.getElementById('question-context'); context.textContent = q.context || ''; context.classList.toggle('hidden', !q.context);
-            document.getElementById('question-text').innerText = (isTrueFalse(q) ? 'ĐÚNG / SAI — ' : '') + q.question;
+            document.getElementById('question-text').innerText = q.question;
 
             document.querySelectorAll('.question-dot').forEach(function (d, idx) {
                 d.classList.remove('dot-current');
                 d.classList.remove('dot-answered');
                 if (idx === state.exam.currentIndex) d.classList.add('dot-current');
                 if (isCompleteAnswer(state.exam.questions[idx], state.exam.answers[idx])) d.classList.add('dot-answered');
+                d.setAttribute('aria-label','Câu '+(idx+1)+(isCompleteAnswer(state.exam.questions[idx],state.exam.answers[idx])?', đã trả lời':', chưa trả lời')+(idx===state.exam.currentIndex?', đang xem':''));
             });
 
             const imgContainer = document.getElementById('question-image-container');
@@ -3204,7 +3232,7 @@
                     const btn = document.createElement('button');
                     btn.type = 'button';
                     btn.className = 'tf-choice';
-                    btn.textContent = value ? 'Đúng' : 'Sai';
+                    btn.textContent = value ? 'ĐÚNG' : 'SAI';
                     btn.setAttribute('aria-pressed', state.exam.answers[state.exam.currentIndex] === value ? 'true' : 'false');
                     btn.setAttribute('aria-label', 'Chọn ' + (value ? 'Đúng' : 'Sai'));
                     btn.onclick = function(){ selectTrueFalse(value); };
@@ -3224,7 +3252,7 @@
             });
 
             updateSubmissionControls();
-            document.getElementById('prev-btn').style.visibility = state.exam.currentIndex === 0 ? 'hidden' : 'visible';
+            document.getElementById('prev-btn').disabled = state.exam.currentIndex === 0;
         }
 
         function escapeHtml(value) {
@@ -3417,7 +3445,7 @@
             }
             closeInlineSubmit();
             state.status.submitted = true;
-            state.exam.submittedAt = Date.now();
+            state.exam.submittedAt = Math.min(Date.now(), state.exam.startedAt + QUIZ_CONFIG.timeLimitMinutes * 60000);
             if (state.timer.timerId) clearInterval(state.timer.timerId);
             state.timer.timerId = null;
 
@@ -3447,13 +3475,13 @@
             statsGrid.classList.toggle('md:grid-cols-2', !needsSupport);
             statsGrid.classList.toggle('max-w-md', needsSupport);
             statsGrid.classList.toggle('max-w-2xl', !needsSupport);
-            document.getElementById('result-student-name').innerText = state.student.name.toLocaleUpperCase('vi');
+            document.getElementById('result-student-name').innerText = state.student.name;
             document.getElementById('result-user').innerText = 'KHỐI ' + ACTIVE_GRADE + '  •  LỚP ' + formatClassName(state.student.className) + (state.student.stt ? '  •  STT ' + state.student.stt : '');
 
             const icon = document.getElementById('result-icon');
             document.getElementById('app').classList.remove('perfect-bg');
-            icon.innerHTML = '<i class="fa-solid fa-circle-check text-7xl text-teal-600"></i>';
-            document.getElementById('result-message').innerText = 'Em đã hoàn thành bài kiểm tra.';
+            icon.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-5xl text-blue-600"></i>';
+            document.getElementById('result-message').innerText = ''; renderResultSummary(countAnswered(), total, state.exam.startedAt, state.exam.submittedAt);
 
             const details = compactAttemptDetails(state.exam.questions, state.exam.answers, needsSupport);
 
@@ -3472,6 +3500,8 @@
             };
 
             currentPayload = payload;
+            submissionConfirmed = false;
+            persistResult(false);
             const queued = queuePending(payload);
             if (queued) {
                 try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
@@ -3491,6 +3521,34 @@
             } catch (e) {}
         }
 
+        function renderResultSummary(answered,total,started,ended) {
+            var seconds=Math.max(0,Math.min(QUIZ_CONFIG.timeLimitMinutes*60,Math.floor((ended-started)/1000)));
+            document.getElementById('result-answered').textContent=answered+'/'+total;
+            document.getElementById('result-duration').textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
+        }
+        function persistResult(confirmed) {
+            try { localStorage.setItem(RESULT_KEY,JSON.stringify({grade:ACTIVE_GRADE,student:state.student,attemptId:state.exam.attemptId,answered:document.getElementById('result-answered').textContent,duration:document.getElementById('result-duration').textContent,payload:confirmed?null:currentPayload,confirmed:confirmed})); return true; } catch(e){return false;}
+        }
+        function restoreResult() {
+            try {
+                var saved=JSON.parse(localStorage.getItem(RESULT_KEY)||'null');
+                if(!saved || !GRADE_CONFIG[saved.grade] || !saved.student || (!saved.confirmed && !saved.payload)) return false;
+                chooseGrade(saved.grade); state.student=saved.student; state.exam.attemptId=saved.attemptId;
+                state.status={started:true,submitted:true,saving:false};
+                currentPayload=saved.payload; submissionConfirmed=saved.confirmed===true;
+                document.getElementById('start-screen').classList.add('hidden');
+                document.getElementById('quiz-screen').classList.add('hidden');
+                document.getElementById('result-screen').classList.remove('hidden');
+                document.getElementById('result-stats-grid').style.display='none';
+                document.getElementById('result-student-name').textContent=state.student.name;
+                document.getElementById('result-user').textContent='KHỐI '+ACTIVE_GRADE+' • LỚP '+formatClassName(state.student.className)+(state.student.stt?' • STT '+state.student.stt:'');
+                document.getElementById('result-answered').textContent=saved.answered;
+                document.getElementById('result-duration').textContent=saved.duration;
+                if(submissionConfirmed) showSubmitStatus('success','Bài làm đã được gửi đến giáo viên.');
+                else submitToSheet(currentPayload);
+                return true;
+            }catch(e){return false;}
+        }
         function showSubmitStatus(kind, text) {
             const status = document.getElementById('save-status');
             if (!status) return;
@@ -3498,17 +3556,22 @@
                 kind === 'waiting' ? 'bg-amber-100 text-amber-700' : 'bg-slate-100 text-slate-600';
             status.textContent = text;
             status.className = 'flex items-center gap-2 px-6 py-2 rounded-xl text-sm font-bold mb-6 ' + colors;
-            document.getElementById('retry-submit-btn').classList.toggle('hidden', kind === 'success');
+            document.getElementById('retry-submit-btn').classList.toggle('hidden', kind !== 'waiting');
+            document.getElementById('next-student-btn').disabled = kind !== 'success';
+            document.getElementById('result-title').textContent = kind === 'success' ? 'NỘP BÀI THÀNH CÔNG' : kind === 'waiting' ? 'CHƯA GỬI ĐƯỢC BÀI' : 'ĐANG GỬI BÀI';
+            document.getElementById('result-icon').innerHTML = kind === 'success' ? '<i class="fa-solid fa-circle-check text-6xl text-teal-600"></i>' : kind === 'waiting' ? '<i class="fa-solid fa-triangle-exclamation text-5xl text-amber-600"></i>' : '<i class="fa-solid fa-spinner fa-spin text-5xl text-blue-600"></i>';
         }
 
         function sendPayload(payload) {
             if (inFlight[payload.attemptId]) return inFlight[payload.attemptId];
             const formData = new URLSearchParams();
             Object.keys(payload).forEach(function (key) { formData.append(key, payload[key]); });
+            const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+            const timeout = controller ? setTimeout(function(){controller.abort();},20000) : null;
             const request = fetch(QUIZ_CONFIG.googleSheetURL, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                body: formData.toString()
+                body: formData.toString(), signal: controller ? controller.signal : undefined
             }).then(function (r) {
                 if (!r.ok) throw new Error('HTTP ' + r.status);
                 return r.json();
@@ -3516,14 +3579,14 @@
                 if (!result || result.ok !== true) throw new Error((result && result.message) || 'Máy chủ chưa xác nhận');
                 return result;
             });
-            inFlight[payload.attemptId] = request.then(function(r){delete inFlight[payload.attemptId];return r;},function(e){delete inFlight[payload.attemptId];throw e;});
+            inFlight[payload.attemptId] = request.then(function(r){clearTimeout(timeout);delete inFlight[payload.attemptId];return r;},function(e){clearTimeout(timeout);delete inFlight[payload.attemptId];throw e;});
             return inFlight[payload.attemptId];
         }
 
         function submitToSheet(payload) {
             if (state.status.saving) return;
             state.status.saving = true;
-            showSubmitStatus('sending', 'Đang gửi bài lên Google Sheets...');
+            showSubmitStatus('sending', 'Đang gửi bài đến giáo viên…');
             sendPayload(payload).then(function () {
                 state.status.saving = false;
                 clearPending(payload.attemptId);
@@ -3531,13 +3594,15 @@
                     const saved = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
                     if (saved && saved.exam && saved.exam.attemptId === payload.attemptId) localStorage.removeItem(SESSION_KEY);
                 } catch (e) {}
-                showSubmitStatus('success', 'Đã lưu kết quả thành công trên Google Sheets.');
+                submissionConfirmed = true;
+                persistResult(true);
+                showSubmitStatus('success', 'Bài làm đã được gửi đến giáo viên.');
             }).catch(function () {
                 state.status.saving = false;
                 const saved = queuePending(payload);
                 if (!saved) saveUnsentSessionFallback();
                 showSubmitStatus('waiting', saved
-                    ? 'Chưa xác nhận lưu trên Google Sheets. Bài đang chờ gửi lại trên máy này; không xóa dữ liệu trình duyệt.'
+                    ? 'Bài làm đã lưu tạm. Em hãy báo giáo viên hoặc chọn Gửi lại.'
                     : 'Chưa gửi được và trình duyệt không cho lưu hàng đợi. Giữ nguyên trang này, báo giáo viên; không F5.');
             });
         }
@@ -3590,6 +3655,7 @@
             try { list = JSON.parse(localStorage.getItem(PENDING_KEY) || '[]'); } catch (e) { return; }
             if (!list.length || !navigator.onLine) return;
             list.slice().forEach(function (payload) {
+                if (currentPayload && payload.attemptId === currentPayload.attemptId) return;
                 sendPayload(payload).then(function (result) {
                     if (result && result.ok === true) clearPending(payload.attemptId);
                 }).catch(function () {});
@@ -3598,7 +3664,7 @@
 
         function resetForNextStudent() {
             if (!QUIZ_CONFIG.allowSharedComputer) return location.reload();
-            if (state.status.saving) { alert('Đang gửi bài. Vui lòng chờ hệ thống xác nhận hoặc báo lỗi.'); return; }
+            if (state.status.saving || !submissionConfirmed) return;
             try {
                 const old = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
                 if (old && old.exam && old.exam.attemptId === state.exam.attemptId) {
@@ -3607,6 +3673,8 @@
                 }
             } catch (e) { alert('Chưa kiểm tra được trạng thái lưu trên máy. Không thể chuyển học sinh.'); return; }
             
+            try { localStorage.removeItem(RESULT_KEY); } catch(e) { return; }
+            submissionConfirmed = false;
             currentPayload = null;
             const keepClass = state.student.className;
             const keepGrade = ACTIVE_GRADE;
