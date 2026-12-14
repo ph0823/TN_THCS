@@ -493,7 +493,25 @@ async function teacherPreviewClear(){
     if(current.stamp!==clearPreview.snapshot.stamp)throw Error('changed');
     var updates={};
     clearPreview.snapshot.ids.forEach(function(uid){updates['results/'+uid]=null;updates['reviews/'+uid]=null;});
-    await timeout(db.ref('worksheets/'+WID).update(updates));
+    try{
+     await timeout(db.ref('worksheets/'+WID).update(updates));
+    }catch(writeError){
+     /* Firebase may permit teacher .remove() on individual result nodes
+        while denying a parent multi-path update. Never broaden rules. */
+     if(!/permission.denied/i.test(String(writeError&&((writeError.code||writeError.message))||'')))throw writeError;
+     var removedResults=0,reviewErrors=0,firstDeleteError='';
+     for(var ri=0;ri<clearPreview.snapshot.ids.length;ri++){
+      var rid=clearPreview.snapshot.ids[ri];
+      try{await timeout(db.ref(ROOT+'/'+rid).remove());removedResults++;}
+      catch(childError){firstDeleteError=String(childError&&((childError.code||childError.message))||'UNKNOWN');break;}
+      try{await timeout(db.ref('worksheets/'+WID+'/reviews/'+rid).remove());}
+      catch(reviewDeleteError){reviewErrors++;}
+     }
+     if(firstDeleteError){
+      throw Error('delete_partial_results_'+removedResults+'_of_'+clearPreview.snapshot.ids.length+'_'+firstDeleteError);
+     }
+     if(reviewErrors)throw Error('delete_results_done_reviews_denied_'+reviewErrors);
+    }
     var verifyAfter=(await timeout(db.ref(ROOT).once('value'))).val()||{};
     var stillThere=clearPreview.snapshot.ids.filter(function(uid){return !!verifyAfter[uid];});
     if(stillThere.length)throw Error('verify_failed_'+stillThere.length);
@@ -503,7 +521,10 @@ async function teacherPreviewClear(){
     teacherClearPanel.textContent='Đã xóa '+current.ids.length+' bản ghi trực tuyến của lớp '+cls+'. Các lớp khác không thay đổi.';
     gvStatus('Đã xóa dữ liệu lớp '+cls+'. Học sinh có thể làm lại bằng phiên mới.');
    }catch(e){
-    var errorCode=String(e&&((e.code||e.message))||'unknown');response.textContent=e.message==='changed'?'Dữ liệu lớp đã thay đổi. Chưa xóa; cần kiểm tra lại.':'Xóa thất bại ('+errorCode+'). '+(/permission.denied/i.test(errorCode)?'Firebase không cấp quyền xóa tại đường dẫn bài hoặc nhận xét. Cần điều chỉnh Rules cho giáo viên, không mở quyền cho học sinh.':'Chưa xác nhận xóa thành công. Kiểm tra kết nối và quyền ghi Firebase.');console.warn('[PromptLab teacher class delete]',errorCode);
+    var errorCode=String(e&&((e.code||e.message))||'unknown');response.textContent=e.message==='changed'?'Dữ liệu lớp đã thay đổi. Chưa xóa; cần kiểm tra lại.':
+     /^delete_results_done_reviews_denied_/.test(errorCode)?'Đã xóa bản ghi học sinh, nhưng Firebase không cho xóa một số nhận xét. Không coi là xóa hoàn tất; cần kiểm tra quyền giáo viên và cập nhật.':
+     /^delete_partial_results_/.test(errorCode)?'Xóa chỉ hoàn thành một phần ('+errorCode+'). Bản sao JSON đã tải vẫn còn. Nhấn Cập nhật để đối chiếu số bản ghi trước khi thử lại.':
+     'Xóa thất bại ('+errorCode+'). '+(/permission.denied/i.test(errorCode)?'Firebase không cấp quyền xóa tại đường dẫn bài hoặc nhận xét. Cần điều chỉnh Rules cho giáo viên, không mở quyền cho học sinh.':'Chưa xác nhận xóa thành công. Kiểm tra kết nối và quyền ghi Firebase.');console.warn('[PromptLab teacher class delete]',errorCode);
    }finally{
     teacherBulkBusy=false;teacherClearButton.disabled=false;cancel.disabled=false;
     nextTeacherRefreshAt=Date.now()+45000;loadTeacherRows();updateTeacherCountdown();
